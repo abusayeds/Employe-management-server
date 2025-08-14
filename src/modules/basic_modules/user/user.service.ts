@@ -54,7 +54,7 @@ const verifyOtpDB = async (email: string) => {
   const result = await UserModel.findOneAndUpdate({ email: email, }, { isVerify: true }, { new: true, upsert: true, },)
   return {
     _id: result._id,
-    email: result.email
+    email: result.emaild
   }
 }
 
