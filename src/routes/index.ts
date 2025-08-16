@@ -6,6 +6,7 @@ import { PrivacyRoutes } from "../modules/basic_modules/privacy/Privacy.route";
 import { TermsRoutes } from "../modules/basic_modules/Terms/Terms.route";
 import { UserRoutes } from "../modules/basic_modules/user/user.route";
 import { CollaboratorRoutes } from "../modules/make_modules/collaborator/collaborator.route";
+import { employeeRoutes } from '../modules/make_modules/employee/employee.route';
 
 
 const router = express.Router();
@@ -18,5 +19,6 @@ router.use("/api/v1/notification", NotificationRoutes);
 
 router.use("/api/v1/collaborator", CollaboratorRoutes);
 router.use("/api/v1/company", companyRoutes);
+router.use("/api/v1/employee", employeeRoutes);
 
 export default router;

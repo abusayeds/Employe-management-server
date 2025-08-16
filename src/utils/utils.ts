@@ -25,3 +25,4 @@ export const checkEmailExists = async (email: string) => {
     }
     return isExistsUser;
 }
+
