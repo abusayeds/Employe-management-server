@@ -15,6 +15,7 @@ export interface IUser {
   role: TRole;
   branch?: Types.ObjectId | null;
   company?: Types.ObjectId | null;
+  employee?: Types.ObjectId | null;
   loginAttempts: number;
   collaborator?: Types.ObjectId | null;
   isDeleted: boolean;
