@@ -1,0 +1,28 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import httpStatus from "http-status";
+import { tokenDecoded } from "../../../middlewares/decoded";
+import catchAsync from "../../../utils/catchAsync";
+import { role } from "../../../utils/role";
+import sendResponse from "../../../utils/sendResponse";
+import { employeeService } from "./employee.service";
+
+
+const createEmployee = catchAsync(async (req, res) => {
+
+    const { decoded, }: any = await tokenDecoded(req, res)
+    const creator_id = decoded.user._id;
+    const creator_role = decoded.user.role;
+    req.body.role = role?.company_owner
+    req.body.is_email_verified = true
+    const result = await employeeService.createEmployeeDB(req.body,);
+    sendResponse(res, {
+        statusCode: httpStatus.CREATED,
+        success: true,
+        message: "Employee created successfully.",
+        data: result
+    });
+});
+
+export const employeeController = {
+    createEmployee
+}
