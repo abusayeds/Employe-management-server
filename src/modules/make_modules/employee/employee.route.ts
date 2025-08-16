@@ -1,9 +1,16 @@
 import express from "express";
 import { authMiddleware } from "../../../middlewares/auth";
 import { role } from "../../../utils/role";
+import { employeeController } from "./employee.controller";
+import { EmployeeCreationValidation } from "./utils";
 
 
 const router = express.Router();
-router.post("/create-employee", authMiddleware(role.company_owner),);
+router.post(
+    "/create-employee",
+    authMiddleware(role.company_owner),
+    (req, res, next) => EmployeeCreationValidation(req.body, next),
+    employeeController.createEmployee
+);
 
-export const employeeRoutes = router;  
+export const employeeRoutes = router;
