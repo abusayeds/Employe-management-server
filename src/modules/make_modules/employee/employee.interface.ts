@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+import { WorkShiftType } from "./employee.constant";
 
 export type WeekDay =
     | "Monday"
@@ -9,16 +10,18 @@ export type WeekDay =
     | "Saturday"
     | "Sunday";
 
-export type Shift = {
-    shiftName: "free" | "intensive" | "split"
-    frist_time?: {
+export type TShift = {
+    shiftName: WorkShiftType;
+    first_time?: {
         start_time: string;
         end_time: string;
-    }
+        duration?: string;
+    };
     second_time?: {
         start_time: string;
         end_time: string;
-    }
+        duration?: string;
+    };
     start_time: string;
     end_time: string;
     duration: string;
@@ -27,17 +30,15 @@ export type Shift = {
 
 
 export type TEmployee = {
-    _id?: Types.ObjectId | string;
-    user_id: string;
-    company_id: string;
+    _id?: Types.ObjectId;
+    user_id: Types.ObjectId;
+    company_id: Types.ObjectId;
     weekand: WeekDay[];
     role: string;
     designation: string;
     nid: string;
     address: string;
-    work_shift: Shift
+    work_shift: TShift
     is_active: boolean;
     joined_at: Date;
-    created_at?: Date;
-    updated_at?: Date;
 };

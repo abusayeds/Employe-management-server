@@ -1,6 +1,6 @@
 export const role = {
     super_admin: "super_admin",
-    branch_manager: " branch_manager",
+    employee: "employee",
     company_owner: "company_owner",
     collaborator: "collaborator",
     inspector: "inspector",
