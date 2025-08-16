@@ -15,6 +15,13 @@ const createCompanyDB = async (
     const session = await mongoose.startSession();
     session.startTransaction();
     try {
+        const findCollaborator = await UserModel.findById(creator_id).session(session);
+
+        if (!findCollaborator) {
+            throw new Error("Collaborator not found");
+        }
+        console.log("findCollaborator", findCollaborator);
+
         const [createdUser] = await UserModel.create([payload], { session });
         if (!createdUser) {
             throw new AppError(httpStatus.BAD_REQUEST, "Failed to create user.");
