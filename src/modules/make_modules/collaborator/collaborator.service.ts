@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import httpStatus from "http-status";
 import mongoose from "mongoose";
 import AppError from "../../../errors/AppError";
@@ -64,6 +65,7 @@ const createColaboratorDB = async (payload: IUser, adminId: string) => {
         const result = await UserModel.findById(createdUser._id).select("-password -isVerify");
         return result;
     } catch (error) {
+        console.log(error);
         await session.abortTransaction();
         session.endSession();
         throw error;

@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import httpStatus from "http-status";
 import mongoose from "mongoose";
 import AppError from "../../../errors/AppError";
@@ -20,7 +21,7 @@ const createCompanyDB = async (
         if (!findCollaborator) {
             throw new Error("Collaborator not found");
         }
-        console.log("findCollaborator", findCollaborator);
+
 
         const [createdUser] = await UserModel.create([payload], { session });
         if (!createdUser) {
@@ -54,6 +55,7 @@ const createCompanyDB = async (
 
         return createdCompany;
     } catch (error) {
+        console.log(error);
         await session.abortTransaction();
         session.endSession();
         throw error;
