@@ -3,6 +3,7 @@ import { NextFunction, Request, Response } from "express";
 import httpStatus from "http-status";
 import jwt from "jsonwebtoken";
 import AppError from "../errors/AppError";
+import { UserModel } from "../modules/basic_modules/user/user.model";
 import { TRole } from "../utils/role";
 
 interface AuthRequest extends Request {
@@ -21,7 +22,12 @@ export const authMiddleware = (...requiredRoles: TRole[]) => {
     const token = authHeader.split(" ")[1];
     try {
       const decoded: any = jwt.verify(token, process.env.JWT_SECRET_KEY as string);
-
+      const user = UserModel.findById(decoded.user._id).select("-password -isVerify");
+      if (!user) {
+        throw new AppError(httpStatus.UNAUTHORIZED,
+          "User not found or unauthorized.",
+        );
+      }
       const role = decoded.user.role
       if (requiredRoles && !requiredRoles.includes(role)) {
         throw new AppError(httpStatus.UNAUTHORIZED,
@@ -30,7 +36,7 @@ export const authMiddleware = (...requiredRoles: TRole[]) => {
         // USer Verify --> IF user exist in database --> Request user on decoded token
 
       }
-      req.user = decoded.user; // Attach user data to request object
+      req.user = decoded.user;
       next();
     } catch (error) {
       throw new AppError(400,
