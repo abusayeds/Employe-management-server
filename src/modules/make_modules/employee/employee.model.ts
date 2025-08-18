@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { model, Schema } from "mongoose";
 import { work_shifts } from "./employee.constant";
-import { TEmployee, TShift } from "./employee.interface";
+import { TEmployee, TLeave, TShift } from "./employee.interface";
 import { calculateDuration } from "./utils";
 
 const timeSlotSchema = new Schema(
@@ -81,11 +81,18 @@ export const shiftSchema = new Schema<TShift>(
     { _id: false }
 );
 
+const LeaveSchema: Schema = new Schema<TLeave>({
+    leaveType: { type: String, enum: ["annual", "sick", "casual", "maternity", "paternity", "personal"], required: true },
+    availableLeaves: { type: Number, required: true },
+    usedLeaves: { type: Number, required: true },
+    remainingLeaves: { type: Number, required: true },
+});
 
 const employeeSchema = new Schema<TEmployee>(
     {
-        user_id: { type: Schema.Types.ObjectId, required: true },
-        company_id: { type: Schema.Types.ObjectId, required: true },
+        user_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
+        company_id: { type: Schema.Types.ObjectId, ref: "Company", required: true },
+        branch_id: { type: Schema.Types.ObjectId, ref: "Branch", default: null },
         weekand: {
             type: [String],
             enum: [
@@ -100,6 +107,7 @@ const employeeSchema = new Schema<TEmployee>(
             required: true,
         },
         role: { type: String, required: true },
+        leaveInfo: { type: [LeaveSchema], required: true },
         designation: { type: String, required: true },
         nid: { type: String, required: true },
         address: { type: String, required: true },

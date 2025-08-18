@@ -1,6 +1,8 @@
+/* eslint-disable no-console */
 import mongoose from "mongoose";
 import { UserModel } from "../../basic_modules/user/user.model";
 import { TCompany } from "../company/company.inteface";
+import { leaveInfo } from "./employee.constant";
 import { EmployeeModel } from "./employee.model";
 
 const createEmployeeDB = async (payload: TCompany, creator_id: string) => {
@@ -15,7 +17,7 @@ const createEmployeeDB = async (payload: TCompany, creator_id: string) => {
         const [createdUser] = await UserModel.create([payload], { session });
 
         const [createdEmployee] = await EmployeeModel.create(
-            [{ ...payload, user_id: createdUser._id, company_id: creator_id }],
+            [{ ...payload, user_id: createdUser._id, leaveInfo: leaveInfo, company_id: creator_id }],
             { session }
         );
 
@@ -29,6 +31,8 @@ const createEmployeeDB = async (payload: TCompany, creator_id: string) => {
         session.endSession();
         return createdEmployee;
     } catch (error) {
+        console.log(error);
+
         await session.abortTransaction();
         session.endSession();
         throw error
