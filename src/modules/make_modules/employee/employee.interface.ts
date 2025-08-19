@@ -10,12 +10,7 @@ export type WeekDay =
     | "Saturday"
     | "Sunday";
 
-export type TLeave = {
-    leaveType: "annual" | "sick" | "casual" | "maternity" | "paternity" | "personal";
-    availableLeaves: number;
-    usedLeaves: number;
-    remainingLeaves: number;
-}
+
 
 export type TShift = {
     shiftName: WorkShiftType;
@@ -42,7 +37,7 @@ export type TEmployee = {
     company_id: Types.ObjectId;
     branch_id: Types.ObjectId | null;
     weekand: WeekDay[];
-    leaveInfo: TLeave[],
+    leaveInfo: Types.ObjectId | null;
     role: string;
     designation: string;
     nid: string;
