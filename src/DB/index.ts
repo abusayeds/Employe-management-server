@@ -16,9 +16,7 @@ const admin = {
 
 export const seedSuperAdmin = async () => {
   const isSuperAdminExists = await UserModel.findOne({ email: admin.email });
-
   if (!isSuperAdminExists) {
-
     // console.log("Super Admin created");
     await UserModel.create(admin);
   }

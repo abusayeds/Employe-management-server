@@ -1,13 +1,16 @@
-import { companyRoutes } from './../modules/make_modules/company/company.route';
 import express from "express";
 import { AboutRoutes } from "../modules/basic_modules/About/About.route";
 import { NotificationRoutes } from "../modules/basic_modules/notifications/notification.route";
 import { PrivacyRoutes } from "../modules/basic_modules/privacy/Privacy.route";
 import { TermsRoutes } from "../modules/basic_modules/Terms/Terms.route";
 import { UserRoutes } from "../modules/basic_modules/user/user.route";
+import { AnnouncementRoutes } from "../modules/make_modules/announcement/announcement.route";
+import { BranchRoutes } from '../modules/make_modules/branch/branch.route';
 import { CollaboratorRoutes } from "../modules/make_modules/collaborator/collaborator.route";
 import { employeeRoutes } from '../modules/make_modules/employee/employee.route';
-import { BranchRoutes } from '../modules/make_modules/branch/branch.route';
+import { EventRoutes } from "../modules/make_modules/event/event.route";
+import { LeavesRoutes } from '../modules/make_modules/leave-Balance/leaveBalance.route';
+import { companyRoutes } from './../modules/make_modules/company/company.route';
 
 
 const router = express.Router();
@@ -22,5 +25,8 @@ router.use("/api/v1/collaborator", CollaboratorRoutes);
 router.use("/api/v1/company", companyRoutes);
 router.use("/api/v1/employee", employeeRoutes);
 router.use("/api/v1/branch", BranchRoutes);
+router.use("/api/v1/leaves", LeavesRoutes);
+router.use("/api/v1/event", EventRoutes);
+router.use("/api/v1/announcement", AnnouncementRoutes);
 
 export default router;
