@@ -28,7 +28,7 @@ export const generateOTP = (): string => {
 
 
 export const findUserById = async (id: string): Promise<IUser | null> => {
-  return UserModel.findById(id);
+  return UserModel.findById(id)
 };
 export const saveOTP = async (email: string, otp: string): Promise<void> => {
   await OTPModel.findOneAndUpdate(

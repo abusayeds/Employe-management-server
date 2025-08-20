@@ -11,6 +11,7 @@ import { employeeRoutes } from '../modules/make_modules/employee/employee.route'
 import { EventRoutes } from "../modules/make_modules/event/event.route";
 import { LeavesRoutes } from '../modules/make_modules/leave-Balance/leaveBalance.route';
 import { companyRoutes } from './../modules/make_modules/company/company.route';
+import { LeavesRequestRoutes } from "../modules/make_modules/leaveRequest/leaveRequest.route";
 
 
 const router = express.Router();
@@ -28,5 +29,6 @@ router.use("/api/v1/branch", BranchRoutes);
 router.use("/api/v1/leaves", LeavesRoutes);
 router.use("/api/v1/event", EventRoutes);
 router.use("/api/v1/announcement", AnnouncementRoutes);
+router.use("/api/v1/leave-request", LeavesRequestRoutes);
 
 export default router;

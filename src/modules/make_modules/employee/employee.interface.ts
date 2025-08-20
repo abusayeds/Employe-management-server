@@ -37,7 +37,6 @@ export type TEmployee = {
     company_id: Types.ObjectId;
     branch_id: Types.ObjectId | null;
     weekand: WeekDay[];
-    leaveInfo: Types.ObjectId | null;
     role: string;
     designation: string;
     nid: string;

@@ -100,7 +100,6 @@ const employeeSchema = new Schema<TEmployee>(
             required: true,
         },
         role: { type: String, required: true },
-        leaveInfo: { type: Schema.Types.ObjectId, required: true, ref: "Leave", },
         designation: { type: String, required: true },
         nid: { type: String, required: true },
         address: { type: String, required: true },

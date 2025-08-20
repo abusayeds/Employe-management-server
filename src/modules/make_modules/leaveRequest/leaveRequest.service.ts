@@ -1,0 +1,41 @@
+import httpStatus from "http-status";
+import AppError from "../../../errors/AppError";
+import { UserModel } from "../../basic_modules/user/user.model";
+import { TEmployee } from "../employee/employee.interface";
+import { EmployeeModel } from "../employee/employee.model";
+import { LeaveModel, TLeaveInfo } from "../leave-Balance/laveBalace.model";
+import { TLeaveRequest } from "./leaveRequest.interface";
+import { LeaveRequestModel } from "./leaveRequest.model";
+
+const createLeaveRequestDB = async (payload: TLeaveRequest, user_id: string, leave_id: string, daysCount: number) => {
+    console.log(daysCount);
+
+    const leave: TLeaveInfo | null = await LeaveModel.findById(leave_id)
+    if (!leave) {
+        throw new AppError(httpStatus.BAD_REQUEST, "Leave not found ")
+    }
+    if (leave?.leaves_balance < daysCount) {
+        throw new AppError(httpStatus.BAD_REQUEST, "Not enough leave balance.");
+    }
+    const findEmployee: TEmployee | null = await EmployeeModel.findOne({ company_id: leave.company_id })
+    if (!findEmployee || leave.company_id.toString() !== findEmployee.company_id.toString()) {
+        throw new AppError(httpStatus.NOT_FOUND, "You are not a valid employee in this company")
+    }
+    const user = await UserModel.findById(user_id).populate("employee")
+    console.log(daysCount);
+    const findExistingLeave = await LeaveRequestModel.find({ employee_id: user?.employee?._id, leave_id: leave_id })
+    console.log(findExistingLeave);
+    if (findExistingLeave.length !== 0) {
+        console.log("log");
+
+    }
+
+
+
+    // console.log("company leave system find ", findLeaves);
+
+}
+
+export const leaveRequestService = {
+    createLeaveRequestDB
+}

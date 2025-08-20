@@ -1,17 +1,13 @@
+import { Request, Response } from "express";
 import httpStatus from "http-status";
 import jwt from "jsonwebtoken";
-
-
-import { findUserById } from "../user/user.service";
-
-
 import sanitizeHtml from "sanitize-html";
-
-import { Request, Response } from "express";
 import { JWT_SECRET_KEY } from "../../../config";
 import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
+
+import { findUserById } from "../user/user.service";
 import {
   createAboutInDB,
   getAllAboutFromDB,
