@@ -13,7 +13,6 @@ const createLeaveRequestDB = async (payload: TLeaveRequest, user_id: string, lea
         throw new AppError(httpStatus.BAD_REQUEST, "Leave not found ")
     }
 
-
     const findEmployee: TEmployee | null = await EmployeeModel.findOne({ company_id: leave.company_id })
     if (!findEmployee || leave.company_id.toString() !== findEmployee.company_id.toString()) {
         throw new AppError(httpStatus.NOT_FOUND, "You are not a valid employee in this company")
@@ -29,10 +28,17 @@ const createLeaveRequestDB = async (payload: TLeaveRequest, user_id: string, lea
         leave_id: leave_id,
         createdAt: { $gte: startOfYear, $lt: endOfYear }
     });
-    console.log(findExistingLeave);
+
     if (findExistingLeave.length !== 0) {
-        console.log("log");
-        return
+        const totalDays = findExistingLeave.reduce((sum, leave) => sum + leave.daysCount, 0);
+        const remaining_leaves = leave.leaves_balance - totalDays;
+
+        if (daysCount > remaining_leaves) {
+            throw new AppError(
+                httpStatus.BAD_REQUEST,
+                `You have only ${remaining_leaves} leaves remaining, but you requested ${daysCount} day(s).`
+            );
+        }
     }
 
     const leavesData = {
@@ -48,7 +54,7 @@ const createLeaveRequestDB = async (payload: TLeaveRequest, user_id: string, lea
         throw new AppError(httpStatus.BAD_REQUEST, `Not enough leave balance`);
     }
     const result = await LeaveRequestModel.create(leavesData)
-    // console.log("company leave system find ", findLeaves);
+
     return result
 }
 
