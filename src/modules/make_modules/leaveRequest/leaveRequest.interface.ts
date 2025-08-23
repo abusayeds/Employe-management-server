@@ -12,6 +12,7 @@ export type TLeaveRequest = {
     attachment: string[];
     start_date: Date;
     end_date: Date;
+    daysCount: number
     is_accepted: boolean;
     accepted_at: Date | null;
 }

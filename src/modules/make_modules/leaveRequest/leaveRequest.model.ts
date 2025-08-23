@@ -1,5 +1,6 @@
 import mongoose, { model, Schema } from "mongoose";
 import { TLeaveRequest } from "./leaveRequest.interface";
+
 const leaveRequestSchema = new Schema<TLeaveRequest>({
     company_id: {
         type: mongoose.Schema.Types.ObjectId,
@@ -45,6 +46,10 @@ const leaveRequestSchema = new Schema<TLeaveRequest>({
     },
     end_date: {
         type: Date,
+        required: true
+    },
+    daysCount: {
+        type: Number,
         required: true
     },
     is_accepted: {
