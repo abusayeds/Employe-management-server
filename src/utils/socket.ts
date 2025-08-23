@@ -7,7 +7,6 @@ import { INotification } from "../modules/basic_modules/notifications/notificati
 
 let io: SocketIOServer;
 
-// Initialize Socket.IO
 export const initSocketIO = async (server: HttpServer): Promise<void> => {
   console.log("Initializing Socket.IO server...");
 
