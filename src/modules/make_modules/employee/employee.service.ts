@@ -2,6 +2,7 @@
 import mongoose from "mongoose";
 import { UserModel } from "../../basic_modules/user/user.model";
 import { TCompany } from "../company/company.inteface";
+import { ConversationModel } from "../conversation/conversation.model";
 import { EmployeeModel } from "./employee.model";
 
 const createEmployeeDB = async (payload: TCompany, creator_id: string) => {
@@ -25,13 +26,23 @@ const createEmployeeDB = async (payload: TCompany, creator_id: string) => {
             { $set: { employee: createdEmployee._id } },
             { new: true, session }
         );
+        await ConversationModel.create(
+            [{
+                participants: [{
+                    user_id: createdUser._id,
+                    company_id: creator_id
+                }],
+                user_id: createdUser._id,
+                company_id: creator_id
+            }],
+            { session }
+        )
 
         await session.commitTransaction();
         session.endSession();
         return createdEmployee;
     } catch (error) {
         console.log(error);
-
         await session.abortTransaction();
         session.endSession();
         throw error

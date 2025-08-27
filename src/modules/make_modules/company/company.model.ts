@@ -5,7 +5,7 @@ const CompanySchema = new Schema<TCompany>(
     {
         collaborator_id: {
             type: Schema.Types.ObjectId,
-            ref: "Collaborator",
+            ref: "User",
         },
         user_id: {
             type: Schema.Types.ObjectId,

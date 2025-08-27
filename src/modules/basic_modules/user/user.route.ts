@@ -18,7 +18,8 @@ router.post("/resend", userController.resendOTP);
 router.post("/reset-password", zodValidation(userValidation.resetPassWordValidation), userController.resetPassword);
 router.post("/change-password", userController.changePassword);
 router.post("/update", zodValidation(userValidation.updateUserValidation), userController.updateUser);
-router.get("/my-profile", userController.myProfile);
+router.get("/my-profile", authMiddleware(role.super_admin, role.inspector, role.employee, role.company_owner, role.collaborator, role.branch),
+  userController.myProfile);
 router.get("/all-user", authMiddleware(role.super_admin), userController.getAllUsers);
 router.post("/block-user", authMiddleware(role.super_admin), BlockUser);
 router.post("/delete", authMiddleware(role.super_admin), deleteUser);

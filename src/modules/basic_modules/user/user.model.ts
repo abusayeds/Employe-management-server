@@ -43,7 +43,6 @@ const UserSchema = new Schema<IUser>(
     company: { type: Schema.Types.ObjectId, ref: "Company", },
     collaborator: { type: Schema.Types.ObjectId, ref: "Collaborator", },
     employee: { type: Schema.Types.ObjectId, ref: "Employee", },
-
     loginAttempts: {
       type: Number,
       default: 0,

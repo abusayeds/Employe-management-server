@@ -84,7 +84,7 @@ export const shiftSchema = new Schema<TShift>(
 const employeeSchema = new Schema<TEmployee>(
     {
         user_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
-        company_id: { type: Schema.Types.ObjectId, ref: "Company", required: true },
+        company_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
         branch_id: { type: Schema.Types.ObjectId, ref: "Branch", default: null },
         weekand: {
             type: [String],

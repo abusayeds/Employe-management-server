@@ -199,13 +199,19 @@ const updateUserDB = async (payload: IUser, file: any, userId: string) => {
 }
 
 const myProfileDB = async (userId: string) => {
-  const user = await UserModel.findById(userId).select('-password -isVerify');
+  const user = await UserModel.findById(userId).select(' -password -isVerify -__v -updatedAt -createdAt ')
+    .populate({ path: "employee", select: "-__v -user_id -updatedAt -createdAt " })
+    .populate({ path: "collaborator", select: "-__v -user_id -updatedAt -createdAt " })
+    .populate({ path: "company", select: "-__v -user_id -updatedAt -createdAt " })
+    .populate({ path: 'branch', select: "-__v -user_id -updatedAt -createdAt " })
   if (!user) {
     throw new AppError(httpStatus.NOT_FOUND,
       "User not found.",
     );
   }
-  return user
+  const { employee, collaborator, company, branch, ...userWithoutCandidateInfo } = user.toObject();
+  const flattenedUser = { ...userWithoutCandidateInfo, ...employee, ...collaborator, ...company, ...branch };
+  return flattenedUser
 }
 const allUserDB = async (query: Record<string, unknown>,) => {
   const userQuery = new queryBuilder(UserModel.find({ role: "user" }).select('-password -isVerify'), query).sort()
