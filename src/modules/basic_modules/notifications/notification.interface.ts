@@ -1,9 +1,13 @@
-import { Document, Types } from "mongoose";
+import { Types } from "mongoose";
+import { TRole } from "../../../utils/role";
 
 // Define the INotification type
-export type INotification = {
-  userId: Types.ObjectId;
-  adminId?: Types.ObjectId[]; // Optional array of ObjectId
-  adminMsg: string;
-  userMsg: string;
-} & Document;
+export type TNotification = {
+  notify_to: TRole
+  sender_id?: Types.ObjectId[];
+  target_id: string;
+  content: string;
+  title: string
+  reasone: string
+  is_read: boolean
+} 
