@@ -13,6 +13,7 @@ import { EventRoutes } from "../modules/make_modules/event/event.route";
 import { LeavesRoutes } from '../modules/make_modules/leave-Balance/leaveBalance.route';
 import { LeavesRequestRoutes } from "../modules/make_modules/leaveRequest/leaveRequest.route";
 import { companyRoutes } from './../modules/make_modules/company/company.route';
+import { HolidayRoutes } from "../modules/make_modules/holiday/holiday.route";
 
 
 const router = express.Router();
@@ -32,5 +33,6 @@ router.use("/api/v1/event", EventRoutes);
 router.use("/api/v1/announcement", AnnouncementRoutes);
 router.use("/api/v1/leave-request", LeavesRequestRoutes);
 router.use("/api/v1/attendance", attendanceRoutes);
+router.use("/api/v1/holiday", HolidayRoutes);
 
 export default router;

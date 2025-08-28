@@ -7,7 +7,6 @@ import AppError from "../../../errors/AppError";
 import { tokenDecoded } from "../../../middlewares/decoded";
 import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
-import { emitNotification } from "../../../utils/socket";
 import { checkEmailFormat } from "../../../utils/utils";
 import { UserModel } from "./user.model";
 import {
@@ -47,13 +46,6 @@ const verifyOTP = catchAsync(async (req: Request, res: Response) => {
     );
   }
   const result = await userService.verifyOtpDB(email)
-
-  await emitNotification({
-    userId: result._id as string,
-    userMsg: 'Your account has been successfully created.',
-    adminMsg: 'A new user has registered.',
-  });
-
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,

@@ -1,11 +1,12 @@
-import { TEvent } from "./holiday.interface"
-import { EventModel } from "./holiday.model"
+import { THoliday } from "./holiday.interface"
+import { HolidayModel } from "./holiday.model"
 
-const createEventDB = async (payload: TEvent, company_id: string) => {
-    const createEvent = await EventModel.create({ ...payload, company_id })
+
+const createHolidayDB = async (payload: THoliday, company_id: string) => {
+    const createEvent = await HolidayModel.create({ ...payload, company_id })
     return createEvent
 }
 
-export const eventService = {
-    createEventDB
+export const holidayService = {
+    createHolidayDB
 }
