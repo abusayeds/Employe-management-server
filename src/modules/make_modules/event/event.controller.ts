@@ -4,17 +4,18 @@ import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
 import { eventService } from "./event.service";
 
-const createEvent = catchAsync(async (req: any, res) => {
-    const creator_id = req.user._id
-    const result = await eventService.createEventDB(req.body, creator_id)
+const companyAllEvents = catchAsync(async (req: any, res) => {
+    const company_id = req.user._id
+    const result = await eventService.companyAllEventsDB(company_id, req.query)
     sendResponse(res, {
         statusCode: httpStatus.CREATED,
         success: true,
-        message: "Event  created successfully ",
-        data: result
+        message: " all,s Holidays ",
+        pagination: result.pagination,
+        data: result.allEvents,
     });
 });
 
 export const EventController = {
-    createEvent
+    companyAllEvents
 }

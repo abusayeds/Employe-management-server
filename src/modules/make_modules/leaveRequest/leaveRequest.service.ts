@@ -14,6 +14,7 @@ const createLeaveRequestDB = async (payload: TLeaveRequest, user_id: string, lea
     }
 
     const findEmployee: TEmployee | null = await EmployeeModel.findOne({ company_id: leave.company_id })
+    //  find the employee to the specific company 
     if (!findEmployee || leave.company_id.toString() !== findEmployee.company_id.toString()) {
         throw new AppError(httpStatus.NOT_FOUND, "You are not a valid employee in this company")
     }

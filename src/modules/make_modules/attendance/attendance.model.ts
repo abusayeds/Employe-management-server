@@ -1,6 +1,7 @@
-
 import mongoose, { Schema } from "mongoose";
 import { TAttendance } from "./attendance.interface";
+
+
 
 const attendanceSchema = new Schema<TAttendance>({
     company_id: {
@@ -15,29 +16,56 @@ const attendanceSchema = new Schema<TAttendance>({
         type: String,
         required: true
     },
-    attendance_type: {
-        type: String,
-        enum: ['Late', 'Absent', 'Present', 'Weekend', 'Holiday', 'Leave'],
-        required: true
-    },
-    actual_attendance: {
-        type: String,
-        required: true
-    },
-    check_in: {
-        type: Date,
-        default: null
-    },
-    check_out: {
-        type: Date,
-        default: null
-    },
+    attendance: [
+        {
+            type: {
+                type: String,
+                enum: ['Late', 'Absent', 'Present', 'Weekend', 'Holiday', 'Leave', 'Manual_Present', 'Manual_Absent'],
+                required: true
+            },
+            first_check_in: {
+                type: Date,
+                default: null
+            },
+            first_check_out: {
+                type: Date,
+                default: null
+            },
+            duration: {
+                type: Number,
+                required: true
+            },
+            actual_attendance: {
+                type: String,
+                default: undefined
+            }
+        },
+        {
+            type: {
+                type: String,
+                enum: ['Late', 'Absent', 'Present', 'Weekend', 'Holiday', 'Leave', 'Manual_Present', 'Manual_Absent'],
+                required: true
+            },
+            second_check_in: {
+                type: Date,
+                default: null
+            },
+            second_check_out: {
+                type: Date,
+                default: null
+            },
+            duration: {
+                type: Number,
+                required: true
+            },
+            actual_attendance: {
+                type: String,
+                default: undefined
+            }
+        }
+    ],
     location: {
         type: String,
-        required: true
-    },
-    duration: {
-        type: Number,
         required: true
     },
     is_accepted: {
@@ -60,7 +88,4 @@ const attendanceSchema = new Schema<TAttendance>({
     { timestamps: true },
 );
 
-
-export const Attendance = mongoose.model('Attendance', attendanceSchema);
-
-
+export const Attendance = mongoose.model<TAttendance>('Attendance', attendanceSchema);

@@ -1,7 +1,5 @@
 import { Schema, model, } from 'mongoose';
-import { THoliday } from './holiday.interface';
-
-
+import { THoliday } from '../holiday/holiday.interface';
 
 
 const holidaySchema = new Schema<THoliday>({

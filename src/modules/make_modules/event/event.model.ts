@@ -10,6 +10,8 @@ const EventSchema = new Schema<TEvent>({
     description: { type: String, required: true },
     start_date: { type: Date, required: true },
     end_date: { type: Date, required: true },
+    start_time: { type: String, },
+    end_time: { type: String, },
     type: { type: String, required: true },
     is_notification_available: { type: Boolean, required: true, default: true },
 });

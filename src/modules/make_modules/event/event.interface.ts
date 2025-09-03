@@ -8,6 +8,8 @@ export type TEvent = {
     description: string;
     start_date: Date;
     end_date: Date;
+    end_time: string,
+    start_time: string,
     type: string;
     is_notification_available: boolean;
 }

@@ -10,10 +10,10 @@ import { BranchRoutes } from '../modules/make_modules/branch/branch.route';
 import { CollaboratorRoutes } from "../modules/make_modules/collaborator/collaborator.route";
 import { employeeRoutes } from '../modules/make_modules/employee/employee.route';
 import { EventRoutes } from "../modules/make_modules/event/event.route";
+import { HolidayRoutes } from "../modules/make_modules/holiday/holiday.route";
 import { LeavesRoutes } from '../modules/make_modules/leave-Balance/leaveBalance.route';
 import { LeavesRequestRoutes } from "../modules/make_modules/leaveRequest/leaveRequest.route";
 import { companyRoutes } from './../modules/make_modules/company/company.route';
-import { HolidayRoutes } from "../modules/make_modules/holiday/holiday.route";
 
 
 const router = express.Router();
