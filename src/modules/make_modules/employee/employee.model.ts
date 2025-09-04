@@ -98,6 +98,7 @@ const employeeSchema = new Schema<TEmployee>(
                 "Saturday"
             ],
             required: true,
+            default: ["Sunday", "Saturday"]
         },
         role: { type: String, required: true },
         designation: { type: String, required: true },

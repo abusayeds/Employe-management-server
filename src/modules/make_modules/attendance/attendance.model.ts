@@ -1,26 +1,26 @@
 import mongoose, { Schema } from "mongoose";
 import { TAttendance } from "./attendance.interface";
+import { attendanceStatusValues } from "./attendanch.utils";
 
 
 
 const attendanceSchema = new Schema<TAttendance>({
     company_id: {
-        type: String,
+        type: Schema.Types.ObjectId,
         required: true
     },
     branch_id: {
-        type: String,
-        required: true
+        type: Schema.Types.ObjectId,
     },
     user_id: {
-        type: String,
+        type: Schema.Types.ObjectId,
         required: true
     },
     attendance: [
         {
             type: {
                 type: String,
-                enum: ['Late', 'Absent', 'Present', 'Weekend', 'Holiday', 'Leave', 'Manual_Present', 'Manual_Absent'],
+                enum: attendanceStatusValues,
                 required: true
             },
             first_check_in: {
@@ -33,7 +33,8 @@ const attendanceSchema = new Schema<TAttendance>({
             },
             duration: {
                 type: Number,
-                required: true
+                required: true,
+                default: 0
             },
             actual_attendance: {
                 type: String,
@@ -43,7 +44,7 @@ const attendanceSchema = new Schema<TAttendance>({
         {
             type: {
                 type: String,
-                enum: ['Late', 'Absent', 'Present', 'Weekend', 'Holiday', 'Leave', 'Manual_Present', 'Manual_Absent'],
+                eenum: attendanceStatusValues,
                 required: true
             },
             second_check_in: {
@@ -68,24 +69,9 @@ const attendanceSchema = new Schema<TAttendance>({
         type: String,
         required: true
     },
-    is_accepted: {
-        type: Boolean,
-        required: true
-    },
-    remark: {
-        type: String,
-        required: true
-    },
-    created_at: {
-        type: Date,
-        default: Date.now
-    },
-    updated_at: {
-        type: Date,
-        default: Date.now
-    }
+
 },
     { timestamps: true },
 );
 
-export const Attendance = mongoose.model<TAttendance>('Attendance', attendanceSchema);
+export const AttendanceModel = mongoose.model<TAttendance>('Attendance', attendanceSchema);
