@@ -45,7 +45,7 @@ const attendanceSchema = new Schema<TAttendance>({
         {
             type: {
                 type: String,
-                enum: ['Late', 'Absent', 'Present', 'Weekend', 'Holiday', 'Leave', 'Manual_Present', 'Manual_Absent'],
+                enum: Object.values(AttendenceStatus),
                 required: true
             },
             second_check_in: {
