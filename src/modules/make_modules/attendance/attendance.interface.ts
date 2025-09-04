@@ -1,9 +1,10 @@
+import { Types } from "mongoose";
 
 export type TAttendance = {
-    id: string;
-    company_id: string;
-    branch_id: string;
-    user_id: string;
+    id: Types.ObjectId;
+    company_id: Types.ObjectId;
+    branch_id: Types.ObjectId;
+    user_id: Types.ObjectId;
     attendance: [
         {
             type: 'Late' | 'Absent' | 'Present' | 'Weekend' | 'Holiday' | 'Leave' | 'Manual_Present' | 'Manual_Absent'

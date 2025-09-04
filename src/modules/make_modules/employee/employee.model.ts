@@ -45,9 +45,12 @@ export const shiftSchema = new Schema<TShift>(
             enum: work_shifts,
             required: true,
         },
+
+        // for insentive case or free
         first_time: timeSlotSchema,
         second_time: timeSlotSchema,
 
+        // for split case .
         start_time: {
             type: String,
             validate: {

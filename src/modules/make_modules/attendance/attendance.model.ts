@@ -1,43 +1,45 @@
 import mongoose, { Schema } from "mongoose";
 import { TAttendance } from "./attendance.interface";
 
-
+export enum AttendenceStatus{
+    LATE = 'LATE',
+    ABSENT='ABSENT' ,
+     PRESENT ='PRESENT',
+     WEEKEND = 'WEEKEND',
+     HOLIDAY = 'HOLIDAY',
+     LEAVE = 'LEAVE',
+     MANUAL_PRESENT = 'MANUAL_PRESENT',
+     MANUAL_ABSENT ='MANUAL_ABSENT'
+}
 
 const attendanceSchema = new Schema<TAttendance>({
-    company_id: {
-        type: String,
-        required: true
-    },
-    branch_id: {
-        type: String,
-        required: true
-    },
-    user_id: {
-        type: String,
-        required: true
-    },
+     user_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
+        company_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
+        branch_id: { type: Schema.Types.ObjectId, ref: "Branch", default: null },
     attendance: [
         {
             type: {
                 type: String,
-                enum: ['Late', 'Absent', 'Present', 'Weekend', 'Holiday', 'Leave', 'Manual_Present', 'Manual_Absent'],
+                enum: Object.values(AttendenceStatus),
                 required: true
             },
             first_check_in: {
-                type: Date,
+                type: String,
                 default: null
             },
             first_check_out: {
-                type: Date,
+                type: String,
                 default: null
             },
             duration: {
                 type: Number,
-                required: true
+                required: false,
+                default: 0,
             },
             actual_attendance: {
-                type: String,
-                default: undefined
+               type: String,
+                enum: Object.values(AttendenceStatus),
+                required: true
             }
         },
         {
@@ -74,16 +76,9 @@ const attendanceSchema = new Schema<TAttendance>({
     },
     remark: {
         type: String,
-        required: true
+        required: false
     },
-    created_at: {
-        type: Date,
-        default: Date.now
-    },
-    updated_at: {
-        type: Date,
-        default: Date.now
-    }
+  
 },
     { timestamps: true },
 );
