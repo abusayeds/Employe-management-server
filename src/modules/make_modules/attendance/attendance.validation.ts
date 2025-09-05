@@ -15,7 +15,7 @@ export const chechAttendance = async (req: Request | any, next: NextFunction) =>
 
 
     // =====>  check weekend  <===== 
-    if (user?.employee?.weekand.includes(currentDay)) {
+    if (user?.employee?.weekand?.includes(currentDay)) {
         req.body.user = {
             user_id: user?.employee?.user_id,
             company_id: user?.employee?.company_id,

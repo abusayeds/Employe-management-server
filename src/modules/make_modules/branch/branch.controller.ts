@@ -8,7 +8,9 @@ import { checkEmailExists, checkEmailFormat } from "../../../utils/utils";
 import { branchService } from "./branch.service";
 
 const createBranch = catchAsync(async (req: any, res) => {
+
     const companyId = req.user._id;
+
     const { email } = req.body;
     if (!email) {
         throw new AppError(httpStatus.BAD_REQUEST,

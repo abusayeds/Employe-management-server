@@ -17,6 +17,7 @@ const createColaboratorDB = async (payload: IUser, adminId: string) => {
         const [createdCollaborator] = await CollaboratorModel.create(
             [
                 {
+                    ...payload,
                     user_id: createdUser._id,
                     total_balance: 0,
                     total_withdraw_amount: 0,

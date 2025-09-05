@@ -13,4 +13,5 @@ export type TCompany = {
     cif: string;
     commission_range: number;
     companyLogo: string
+    isBranch: boolean
 };

@@ -1,6 +1,7 @@
 import { model, Schema } from "mongoose";
 import { TCompany } from "./company.inteface";
 
+
 const CompanySchema = new Schema<TCompany>(
     {
         collaborator_id: {
@@ -21,7 +22,13 @@ const CompanySchema = new Schema<TCompany>(
         },
         description: { type: String, required: [true, "Description is required"] },
         attachement: { type: [String], },
-        name: { type: String, required: [true, "Name is required"] },
+        name: {
+            type: String,
+            required: [true, "name is required"],
+            trim: true,
+            minlength: [3, "name must be at least 3 characters"],
+            maxlength: [50, "name must be at most 50 characters"]
+        },
         representative_name: { type: String, required: [true, "Representative name is required"] },
         address: { type: String, required: [true, "Address is required"] },
         cif: { type: String, required: [true, "CIF is required"] },
@@ -30,6 +37,7 @@ const CompanySchema = new Schema<TCompany>(
             required: [true, "Commission range is required"],
             max: [100, "Commission range must be less than or equal to 100"]
         },
+        isBranch: { type: Boolean, default: false }
     },
     {
         timestamps: true,

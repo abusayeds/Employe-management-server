@@ -4,19 +4,11 @@ import { roleValues } from "../../../utils/role";
 import { IOTP, IUser } from "./user.interface";
 const UserSchema = new Schema<IUser>(
   {
-    name: {
-      type: String,
-      required: [true, "name is required"],
-      trim: true,
-      minlength: [3, "name must be at least 3 characters"],
-      maxlength: [50, "name must be at most 50 characters"]
-    },
     email: { type: String, required: [true, "email is required"], unique: true, trim: true },
     phone_number: {
       type: String,
       trim: true,
     },
-
     image: {
       type: String,
       required: false,

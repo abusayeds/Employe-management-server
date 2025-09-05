@@ -33,6 +33,7 @@ export type TShift = {
 
 export type TEmployee = {
     _id?: Types.ObjectId;
+    name: string;
     user_id: Types.ObjectId;
     company_id: Types.ObjectId;
     branch_id: Types.ObjectId | null;

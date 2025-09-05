@@ -5,7 +5,6 @@ import { TRole } from "../../../utils/role";
 
 export interface IUser {
   _id?: Types.ObjectId | null;
-  name: string;
   email: string;
   phone_number: string;
   image: string;

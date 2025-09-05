@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 
 export interface TBranch {
     id?: Types.ObjectId;
+    name: string;
     user_id: Types.ObjectId;
     company_id: Types.ObjectId;
     branch_name: string;
