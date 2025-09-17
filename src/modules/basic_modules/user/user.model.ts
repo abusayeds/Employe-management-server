@@ -4,6 +4,8 @@ import { roleValues } from "../../../utils/role";
 import { IOTP, IUser } from "./user.interface";
 const UserSchema = new Schema<IUser>(
   {
+    inspectorName: { type: String, },
+    inspectorTitle: { type: String, },
     email: { type: String, required: [true, "email is required"], unique: true, trim: true },
     phone_number: {
       type: String,
@@ -33,6 +35,7 @@ const UserSchema = new Schema<IUser>(
     },
     branch: { type: Schema.Types.ObjectId, ref: "Branch", },
     company: { type: Schema.Types.ObjectId, ref: "Company", },
+    company_id: { type: Schema.Types.ObjectId, ref: "User", },
     collaborator: { type: Schema.Types.ObjectId, ref: "Collaborator", },
     employee: { type: Schema.Types.ObjectId, ref: "Employee", },
     loginAttempts: {

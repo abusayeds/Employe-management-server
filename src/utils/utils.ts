@@ -13,6 +13,16 @@ export const checkEmailFormat = async (email: string) => {
     }
 }
 
+export const checkUserExists = async (userId: string) => {
+    const isExistsUser = await UserModel.findById(userId);
+    if (!isExistsUser) {
+        throw new AppError(httpStatus.NOT_FOUND,
+            "User not found.",
+        );
+    }
+    return isExistsUser;
+}
+
 
 export const checkEmailExists = async (email: string) => {
     const isExistsUser = await UserModel.findOne({

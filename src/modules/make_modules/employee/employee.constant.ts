@@ -1,3 +1,5 @@
+import { TEmployee } from "./employee.interface";
+
 export const work_shifts = ["free", "intensive", "split"] as const;
 export type WorkShiftType = typeof work_shifts[number];
 export const work_Shift = {
@@ -5,3 +7,4 @@ export const work_Shift = {
     intensive: "intensive",
     split: "split"
 }
+export const companySearchField: Array<keyof TEmployee> = ["name", "address", "designation"] 

@@ -8,7 +8,7 @@ import { EmployeeCreationValidation } from "./utils";
 const router = express.Router();
 router.post(
     "/create-employee",
-    authMiddleware(role.company_owner),
+    authMiddleware(role.company_owner, role.branch),
     (req, res, next) => EmployeeCreationValidation(req.body, next),
     employeeController.createEmployee
 );

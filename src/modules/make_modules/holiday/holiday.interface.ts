@@ -8,5 +8,6 @@ export type THoliday = {
     description: string;
     start_date: Date;
     end_date: Date;
+    isDeleted?: boolean;
     type: string;
 }

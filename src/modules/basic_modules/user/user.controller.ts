@@ -6,6 +6,7 @@ import { JWT_SECRET_KEY, } from "../../../config";
 import AppError from "../../../errors/AppError";
 import { tokenDecoded } from "../../../middlewares/decoded";
 import catchAsync from "../../../utils/catchAsync";
+import { role } from "../../../utils/role";
 import sendResponse from "../../../utils/sendResponse";
 import { checkEmailFormat } from "../../../utils/utils";
 import { UserModel } from "./user.model";
@@ -16,9 +17,18 @@ import {
   userDelete,
   userService,
 } from "./user.service";
-import { role } from "../../../utils/role";
-const registerUser = catchAsync(async (req: Request, res: Response) => {
-  const { email } = req.body;
+const registerUser = catchAsync(async (req: Request | any, res: Response) => {
+  const user = await UserModel.findById(req.user?._id).populate("company")
+
+  const { email, name, inspectorTitle } = req.body;
+  if (!inspectorTitle) {
+    throw new AppError(httpStatus.BAD_REQUEST, ' name is requred ! ')
+  }
+  if (!name) {
+    throw new AppError(httpStatus.BAD_REQUEST, ' name is requred ! ')
+  }
+  req.body.company_id = user?._id    // when crating then user company_id with ref usemodel  , not to connect 
+  req.body.inspectorName = name
   req.body.role = role.inspector
   req.body.is_email_verified = true;
   if (!email) {

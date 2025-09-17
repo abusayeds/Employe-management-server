@@ -17,7 +17,7 @@ const BranchSchema: Schema = new Schema<TBranch>(
         },
         company_id: {
             type: Schema.Types.ObjectId,
-            ref: 'Company',
+            ref: 'User',
             required: [true, 'Company ID is required'],
         },
 
@@ -33,6 +33,10 @@ const BranchSchema: Schema = new Schema<TBranch>(
         },
         admin_id: {
             type: Schema.Types.ObjectId,
+        },
+        isDeleted: {
+            type: Boolean,
+            default: false,
         },
     },
     {

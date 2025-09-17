@@ -9,18 +9,11 @@ const createEmployeeDB = async (payload: TCompany, creator_id: string) => {
     const session = await mongoose.startSession();
     session.startTransaction();
     try {
-        const findCompany = await UserModel.findById(creator_id).session(session);
-        if (!findCompany) {
-            throw new Error("Company not found");
-        }
-
         const [createdUser] = await UserModel.create([payload], { session });
-
         const [createdEmployee] = await EmployeeModel.create(
-            [{ ...payload, user_id: createdUser._id, company_id: creator_id }],
+            [{ ...payload, user_id: createdUser._id, }],
             { session }
         );
-
         await UserModel.findByIdAndUpdate(
             createdUser._id,
             { $set: { employee: createdEmployee._id } },
@@ -37,7 +30,6 @@ const createEmployeeDB = async (payload: TCompany, creator_id: string) => {
             }],
             { session }
         )
-
         await session.commitTransaction();
         session.endSession();
         return createdEmployee;

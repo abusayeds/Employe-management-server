@@ -14,7 +14,12 @@ const CollaboratorSchema = new Schema<TCollaborator>({
     user_id: { type: Schema.Types.ObjectId, required: true, ref: "User" },
     total_balance: { type: Number, required: true, default: 0 },
     total_withdraw_amount: { type: Number, required: true, default: 0 },
+    commission_range: { type: Number, required: true, },
     created_by: { type: String, required: true },
+    isDeleted: {
+        type: Boolean,
+        default: false,
+    },
 }, {
     timestamps: true,
 });

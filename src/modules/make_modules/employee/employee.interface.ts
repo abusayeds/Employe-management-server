@@ -45,4 +45,5 @@ export type TEmployee = {
     work_shift: TShift
     is_active: boolean;
     joined_at: Date;
+    isDeleted?: boolean;
 };

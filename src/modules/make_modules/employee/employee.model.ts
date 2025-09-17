@@ -113,7 +113,12 @@ const employeeSchema = new Schema<TEmployee>(
         work_shift: { type: shiftSchema, required: true },
         is_active: { type: Boolean, default: true },
         joined_at: { type: Date, default: Date.now },
+        isDeleted: {
+            type: Boolean,
+            default: false,
+        },
     },
+
     { timestamps: true }
 );
 shiftSchema.pre("save", function (next) {

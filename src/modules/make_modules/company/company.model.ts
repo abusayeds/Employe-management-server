@@ -34,10 +34,12 @@ const CompanySchema = new Schema<TCompany>(
         cif: { type: String, required: [true, "CIF is required"] },
         commission_range: {
             type: Number,
-            required: [true, "Commission range is required"],
-            max: [100, "Commission range must be less than or equal to 100"]
         },
-        isBranch: { type: Boolean, default: false }
+        isBranch: { type: Boolean, default: false },
+        isDeleted: {
+            type: Boolean,
+            default: false,
+        },
     },
     {
         timestamps: true,

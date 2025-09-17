@@ -11,5 +11,6 @@ export type TEvent = {
     end_time: string,
     start_time: string,
     type: string;
+    isDeleted?: boolean;
     is_notification_available: boolean;
 }

@@ -5,9 +5,9 @@ import { TRole } from "../../../utils/role";
 export type TNotification = {
   notify_to: TRole
   sender_id?: Types.ObjectId[];
-  target_id: string;
-  content: string;
+  target_id?: Types.ObjectId;
+  content?: string;
   title: string
-  reasone: string
-  is_read: boolean
+  details: string
+  is_read?: boolean
 } 
