@@ -12,5 +12,6 @@ router.post(
     (req, res, next) => EmployeeCreationValidation(req.body, next),
     employeeController.createEmployee
 );
+router.get('/my-employees', authMiddleware(role.company_owner), employeeController.myEmployees)
 
 export const employeeRoutes = router;

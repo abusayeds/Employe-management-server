@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+import { IUser } from "../../basic_modules/user/user.interface";
 import { WorkShiftType } from "./employee.constant";
 
 export type WeekDay =
@@ -34,12 +35,13 @@ export type TShift = {
 export type TEmployee = {
     _id?: Types.ObjectId;
     name: string;
-    user_id: Types.ObjectId;
-    company_id: Types.ObjectId;
-    branch_id: Types.ObjectId | null;
+    user_id: Types.ObjectId | IUser;
+    company_id: Types.ObjectId | IUser;
+    branch_id: Types.ObjectId | IUser;
     weekand: WeekDay[];
     role: string;
     designation: string;
+    employeeId: number
     nid: string;
     address: string;
     work_shift: TShift
