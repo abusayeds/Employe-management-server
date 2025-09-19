@@ -6,9 +6,11 @@ import jwt from "jsonwebtoken";
 import queryBuilder from "../../../builder/queryBuilder";
 import { JWT_SECRET_KEY, } from "../../../config";
 import AppError from "../../../errors/AppError";
+import { role } from "../../../utils/role";
 import { sendEmail } from "./sendEmail";
 import { IUser, } from "./user.interface";
 import { OTPModel, UserModel } from "./user.model";
+import { inspectorSearchField } from "./user.constant";
 
 export const generateToken = (payload: any): string => {
   return jwt.sign(payload, JWT_SECRET_KEY as string, { expiresIn: "7d" });
@@ -213,9 +215,10 @@ const myProfileDB = async (userId: string) => {
   const flattenedUser = { ...userWithoutCandidateInfo, ...employee, ...collaborator, ...company, ...branch };
   return flattenedUser
 }
-const allUserDB = async (query: Record<string, unknown>,) => {
-  const userQuery = new queryBuilder(UserModel.find({ role: "user" }).select('-password -isVerify'), query).sort()
-  const { totalData } = await userQuery.paginate(UserModel.find({ role: "user" }))
+const myInspectorsDB = async (query: Record<string, unknown>, company_id: string) => {
+
+  const userQuery = new queryBuilder(UserModel.find({ role: role.inspector, company_id: company_id }).select('-password -isVerify'), query).search(inspectorSearchField).sort()
+  const { totalData } = await userQuery.paginate(UserModel.find({ role: role.inspector, company_id: company_id }))
   const user = await userQuery.modelQuery.exec()
   const currentPage = Number(query?.page) || 1;
   const limit = Number(query.limit) || 10;
@@ -241,13 +244,11 @@ export const userService = {
   changePasswordDB,
   updateUserDB,
   myProfileDB,
-  allUserDB,
+  myInspectorsDB
 }
 
 
-export const userDelete = async (id: string): Promise<void> => {
-  await UserModel.findByIdAndUpdate(id, { isDeleted: true });
-};
+
 
 
 

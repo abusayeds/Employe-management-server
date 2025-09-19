@@ -2,11 +2,7 @@ import express from "express";
 import { authMiddleware } from "../../../middlewares/auth";
 import zodValidation from "../../../middlewares/zodValidationHandler";
 import { role } from "../../../utils/role";
-import {
-  BlockUser,
-  deleteUser,
-  userController,
-} from "./user.controller";
+import { userController } from "./user.controller";
 import { userValidation } from "./user.validation";
 const router = express.Router();
 router.post("/create", authMiddleware(role.company_owner), userController.registerUser,);
@@ -20,8 +16,7 @@ router.post("/change-password", userController.changePassword);
 router.post("/update", zodValidation(userValidation.updateUserValidation), userController.updateUser);
 router.get("/my-profile", authMiddleware(role.super_admin, role.inspector, role.employee, role.company_owner, role.collaborator, role.branch),
   userController.myProfile);
-router.get("/all-user", authMiddleware(role.super_admin), userController.getAllUsers);
-router.post("/block-user", authMiddleware(role.super_admin), BlockUser);
-router.post("/delete", authMiddleware(role.super_admin), deleteUser);
+router.get("/my-inspectors", authMiddleware(role.company_owner), userController.myInspectors);
+router.post("/delete/:user_id", authMiddleware(role.super_admin, role.company_owner), userController.deleteUser);
 
 export const UserRoutes = router;

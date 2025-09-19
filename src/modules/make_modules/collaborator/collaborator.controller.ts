@@ -7,9 +7,6 @@ import { role } from "../../../utils/role";
 import sendResponse from "../../../utils/sendResponse";
 import { checkEmailExists, checkEmailFormat, checkUserExists } from "../../../utils/utils";
 import { IUser } from "../../basic_modules/user/user.interface";
-import { UserModel } from "../../basic_modules/user/user.model";
-import { TCollaborator } from "./collaborator.interface";
-import { CollaboratorModel } from "./collaborator.model";
 import { CollaboratorService } from "./collaborator.service";
 
 
@@ -44,23 +41,9 @@ const updateColaborator = catchAsync(async (req: any, res) => {
         data: result
     });
 });
-const deleteColaborator = catchAsync(async (req: any, res) => {
-    const { userId } = req.params
-    const userExists = await checkUserExists(userId) as IUser
-    const user: IUser | null = await UserModel.findByIdAndUpdate(userExists._id, { isDeleted: true }, { new: true });
-    const collaborator: TCollaborator | null = await CollaboratorModel.findByIdAndUpdate(userExists.collaborator, { isDeleted: true }, { new: true });
-    sendResponse(res, {
-        statusCode: httpStatus.CREATED,
-        success: true,
-        message: "Collaborator deleted successfully.",
-        data: {
-            isDeleted: user?.isDeleted && collaborator?.isDeleted ? true : false
-        }
-    });
-});
+
 
 export const CollaboratorController = {
     createColaborator,
     updateColaborator,
-    deleteColaborator
 };

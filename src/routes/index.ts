@@ -18,6 +18,7 @@ import { LeavesRequestRoutes } from "../modules/make_modules/leaveRequest/leaveR
 import { quotesRoutes } from "../modules/make_modules/quotes/quotes.route";
 import { superAdminRoutes } from "../modules/make_modules/super-admin/super-admin.route";
 import { companyRoutes } from './../modules/make_modules/company/company.route';
+import { PurchasePlanRoutes } from "../modules/make_modules/purchasePlan/purchase-plan.route";
 
 
 const router = express.Router();
@@ -41,5 +42,6 @@ router.use("/api/v1/holiday", HolidayRoutes);
 router.use("/api/v1/super-admin", superAdminRoutes);
 router.use("/api/v1/subscription", SubscriptionRoutes);
 router.use("/api/v1/quotes", quotesRoutes);
+router.use("/api/v1/plan", PurchasePlanRoutes);
 
 export default router;

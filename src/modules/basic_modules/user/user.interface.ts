@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Document, Types } from "mongoose";
 import { TRole } from "../../../utils/role";
 import { TBranch } from "../../make_modules/branch/branch.interface";
@@ -10,6 +11,7 @@ import { TEmployee } from "../../make_modules/employee/employee.interface";
 export interface IUser {
   _id?: Types.ObjectId | null;
   inspectorName?: string
+  inspectoraddress?: string
   inspectorTitle?: string
   email: string;
   phone_number: string;
@@ -25,6 +27,7 @@ export interface IUser {
   loginAttempts: number;
   collaborator?: Types.ObjectId | TCollaborator
   isDeleted: boolean;
+  createdAt?: any
 }
 
 

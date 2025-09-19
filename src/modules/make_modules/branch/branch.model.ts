@@ -31,6 +31,9 @@ const BranchSchema: Schema = new Schema<TBranch>(
             required: [true, 'CIF is required'],
             trim: true,
         },
+        manager: {
+            type: String,
+        },
         admin_id: {
             type: Schema.Types.ObjectId,
         },

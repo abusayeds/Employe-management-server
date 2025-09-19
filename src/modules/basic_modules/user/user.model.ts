@@ -6,6 +6,7 @@ const UserSchema = new Schema<IUser>(
   {
     inspectorName: { type: String, },
     inspectorTitle: { type: String, },
+    inspectoraddress: { type: String, },
     email: { type: String, required: [true, "email is required"], unique: true, trim: true },
     phone_number: {
       type: String,

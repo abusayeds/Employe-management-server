@@ -1,3 +1,4 @@
+import { employeeService } from './employee.service';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import httpStatus from "http-status";
 import { Types } from "mongoose";
@@ -12,7 +13,7 @@ import { UserModel } from "../../basic_modules/user/user.model";
 import { TBranch } from "../branch/branch.interface";
 import { TCompany } from "../company/company.inteface";
 import { TEmployee } from "./employee.interface";
-import { employeeService } from "./employee.service";
+import { EmployeeModel } from './employee.model';
 
 
 const createEmployee = catchAsync(async (req: any, res) => {
@@ -41,6 +42,10 @@ const createEmployee = catchAsync(async (req: any, res) => {
         data: result
     });
 
+    const totalEmployee = await EmployeeModel.countDocuments({ company_id: creator_id })
+    await EmployeeModel.findByIdAndUpdate(result._id, { employeeId: totalEmployee + 1 }, { new: true })
+
+
     const findCompany: IUser = await UserModel.findById(result.company_id).populate("company")
     if (findCompany?.company && result) {
         const company = findCompany.company as TCompany;
@@ -56,7 +61,20 @@ const createEmployee = catchAsync(async (req: any, res) => {
     }
 
 });
+const myEmployees = catchAsync(async (req: any, res) => {
+    const company_id = req.user._id
+    const results = await employeeService.myEmployeesDB(req.query, company_id)
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: "Employees  list retrieved successfully",
+        pagination: results.pagination,
+        data: results.employees
+    });
 
+
+});
 export const employeeController = {
     createEmployee
+    , myEmployees,
 }

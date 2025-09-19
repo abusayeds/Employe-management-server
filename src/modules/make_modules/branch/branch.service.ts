@@ -2,7 +2,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 /* eslint-disable no-console */
 import httpStatus from "http-status";
-import mongoose from "mongoose";
+import mongoose, { Types } from "mongoose";
 import queryBuilder from "../../../builder/queryBuilder";
 import AppError from "../../../errors/AppError";
 import { IUser } from "../../basic_modules/user/user.interface";
@@ -10,6 +10,7 @@ import { UserModel } from "../../basic_modules/user/user.model";
 import { TCompany } from "../company/company.inteface";
 import { CompanyModel } from "../company/company.model";
 import { EmployeeModel } from "../employee/employee.model";
+import { branchSearchField } from "./branch.contant";
 import { TBranch } from "./branch.interface";
 import BranchModel from "./branch.model";
 
@@ -93,6 +94,46 @@ const branchDetailsDB = async (branch_id: string, query: Record<string, unknown>
     }
 }
 
+const myBranchesDB = async (query: Record<string, unknown>, company_id: string) => {
+
+    const branchQuery = new queryBuilder(BranchModel.find({ company_id: company_id }).populate("user_id").select('-password -isVerify'), query).search(branchSearchField).sort()
+    const { totalData } = await branchQuery.paginate(BranchModel.find({ company_id: company_id }))
+    const branches = await branchQuery.modelQuery.exec() as TBranch[]
+    const currentPage = Number(query?.page) || 1;
+    const limit = Number(query.limit) || 10;
+    const pagination = branchQuery.calculatePagination({
+        totalData,
+        currentPage,
+        limit,
+    });
+    const branch = branches.map((bran: TBranch) => {
+        const user = bran?.user_id as IUser
+        return {
+            _id: user?._id,
+            name: bran.name,
+            email: user.email,
+            manager: bran.manager || "N/A",
+            address: bran?.address,
+            cif: bran?.cif,
+
+        }
+    })
+    return { pagination, branches: branch, };
+}
+const updateBranchDB = async (payload: TBranch, user_id: string, branch_id: Types.ObjectId) => {
+
+
+
+    const user: IUser | null = await UserModel.findByIdAndUpdate(user_id, { ...payload }, { new: true });
+    const branch: TBranch | null = await BranchModel.findByIdAndUpdate(branch_id, { ...payload }, { new: true });
+    return {
+        _id: user?._id,
+        name: branch?.name,
+        email: user?.email,
+        manager: branch?.manager,
+        phone_number: user?.phone_number,
+    };
+};
 
 // Company Details
 // const company = {
@@ -113,6 +154,8 @@ const branchDetailsDB = async (branch_id: string, query: Record<string, unknown>
 export const branchService = {
     creteBranchDB,
     singleBranch,
-    branchDetailsDB
+    branchDetailsDB,
+    myBranchesDB,
+    updateBranchDB
 };
 

@@ -3,12 +3,11 @@ import { TSubscriptionName } from "../../basic_modules/subscription/subscription
 
 export type TPurchasePlan = {
     _id?: Types.ObjectId;
+    company_id: Types.ObjectId,
     name: TSubscriptionName;
     price: number;
     duration: number;
     employee_limit: number;
-    per_employee_price: number;
-    per_branch_price: number;
     isCheckInAvailable: boolean;
     isNotificationAvailable: boolean;
     isUserManagementAvailable: boolean;
@@ -17,4 +16,5 @@ export type TPurchasePlan = {
     isGeolocationAvailable: boolean;
     isCustomizationAvailable: boolean;
     isBranchAvailable: boolean;
+    expiredDate: Date
 };
