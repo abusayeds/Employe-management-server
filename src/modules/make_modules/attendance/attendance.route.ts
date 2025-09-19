@@ -10,7 +10,6 @@ import { Attendance, AttendenceStatus } from "./attendance.model";
 import { HolidayModel } from '../holiday/holiday.model';
 import { TAttendance } from './attendance.interface';
 import { LeaveModel } from '../leave-Balance/laveBalace.model';
-import { attendanceService } from './attendance.service';
 
 
 const router = express.Router();

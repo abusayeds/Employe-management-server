@@ -49,20 +49,21 @@ const attendanceSchema = new Schema<TAttendance>({
                 required: true
             },
             second_check_in: {
-                type: Date,
+                type: String,
                 default: null
             },
             second_check_out: {
-                type: Date,
+                type: String,
                 default: null
             },
             duration: {
                 type: Number,
-                required: true
+                required: false
             },
-            actual_attendance: {
-                type: String,
-                default: undefined
+             actual_attendance: {
+               type: String,
+                enum: Object.values(AttendenceStatus),
+                required: false
             }
         }
     ],

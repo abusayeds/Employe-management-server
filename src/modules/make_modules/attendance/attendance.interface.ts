@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+import { AttendenceStatus } from "./attendance.model";
 
 export type TAttendance = {
     id: Types.ObjectId;
@@ -7,16 +8,16 @@ export type TAttendance = {
     user_id: Types.ObjectId;
     attendance: [
         {
-            type: 'Late' | 'Absent' | 'Present' | 'Weekend' | 'Holiday' | 'Leave' | 'Manual_Present' | 'Manual_Absent'
-            first_check_in: Date | null;
-            first_check_out: Date | null;
+            type: AttendenceStatus
+            first_check_in:string | null;
+            first_check_out: string | null;
             duration: number;
             actual_attendance?: string;
         },
         {
-            type: 'Late' | 'Absent' | 'Present' | 'Weekend' | 'Holiday' | 'Leave' | 'Manual_Present' | 'Manual_Absent'
-            second_check_in: Date | null;
-            second_check_out: Date | null;
+            type: AttendenceStatus
+            second_check_in:string |null;
+            second_check_out: string | null;
             duration: number;
             actual_attendance?: string;
         }
