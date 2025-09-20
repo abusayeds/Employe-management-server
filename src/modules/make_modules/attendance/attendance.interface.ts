@@ -16,8 +16,8 @@ export type TAttendance = {
         },
         {
             type: AttendenceStatus
-            second_check_in:string |null;
-            second_check_out: string | null;
+            first_check_in:string |null;
+            first_check_out: string | null;
             duration: number;
             actual_attendance?: string;
         }

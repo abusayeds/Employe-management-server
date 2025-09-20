@@ -6,8 +6,6 @@ import { attendanceService } from "./attendance.service";
 
 const createAttendance = catchAsync(async (req: any, res) => {
     const result = attendanceService.createAttendanceDB(req.body)
-
-
     sendResponse(res, {
         statusCode: httpStatus.CREATED,
         success: true,

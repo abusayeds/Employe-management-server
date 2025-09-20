@@ -3,6 +3,7 @@ import { NextFunction } from "express";
 import AppError from "../../../errors/AppError";
 import { work_Shift, work_shifts } from "./employee.constant";
 import { TEmployee } from "./employee.interface";
+import moment, { Moment } from "moment";
 
 export const EmployeeCreationValidation = (payload: TEmployee, next: NextFunction) => {
     if (!work_shifts.includes(payload.work_shift.shiftName)) {
@@ -53,8 +54,14 @@ export const calculateDuration = (start: string, end: string): string => {
     }
 
     const diffMinutes = endMinutes - startMinutes;
-    const hours = Math.floor(diffMinutes / 60);
+    const hours = Math.floor(diffMinutes / 60); 
     const minutes = diffMinutes % 60;
 
     return `${hours}h ${minutes}m`;
+}
+
+export const durationCalculationInMinutes =({start,end}:{start:string | null,end:string | null}):number=>{
+    if(!start || !end) return 0;
+return moment(start,'HH:mm:ss').diff(moment(end,'HH:mm:ss'),'minutes')
+
 }

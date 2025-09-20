@@ -21,6 +21,7 @@ const attendanceSchema = new Schema<TAttendance>({
             type: {
                 type: String,
                 enum: Object.values(AttendenceStatus),
+                default:null,
                 required: true
             },
             first_check_in: {
