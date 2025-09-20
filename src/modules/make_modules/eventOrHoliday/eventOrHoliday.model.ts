@@ -1,15 +1,27 @@
 import { Schema, model, } from 'mongoose';
-import { THoliday } from '../holiday/holiday.interface';
+import { TEventOrHoliday } from './eventOrHoliday.interface';
 
 
-const holidaySchema = new Schema<THoliday>({
+
+const holidaySchema = new Schema<TEventOrHoliday>({
     company_id: { type: Schema.Types.ObjectId, required: true, ref: "Company" },
     branch_id: { type: Schema.Types.ObjectId, default: null, ref: "Brance" },
     title: { type: String, required: true },
     description: { type: String, required: true },
     start_date: { type: Date, required: true },
     end_date: { type: Date, required: true },
-    type: { type: String, required: true },
-});
+    type: {
+        type: String,
+        enum: [
+            "holiday",
+            "event",
+        ],
+        required: true
+    },
+}, {
+    timestamps: true
+}
 
-export const HolidayModel = model<THoliday>('Holiday', holidaySchema);
+);
+
+export const EventOrHolidayModel = model<TEventOrHoliday>('EventOrHoliday', holidaySchema);

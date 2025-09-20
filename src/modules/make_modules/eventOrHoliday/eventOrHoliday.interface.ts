@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 
-export type THoliday = {
+export type TEventOrHoliday = {
     _id?: Types.ObjectId;
     company_id: Types.ObjectId;
     branch_id?: Types.ObjectId | null;
@@ -9,5 +9,5 @@ export type THoliday = {
     start_date: Date;
     end_date: Date;
     isDeleted?: boolean;
-    type: string;
+    type: "holiday" | "event"
 }

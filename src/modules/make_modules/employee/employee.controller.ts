@@ -12,6 +12,7 @@ import { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
 import { TBranch } from "../branch/branch.interface";
 import { TCompany } from "../company/company.inteface";
+import { PurchasePlanModel } from '../purchasePlan/purchase-plan.model';
 import { TEmployee } from "./employee.interface";
 import { EmployeeModel } from './employee.model';
 
@@ -19,7 +20,6 @@ import { EmployeeModel } from './employee.model';
 const createEmployee = catchAsync(async (req: any, res) => {
     const creator_id = req.user._id
     const creator_role = req.user.role
-
     const findCompanyOrBranch = await UserModel.findById(creator_id)
     if (!findCompanyOrBranch) {
         throw new AppError(httpStatus.NOT_FOUND, `${creator_role === role.branch ? "Branch not found" : "Company not found"} `);
@@ -42,7 +42,13 @@ const createEmployee = catchAsync(async (req: any, res) => {
         data: result
     });
 
-    const totalEmployee = await EmployeeModel.countDocuments({ company_id: creator_id })
+    await PurchasePlanModel.findOneAndUpdate(
+        { company_id: result.company_id },
+        { $inc: { employee_limit: -1 } },
+        { new: true }
+    );
+
+    const totalEmployee = await EmployeeModel.countDocuments({ company_id: result.company_id })
     await EmployeeModel.findByIdAndUpdate(result._id, { employeeId: totalEmployee + 1 }, { new: true })
 
 

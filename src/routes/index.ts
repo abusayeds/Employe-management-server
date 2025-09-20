@@ -11,14 +11,13 @@ import { attendanceRoutes } from "../modules/make_modules/attendance/attendance.
 import { BranchRoutes } from '../modules/make_modules/branch/branch.route';
 import { CollaboratorRoutes } from "../modules/make_modules/collaborator/collaborator.route";
 import { employeeRoutes } from '../modules/make_modules/employee/employee.route';
-import { EventRoutes } from "../modules/make_modules/event/event.route";
-import { HolidayRoutes } from "../modules/make_modules/holiday/holiday.route";
+import { EventOrHolidayRoutes } from "../modules/make_modules/eventOrHoliday/eventOrHoliday.route";
 import { LeavesRoutes } from '../modules/make_modules/leave-Balance/leaveBalance.route';
 import { LeavesRequestRoutes } from "../modules/make_modules/leaveRequest/leaveRequest.route";
+import { PurchasePlanRoutes } from "../modules/make_modules/purchasePlan/purchase-plan.route";
 import { quotesRoutes } from "../modules/make_modules/quotes/quotes.route";
 import { superAdminRoutes } from "../modules/make_modules/super-admin/super-admin.route";
 import { companyRoutes } from './../modules/make_modules/company/company.route';
-import { PurchasePlanRoutes } from "../modules/make_modules/purchasePlan/purchase-plan.route";
 
 
 const router = express.Router();
@@ -34,11 +33,10 @@ router.use("/api/v1/company", companyRoutes);
 router.use("/api/v1/employee", employeeRoutes);
 router.use("/api/v1/branch", BranchRoutes);
 router.use("/api/v1/leaves", LeavesRoutes);
-router.use("/api/v1/event", EventRoutes);
 router.use("/api/v1/announcement", AnnouncementRoutes);
 router.use("/api/v1/leave-request", LeavesRequestRoutes);
 router.use("/api/v1/attendance", attendanceRoutes);
-router.use("/api/v1/holiday", HolidayRoutes);
+router.use("/api/v1/eventOrHoliday", EventOrHolidayRoutes);
 router.use("/api/v1/super-admin", superAdminRoutes);
 router.use("/api/v1/subscription", SubscriptionRoutes);
 router.use("/api/v1/quotes", quotesRoutes);

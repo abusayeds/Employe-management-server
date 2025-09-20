@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { FilterQuery, Query } from "mongoose";
 class queryBuilder<T> {
   public modelQuery: Query<T[], T>;
@@ -47,6 +48,28 @@ class queryBuilder<T> {
     this.modelQuery = this.modelQuery.select(fields);
     return this;
   }
+  filterByCreatedAt(): this {
+    const { createdAt } = this.query;
+    if (createdAt) {
+      const targetDate = new Date(createdAt as any);
+      const startOfDay = new Date(targetDate.setHours(0, 0, 0, 0));
+      const endOfDay = new Date(targetDate.setHours(23, 59, 59, 999));
+      this.modelQuery = this.modelQuery.find({
+        $or: [
+          { createdAt: { $gte: startOfDay, $lte: endOfDay } },
+          { createdAt: { $gte: startOfDay, $lte: endOfDay } },
+          {
+            $and: [
+              { createdAt: { $lte: startOfDay } },
+              { createdAt: { $gte: endOfDay } },
+            ]
+          }
+        ]
+      } as FilterQuery<T>);
+    }
+    return this;
+  }
+
   async paginate(model: any): Promise<{ totalData: number }> {
     const searchTerm = this.query?.searchTerm;
     const sort = this.query?.sort;
