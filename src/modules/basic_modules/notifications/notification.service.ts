@@ -1,14 +1,25 @@
+import { role } from "../../../utils/role";
+import { getSocketIO } from "../../../utils/socket";
 import { TNotification } from "./notification.interface";
 import { NotificationModel } from "./notification.model";
 
 const createNotificationDB = async (payload: TNotification) => {
-    const createNotification = await NotificationModel.create(payload)
+    const createNotification: TNotification = await NotificationModel.create(payload)
+    console.log(createNotification.target_id);
     if (createNotification) {
-        console.log(`Notification  log :  ${createNotification}}`);
-        return createNotification
-
+        if (createNotification) {
+            console.log(`Notification log: ${createNotification}`);
+            const io = getSocketIO();
+            io.emit(`notification+${role.super_admin}`, createNotification);
+            if (createNotification.target_id) {
+                io.emit(`notification+${createNotification.target_id}`, createNotification);
+            }
+            return createNotification;
+        } else {
+            return "Failed to create notification";
+        }
     } else {
-        return "failed to create notifiction"
+        return "Failed to create notification";
     }
 }
 
