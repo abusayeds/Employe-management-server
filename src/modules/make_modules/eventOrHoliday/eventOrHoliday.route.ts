@@ -19,10 +19,9 @@ router.post("/create-holiday-or-event",
         } else if (req.body.type === "holiday") {
             creatingType = subscriptionBenefit.creating_holiday;
         } else {
-            return next(new AppError(httpStatus.BAD_REQUEST, "Type must be either 'event' or 'holiday'."));
+            throw new AppError(httpStatus.BAD_REQUEST, "Type must be either 'event' or 'holiday'.");
         }
         subscriptionBenefitCheck(req, creatingType, next);
-        next()
     },
     eventOrHolidayController.createEventOrHoliday
 );

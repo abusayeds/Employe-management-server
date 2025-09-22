@@ -8,9 +8,9 @@ import { JWT_SECRET_KEY, } from "../../../config";
 import AppError from "../../../errors/AppError";
 import { role } from "../../../utils/role";
 import { sendEmail } from "./sendEmail";
+import { inspectorSearchField } from "./user.constant";
 import { IUser, } from "./user.interface";
 import { OTPModel, UserModel } from "./user.model";
-import { inspectorSearchField } from "./user.constant";
 
 export const generateToken = (payload: any): string => {
   return jwt.sign(payload, JWT_SECRET_KEY as string, { expiresIn: "7d" });
@@ -50,10 +50,10 @@ const createUserDB = async (payload: IUser) => {
 
 const verifyOtpDB = async (email: string) => {
   const user = await UserModel.findOne({ email: email })
-  if (user.isVerify) {
+  if (user.is_email_verified) {
     throw new AppError(httpStatus.BAD_REQUEST, "Alredy verified")
   }
-  const result = await UserModel.findOneAndUpdate({ email: email, }, { isVerify: true }, { new: true, upsert: true, },)
+  const result = await UserModel.findOneAndUpdate({ email: email, }, { is_email_verified: true }, { new: true, upsert: true, },)
   return {
     _id: result._id,
     email: result.emaild
@@ -61,9 +61,7 @@ const verifyOtpDB = async (email: string) => {
 }
 
 const loginDB = async (email: string, password: string) => {
-
-  const user = await UserModel.findOne({ email }).select('+password +isVerify');
-
+  const user = await UserModel.findOne({ email }).select('+password +is_email_verified');
   if (!user) {
     throw new AppError(httpStatus.NOT_FOUND,
       "This account does not exist.",
@@ -74,7 +72,6 @@ const loginDB = async (email: string, password: string) => {
       "your account is deleted by admin.",
     );
   }
-  console.log(user);
   const isPasswordValid = await bcrypt.compare(
     password,
     user.password as string,
@@ -87,13 +84,13 @@ const loginDB = async (email: string, password: string) => {
   }
   const userSafe = { ...user.toObject ? user.toObject() : user };
   delete userSafe.password;
-  delete userSafe.isVerify;
+  delete userSafe.is_email_verified;
 
   return userSafe;
 }
 
 const forgotPasswordDB = async (email: string) => {
-  const user = await UserModel.findOne({ email: email, isVerify: true });
+  const user = await UserModel.findOne({ email: email, is_email_verified: true });
   if (!user) {
     throw new AppError(httpStatus.NOT_FOUND,
       "This account does not exist.",
@@ -195,13 +192,13 @@ const updateUserDB = async (payload: IUser, file: any, userId: string) => {
   const result = await UserModel.findByIdAndUpdate(userId, { ...payload, ...updateData }, { new: true });
   const updateUser = { ...result.toObject ? result.toObject() : result };
   delete updateUser.password;
-  delete updateUser.isVerify;
+  delete updateUser.is_email_verified;
 
   return updateUser;
 }
 
 const myProfileDB = async (userId: string) => {
-  const user = await UserModel.findById(userId).select(' -password -isVerify -__v -updatedAt -createdAt ')
+  const user = await UserModel.findById(userId).select(' -password -is_email_verified -__v -updatedAt -createdAt ')
     .populate({ path: "employee", select: "-__v -user_id -updatedAt -createdAt " })
     .populate({ path: "collaborator", select: "-__v -user_id -updatedAt -createdAt " })
     .populate({ path: "company", select: "-__v -user_id -updatedAt -createdAt " })
@@ -217,7 +214,7 @@ const myProfileDB = async (userId: string) => {
 }
 const myInspectorsDB = async (query: Record<string, unknown>, company_id: string) => {
 
-  const userQuery = new queryBuilder(UserModel.find({ role: role.inspector, company_id: company_id }).select('-password -isVerify'), query).search(inspectorSearchField).sort()
+  const userQuery = new queryBuilder(UserModel.find({ role: role.inspector, company_id: company_id }).select('-password -is_email_verified'), query).search(inspectorSearchField).sort()
   const { totalData } = await userQuery.paginate(UserModel.find({ role: role.inspector, company_id: company_id }))
   const user = await userQuery.modelQuery.exec()
   const currentPage = Number(query?.page) || 1;

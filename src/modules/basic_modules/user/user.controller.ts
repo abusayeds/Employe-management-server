@@ -16,7 +16,6 @@ import { EmployeeModel } from "../../make_modules/employee/employee.model";
 import { IUser } from "./user.interface";
 import { UserModel } from "./user.model";
 import {
-  generateToken,
   getStoredOTP,
   userService
 } from "./user.service";
@@ -72,19 +71,20 @@ const verifyOTP = catchAsync(async (req: Request, res: Response) => {
 });
 
 const loginUser = catchAsync(async (req: Request, res: Response) => {
-  const { email, password } = req.body;
+  const { email, password, remember } = req.body;
   const user = await userService.loginDB(email, password)
-  const token = generateToken({
+  const Token = (payload: any, remember: boolean): string => {
+    const expiresIn = remember ? "30d" : "1d";
+    return jwt.sign(payload, JWT_SECRET_KEY as string, { expiresIn });
+  };
+  const token = Token({
     user: {
       _id: user._id,
-      // name: user.name,
       email: user.email,
       role: user.role,
-      is_email_verified: user.is_email_verified
-      // isDeleted: user.isDeleted,
-      // loginAttempts: user.loginAttempts,
+      is_email_verified: user.is_email_verified,
     }
-  });
+  }, remember);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,

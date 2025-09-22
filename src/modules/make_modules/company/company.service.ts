@@ -1,5 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable no-console */
 import httpStatus from "http-status";
+import moment from "moment";
 import mongoose from "mongoose";
 import queryBuilder from "../../../builder/queryBuilder";
 import AppError from "../../../errors/AppError";
@@ -10,6 +12,8 @@ import { branchSearchField } from "../branch/branch.contant";
 import BranchModel from "../branch/branch.model";
 import { TCollaborator } from "../collaborator/collaborator.interface";
 import { EmployeeModel } from "../employee/employee.model";
+import { TEventOrHoliday } from "../eventOrHoliday/eventOrHoliday.interface";
+import { EventOrHolidayModel } from "../eventOrHoliday/eventOrHoliday.model";
 import { compamySearchField } from "./company-constant";
 import { TCompany } from "./company.inteface";
 import { CompanyModel } from "./company.model";
@@ -154,9 +158,94 @@ const companyDetailsDB = async (company_id: string, query: Record<string, unknow
     return company;
 };
 
+const gobalCalanderDB = async (company_id: string, year: number, month: number) => {
+    const currentMonth = month ? month - 1 : moment().month();
+    const currentYear = year || moment().year();
+    const dbMonth = month ? month - 1 : moment().month();
+
+    const findEventOrHoliday: TEventOrHoliday[] | null = await EventOrHolidayModel.find({
+        company_id: company_id,
+        start_date: { $gte: new Date(currentYear, dbMonth, 1) },
+        end_date: { $lt: new Date(currentYear, dbMonth + 1, 1) }
+    });
+
+    const user = await UserModel.findById(company_id).populate("company") as IUser | null;
+    const company = user?.company as TCompany;
+    const weekEnd = company?.weekEnd || ['Sunday', 'Saturday'];
+    const calendar = [];
+
+    const targetDate = moment().year(currentYear).month(currentMonth);
+    const daysInMonth = targetDate.daysInMonth();
+
+    for (let day = 1; day <= daysInMonth; day++) {
+
+        const date = moment().year(currentYear).month(currentMonth).date(day);
+        const dayName: any = date.format('dddd');
+        let type = 'workday';
+        let description = 'Work day';
+
+        if (weekEnd.includes(dayName)) {
+            type = 'weekend';
+            description = 'Weekend';
+        } else {
+            const holiday = findEventOrHoliday?.find(event => {
+                if (event.type === "holiday") {
+                    const startDate = moment(event.start_date).startOf('day');
+                    const endDate = moment(event.end_date).endOf('day');
+                    return date.isBetween(startDate, endDate, null, '[]');
+                }
+                return false;
+            });
+
+            if (holiday) {
+                type = 'holiday';
+                description = holiday.description;
+            } else {
+                const event = findEventOrHoliday?.find(event => {
+                    if (event.type === "event") {
+                        const startDate = moment(event.start_date).startOf('day');
+                        const endDate = moment(event.end_date).endOf('day');
+                        return date.isBetween(startDate, endDate, null, '[]');
+                    }
+                    return false;
+                });
+
+                if (event) {
+                    type = 'event';
+                    description = event.description;
+                }
+            }
+        }
+
+        calendar.push({
+            date: date.format('YYYY-MM-DD'),
+            day: dayName,
+            type: type,
+            description: description
+        });
+    }
+
+    return {
+        eventOrHoliday: findEventOrHoliday,
+        calendar,
+    };
+};
+
+
+
+
 export const companyService = {
     createCompanyDB,
     singleCompany,
     companyListDB,
-    companyDetailsDB
+    companyDetailsDB,
+    gobalCalanderDB
 }
+
+// const calnader = [
+//     {
+//         date: "2025-09-01",
+//         day: "Monday",
+//         type: "event"
+//     }
+// ] 

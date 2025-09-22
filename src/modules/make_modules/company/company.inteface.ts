@@ -1,5 +1,6 @@
 import { Types } from "mongoose";
 import { IUser } from "../../basic_modules/user/user.interface";
+import { WeekDay } from "../employee/employee.interface";
 
 export type TCompany = {
     _id?: Types.ObjectId | null;
@@ -9,6 +10,7 @@ export type TCompany = {
     description: string;
     attachement: string[];
     name: string;
+    weekEnd: WeekDay[];
     representative_name: string;
     address: string;
     cif: string;

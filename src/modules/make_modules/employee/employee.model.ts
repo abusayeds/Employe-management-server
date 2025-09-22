@@ -92,7 +92,7 @@ const employeeSchema = new Schema<TEmployee>(
             minlength: [3, "name must be at least 3 characters"],
             maxlength: [50, "name must be at most 50 characters"]
         },
-        weekand: {
+        weekEnd: {
             type: [String],
             enum: [
                 "Sunday",

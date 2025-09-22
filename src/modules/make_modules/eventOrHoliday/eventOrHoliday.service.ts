@@ -9,7 +9,7 @@ const createEventOrHolidayDB = async (payload: TEventOrHoliday, company_id: stri
     return createEvent
 }
 const allEventOrHolidayDB = async (company_id: string, query: Record<string, unknown>) => {
-    const holidayQuery = new queryBuilder(EventOrHolidayModel.find({ company_id: company_id }), query).filterByCreatedAt()
+    const holidayQuery = new queryBuilder(EventOrHolidayModel.find({ company_id: company_id }), query)
     const { totalData } = await holidayQuery.paginate(EventOrHolidayModel.find({ company_id: company_id }))
     const all = await holidayQuery.modelQuery.exec()
     const currentPage = Number(query?.page) || 1;

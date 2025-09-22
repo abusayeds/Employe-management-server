@@ -7,7 +7,7 @@ import catchAsync from "../../../utils/catchAsync";
 import { role } from "../../../utils/role";
 import sendResponse from "../../../utils/sendResponse";
 import { TNotification } from "../../basic_modules/notifications/notification.interface";
-import { NotificationModel } from "../../basic_modules/notifications/notification.model";
+import { notifucationService } from '../../basic_modules/notifications/notification.service';
 import { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
 import { TBranch } from "../branch/branch.interface";
@@ -62,8 +62,7 @@ const createEmployee = catchAsync(async (req: any, res) => {
             target_id: company.collaborator_id as Types.ObjectId || null,
             details: `A new employee, ${result.name} , has been added to  ${company.name}.`
         }
-        const createNotification = await NotificationModel.create(payload)
-        console.log(`Notification  log: ${createNotification} `);
+        await notifucationService.createNotificationDB(payload)
     }
 
 });

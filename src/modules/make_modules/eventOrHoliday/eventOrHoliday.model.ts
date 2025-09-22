@@ -3,7 +3,7 @@ import { TEventOrHoliday } from './eventOrHoliday.interface';
 
 
 
-const holidaySchema = new Schema<TEventOrHoliday>({
+const eventOrHolidaySchema = new Schema<TEventOrHoliday>({
     company_id: { type: Schema.Types.ObjectId, required: true, ref: "Company" },
     branch_id: { type: Schema.Types.ObjectId, default: null, ref: "Brance" },
     title: { type: String, required: true },
@@ -24,4 +24,4 @@ const holidaySchema = new Schema<TEventOrHoliday>({
 
 );
 
-export const EventOrHolidayModel = model<TEventOrHoliday>('EventOrHoliday', holidaySchema);
+export const EventOrHolidayModel = model<TEventOrHoliday>('EventOrHoliday', eventOrHolidaySchema);

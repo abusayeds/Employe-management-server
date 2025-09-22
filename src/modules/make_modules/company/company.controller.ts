@@ -1,10 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import httpStatus from "http-status";
+import moment from "moment";
+import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
 import { role } from "../../../utils/role";
 import sendResponse from "../../../utils/sendResponse";
 import { TNotification } from "../../basic_modules/notifications/notification.interface";
-import { NotificationModel } from "../../basic_modules/notifications/notification.model";
+import { notifucationService } from "../../basic_modules/notifications/notification.service";
 import { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
 import { TCollaborator } from "../collaborator/collaborator.interface";
@@ -33,13 +35,31 @@ const createCompany = catchAsync(async (req: any, res) => {
             title: "New Company Created",
             details: `A new comapany, ${result.name}, has been added to ${collaborator.name}.`
         }
-        const createNotification = await NotificationModel.create(payload)
-        console.log(`Notification  log :  ${createNotification}}`);
+        await notifucationService.createNotificationDB(payload)
     }
 
 
 });
+const gobalCalander = catchAsync(async (req: any, res) => {
+    const company_id = req.user._id;
+    const { date } = req.query
+    const parsedDate = moment(date);
+
+    if (!parsedDate.isValid()) {
+        throw new AppError(httpStatus.BAD_REQUEST, "Date should be in a valid date format");
+    }
+    const year = parsedDate.year();
+    const month = parsedDate.month() + 1;
+    const result = await companyService.gobalCalanderDB(company_id, year, month);
+    sendResponse(res, {
+        statusCode: httpStatus.CREATED,
+        success: true,
+        message: "Gobal calander get successfully.",
+        data: result
+    });
+});
 
 export const companyController = {
-    createCompany
+    createCompany,
+    gobalCalander
 }

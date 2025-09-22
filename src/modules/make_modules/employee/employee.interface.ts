@@ -38,7 +38,7 @@ export type TEmployee = {
     user_id: Types.ObjectId | IUser;
     company_id: Types.ObjectId | IUser;
     branch_id: Types.ObjectId | IUser;
-    weekand: WeekDay[];
+    weekEnd: WeekDay[];
     role: string;
     designation: string;
     employeeId: number

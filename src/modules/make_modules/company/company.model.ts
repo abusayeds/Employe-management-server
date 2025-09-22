@@ -21,6 +21,20 @@ const CompanySchema = new Schema<TCompany>(
             type: String
         },
         description: { type: String, required: [true, "Description is required"] },
+        weekEnd: {
+            type: [String],
+            enum: [
+                "Sunday",
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday"
+            ],
+            required: true,
+            default: ["Sunday", "Saturday"]
+        },
         attachement: { type: [String], },
         name: {
             type: String,
