@@ -36,6 +36,7 @@ const createBranch = catchAsync(async (req: any, res) => {
 
     if (findCompany?.company && result) {
         const company = findCompany.company as TCompany;
+        console.log(company);
         const payload: TNotification = {
             notify_to: role.super_admin,
             sender_id: [companyId],

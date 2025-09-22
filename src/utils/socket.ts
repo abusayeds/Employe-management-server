@@ -1,7 +1,8 @@
+/* eslint-disable no-console */
 import { Server as HttpServer } from "http";
+import jwt, { JwtPayload } from "jsonwebtoken";
 import { Socket, Server as SocketIOServer } from "socket.io";
-
-
+import { JWT_SECRET_KEY } from "../config";
 let io: SocketIOServer;
 
 export const initSocketIO = async (server: HttpServer): Promise<void> => {
@@ -10,24 +11,24 @@ export const initSocketIO = async (server: HttpServer): Promise<void> => {
   const { Server } = await import("socket.io");
 
   io = new Server(server, {
-    // Assign the initialized io instance to the io variable
     cors: {
-      origin: "*", // Replace with your client's origin
+      origin: "*",
       methods: ["GET", "POST"],
-      allowedHeaders: ["my-custom-header"], // Add any custom headers if needed
-      credentials: true, // If your client requires credentials
+      allowedHeaders: ["my-custom-header"],
+      credentials: true,
     },
   });
 
   console.log("Socket.IO server initialized!");
 
   io.on("connection", (socket: Socket) => {
-    console.log("Socket just connected:", socket.id);
+    const token = socket.handshake.query.token as string;
+    const decoded = jwt.verify(token, JWT_SECRET_KEY as string) as JwtPayload
+    console.log("Socket just connected:", decoded?.user)
 
     // Listen for messages from the client
     socket.on("clientMessage", (message: string) => {
       console.log("Message received from client:", message);
-
       // Optionally, send a response back to the client
       socket.emit("serverMessage", `Server received: ${message}`);
     });
@@ -38,6 +39,4 @@ export const initSocketIO = async (server: HttpServer): Promise<void> => {
   });
 };
 
-
-
-
+export const getSocketIO = () => io;
