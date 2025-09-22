@@ -11,7 +11,7 @@ const NotificationSchema: Schema = new Schema<TNotification>(
     target_id: [{ type: Schema.Types.ObjectId, ref: "User" }],
     content: { type: String },
     title: { type: String },
-    reasone: { type: String, required: true },
+    details: { type: String, required: true },
     is_read: { type: Boolean, default: false },
   },
   { timestamps: true },

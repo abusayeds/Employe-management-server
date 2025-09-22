@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 
-export type TEvent = {
+export type TEventOrHoliday = {
     _id?: Types.ObjectId;
     company_id: Types.ObjectId;
     branch_id?: Types.ObjectId | null;
@@ -8,8 +8,6 @@ export type TEvent = {
     description: string;
     start_date: Date;
     end_date: Date;
-    end_time: string,
-    start_time: string,
-    type: string;
-    is_notification_available: boolean;
+    isDeleted?: boolean;
+    type: "holiday" | "event"
 }

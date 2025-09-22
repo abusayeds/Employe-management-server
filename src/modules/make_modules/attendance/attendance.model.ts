@@ -2,11 +2,11 @@ import mongoose, { Schema } from "mongoose";
 import { TAttendance } from "./attendance.interface";
 
 export enum AttendenceStatus{
-    LATE = 'LATE',
+    LATE = 'LATE', 
     ABSENT='ABSENT' ,
      PRESENT ='PRESENT',
      WEEKEND = 'WEEKEND',
-     HOLIDAY = 'HOLIDAY',
+     HOLIDAY = 'HOLIDAY', 
      LEAVE = 'LEAVE',
      MANUAL_PRESENT = 'MANUAL_PRESENT',
      MANUAL_ABSENT ='MANUAL_ABSENT'

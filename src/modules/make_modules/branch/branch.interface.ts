@@ -1,12 +1,14 @@
 import { Types } from "mongoose";
+import { IUser } from "../../basic_modules/user/user.interface";
 
 export interface TBranch {
-    id?: Types.ObjectId;
-    user_id: Types.ObjectId;
-    company_id: Types.ObjectId;
-    branch_name: string;
-    branch_email: string;
+    _id?: Types.ObjectId;
+    name: string;
+    user_id: Types.ObjectId | IUser;
+    company_id: Types.ObjectId | IUser;
     address: string;
+    manager: string,
     cif: string;
     admin_id?: Types.ObjectId;
+    isDeleted?: boolean;
 }

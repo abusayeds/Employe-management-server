@@ -1,9 +1,15 @@
 import express from "express";
 import { authMiddleware } from "../../../middlewares/auth";
+import { subscriptionBenefit, subscriptionBenefitCheck } from "../../../middlewares/subscrption.validation";
 import { role } from "../../../utils/role";
 import { branchController } from "./branch.controller";
 
 const router = express.Router();
-router.post("/create-branch", authMiddleware(role.company_owner), branchController.createBranch);
+router.post("/create-branch",
+    authMiddleware(role.company_owner),
+    (req, res, next) => subscriptionBenefitCheck(req, subscriptionBenefit.creating_branch, next),
+    branchController.createBranch);
+router.get("/my-branch", authMiddleware(role.company_owner), branchController.myBranches);
+router.put("/update-branch/:branch_id", authMiddleware(role.company_owner), branchController.updateBranch);
 
 export const BranchRoutes = router;

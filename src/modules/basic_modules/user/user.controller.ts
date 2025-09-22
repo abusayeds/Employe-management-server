@@ -6,19 +6,35 @@ import { JWT_SECRET_KEY, } from "../../../config";
 import AppError from "../../../errors/AppError";
 import { tokenDecoded } from "../../../middlewares/decoded";
 import catchAsync from "../../../utils/catchAsync";
+import { role } from "../../../utils/role";
 import sendResponse from "../../../utils/sendResponse";
-import { checkEmailFormat } from "../../../utils/utils";
+import { checkEmailFormat, checkUserExists } from "../../../utils/utils";
+import BranchModel from "../../make_modules/branch/branch.model";
+import { CollaboratorModel } from "../../make_modules/collaborator/collaborator.model";
+import { CompanyModel } from "../../make_modules/company/company.model";
+import { EmployeeModel } from "../../make_modules/employee/employee.model";
+import { IUser } from "./user.interface";
 import { UserModel } from "./user.model";
 import {
-  findUserById,
-  generateToken,
   getStoredOTP,
-  userDelete,
-  userService,
+  userService
 } from "./user.service";
-import { role } from "../../../utils/role";
-const registerUser = catchAsync(async (req: Request, res: Response) => {
-  const { email } = req.body;
+const registerUser = catchAsync(async (req: Request | any, res: Response) => {
+  const user = await UserModel.findById(req.user?._id).populate("company")
+
+  const { email, name, inspectorTitle, address } = req.body;
+  if (!inspectorTitle) {
+    throw new AppError(httpStatus.BAD_REQUEST, ' name is requred ! ')
+  }
+  if (address) {
+    throw new AppError(httpStatus.BAD_REQUEST, ' address is requred ! ')
+  }
+  if (!name) {
+    throw new AppError(httpStatus.BAD_REQUEST, ' name is requred ! ')
+  }
+  req.body.company_id = user?._id    // when crating then user company_id with ref usemodel  , not to connect 
+  req.body.inspectorName = name
+  req.body.inspectoraddress = address
   req.body.role = role.inspector
   req.body.is_email_verified = true;
   if (!email) {
@@ -55,19 +71,20 @@ const verifyOTP = catchAsync(async (req: Request, res: Response) => {
 });
 
 const loginUser = catchAsync(async (req: Request, res: Response) => {
-  const { email, password } = req.body;
+  const { email, password, remember } = req.body;
   const user = await userService.loginDB(email, password)
-  const token = generateToken({
+  const Token = (payload: any, remember: boolean): string => {
+    const expiresIn = remember ? "30d" : "1d";
+    return jwt.sign(payload, JWT_SECRET_KEY as string, { expiresIn });
+  };
+  const token = Token({
     user: {
       _id: user._id,
-      // name: user.name,
       email: user.email,
       role: user.role,
-      is_email_verified: user.is_email_verified
-      // isDeleted: user.isDeleted,
-      // loginAttempts: user.loginAttempts,
+      is_email_verified: user.is_email_verified,
     }
-  });
+  }, remember);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
@@ -212,15 +229,66 @@ const myProfile = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const getAllUsers = catchAsync(async (req: Request, res: Response) => {
-  const rersult = await userService.allUserDB(req.query,)
+const myInspectors = catchAsync(async (req: any, res: Response) => {
+  const company_id = req.user._id
+  const results = await userService.myInspectorsDB(req.query, company_id)
+  const result = results.user.map((item: IUser) => ({
+    _id: item._id,
+    name: item.inspectorName,
+    email: item.email,
+    role: item.role,
+    address: item.inspectoraddress,
+    inspectorTitle: item.inspectorTitle,
+    createdAt: item.createdAt
+  }));
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: "User list retrieved successfully",
-    data: rersult
+    message: "Inspectors list retrieved successfully",
+    pagination: results.pagination,
+    data: result
   });
 });
+
+
+const deleteUser = catchAsync(async (req: any, res) => {
+  const { user_id } = req.params;
+  const userExists = await checkUserExists(user_id) as IUser;
+  const userRole = userExists.role;
+  let deleted;
+  let successMessage = "";
+
+  if (userRole === role.inspector) {
+    deleted = await UserModel.findByIdAndUpdate(userExists._id, { isDeleted: true }, { new: true });
+    successMessage = "Inspector deleted successfully.";
+  } else if (userRole === role.collaborator) {
+    deleted = await CollaboratorModel.findByIdAndUpdate(userExists.collaborator, { isDeleted: true }, { new: true });
+    successMessage = "Collaborator deleted successfully.";
+  } else if (userRole === role.employee) {
+    deleted = await EmployeeModel.findByIdAndUpdate(userExists.employee, { isDeleted: true }, { new: true });
+    successMessage = "Employee deleted successfully.";
+  } else if (userRole === role.company_owner) {
+    deleted = await CompanyModel.findByIdAndUpdate(userExists.company, { isDeleted: true }, { new: true });
+    successMessage = "Company deleted successfully.";
+  } else if (userRole === role.branch) {
+    deleted = await BranchModel.findByIdAndUpdate(userExists.branch, { isDeleted: true }, { new: true });
+    successMessage = "Branch deleted successfully.";
+  } else {
+    throw new AppError(httpStatus.BAD_REQUEST, "Please provide a valid user ID.");
+  }
+
+  const user: IUser | null = await UserModel.findByIdAndUpdate(userExists._id, { isDeleted: true }, { new: true });
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: successMessage,
+    data: {
+      isDeleted: user?.isDeleted && deleted?.isDeleted ? true : false
+    }
+  });
+});
+
 
 export const userController = {
   registerUser,
@@ -232,69 +300,12 @@ export const userController = {
   changePassword,
   updateUser,
   myProfile,
-  getAllUsers,
-  verifyOTP
+  myInspectors,
+  verifyOTP,
+  deleteUser
 }
 
-export const BlockUser = catchAsync(async (req: Request, res: Response) => {
-  const { userId } = req.body;
-  const { decoded, }: any = await tokenDecoded(req, res)
-  const adminId = decoded.id;
-  const requestingUser = await UserModel.findById(adminId);
-  if (!requestingUser || requestingUser.role !== "admin") {
-    throw new AppError(httpStatus.FORBIDDEN,
-      "Unauthorized: Only admins can change user status.",
-    );
-  }
-  const user = await UserModel.findById(userId);
-  if (!user) {
-    throw new AppError(httpStatus.NOT_FOUND,
-      "User not found.",
-    );
-  }
-
-  if (user.role === "admin") {
-    throw new AppError(httpStatus.FORBIDDEN,
-      "Cannot change status of an admin user.",
-    );
-  }
-  user.status = user.status === "active" ? "blocked" : "active";
-  await user.save();
 
 
-  return sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: `User status changed to ${user.status} successfully.`,
-    data: null,
-    pagination: undefined,
-  });
-});
-
-export const deleteUser = catchAsync(async (req: Request, res: Response) => {
-  const id = req.query?.id as string;
-
-  const user = await findUserById(id);
-
-  if (!user) {
-    throw new AppError(httpStatus.NOT_FOUND,
-      "user not found .",
-    );
-  }
-
-  if (user.isDeleted) {
-    throw new AppError(httpStatus.NOT_FOUND,
-      "user  is already deleted.",
-    );
-  }
-  await userDelete(id);
-
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: "user deleted successfully",
-    data: null,
-  });
-});
 
 

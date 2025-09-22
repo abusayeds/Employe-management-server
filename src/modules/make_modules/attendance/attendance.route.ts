@@ -7,10 +7,9 @@ import { chechAttendance } from "./attendance.validation";
 import moment, { Moment } from "moment";
 import { UserModel } from "../../basic_modules/user/user.model";
 import { Attendance, AttendenceStatus } from "./attendance.model";
-import { HolidayModel } from '../holiday/holiday.model';
 import { TAttendance } from './attendance.interface';
 import { LeaveModel } from '../leave-Balance/laveBalace.model';
-
+ 
 
 const router = express.Router();
 router.post("/", authMiddleware(role.employee),

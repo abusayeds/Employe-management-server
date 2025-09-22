@@ -3,12 +3,12 @@ import { TEmployee } from "../employee/employee.interface";
 import { TAttendance } from "./attendance.interface";
 import { Attendance, AttendenceStatus } from "./attendance.model";
 import { UserModel } from "../../basic_modules/user/user.model";
-import { HolidayModel, HolidayType } from "../holiday/holiday.model";
 import { LeaveModel } from "../leave-Balance/laveBalace.model";
 import mongoose from "mongoose";
 import { LeaveRequestModel } from "../leaveRequest/leaveRequest.model";
 import { work_shifts } from "../employee/employee.constant";
 import { durationCalculationInMinutes } from "../employee/utils";
+import { EventOrHolidayModel } from "../eventOrHoliday/eventOrHoliday.model";
 
 const createAttendanceDB = async (payload: TAttendance) => {
 
@@ -315,26 +315,29 @@ async function checkAttendance({userId,location,remarks}:{userId:string,location
     // console.log(employeeWorkshift)
     // Find today's attendance for the user
     const todaysRecord =await checkTodayAttendance({employee,currentDate})
-
-    const holidays = await HolidayModel.findOne({
+    
+    const holidays = await EventOrHolidayModel.findOne({
         company_id: employee.company_id,
-        branch_id: employee.branch_id,
+        // branch_id: employee.branch_id,
         start_date: { $lte: currentDate },
         end_date: { $gte: currentDate}
     });
-   
- const checkLeaves= await LeaveRequestModel.findOne({
-    company_id,
-    branch_id,
-    user_id,
-    employee_id:_id,
-    start_date:{$lte: currentDate},
-    end_date:{$gte:currentDate}
- 
- })
-    if(!todaysRecord || shiftName==='split' ){
+    console.log(holidays)
+    
+    const checkLeaves= await LeaveRequestModel.findOne({
+        company_id,
+        branch_id,
+        user_id,
+        employee_id:_id,
+        start_date:{$lte: currentDate},
+        end_date:{$gte:currentDate}
+        
+    })
+// if(todaysRecord)
+    if(!todaysRecord   ){
          //Check today is weekand or not 
-    if(employee.weekand.includes(currentDay)){
+         console.log(employee)
+    if(employee.weekEnd.includes(currentDay)){
          const holidayAttendance=  await createAttendance(
         {employee,currentTime,
         attendanceType:AttendenceStatus.WEEKEND,
@@ -439,14 +442,14 @@ if(checkLeaves){
     remark:'',
     is_accepted:true
    }}) 
-   console.log("Todays attendance marked")
+//    console.log("Todays attendance marked")
    return attendance
     }
     } 
     else{ 
         console.log(shiftName)
         const {start_time,end_time}= employeeWorkshift.first_time
-        console.log(start_time,end_time)
+        // console.log(start_time,end_time)
         const {start_time:second_start_time,end_time:second_end_time}= employeeWorkshift.second_time
         const firstCheckInTime = checkTimeBetweenOneHour({checkInTime:start_time,graceTime:employeeWorkshift.grace_time,checkOutTime:end_time})
 

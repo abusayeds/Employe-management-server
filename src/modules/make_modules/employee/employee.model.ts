@@ -49,8 +49,6 @@ export const shiftSchema = new Schema<TShift>(
         // for insentive case or free
         first_time: timeSlotSchema,
         second_time: timeSlotSchema,
-
-        // for split case .
         start_time: {
             type: String,
             validate: {
@@ -88,8 +86,15 @@ const employeeSchema = new Schema<TEmployee>(
     {
         user_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
         company_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
-        branch_id: { type: Schema.Types.ObjectId, ref: "Branch", default: null },
-        weekand: {
+        branch_id: { type: Schema.Types.ObjectId, ref: "User", default: null },
+        name: {
+            type: String,
+            required: [true, "name is required"],
+            trim: true,
+            minlength: [3, "name must be at least 3 characters"],
+            maxlength: [50, "name must be at most 50 characters"]
+        },
+        weekEnd: {
             type: [String],
             enum: [
                 "Sunday",
@@ -101,15 +106,22 @@ const employeeSchema = new Schema<TEmployee>(
                 "Saturday"
             ],
             required: true,
+            default: ["Sunday", "Saturday"]
         },
         role: { type: String, required: true },
         designation: { type: String, required: true },
+        employeeId: { type: Number, },
         nid: { type: String, required: true },
         address: { type: String, required: true },
         work_shift: { type: shiftSchema, required: true },
         is_active: { type: Boolean, default: true },
         joined_at: { type: Date, default: Date.now },
+        isDeleted: {
+            type: Boolean,
+            default: false,
+        },
     },
+
     { timestamps: true }
 );
 shiftSchema.pre("save", function (next) {
