@@ -1,6 +1,6 @@
 
 {
-  "include": ["src", "src/modules/make_modules/announcement/announcement.model.ts"], // which files to compile
+  "include": ["src"], // which files to compile
   "exclude": ["node_modules"], // which files to skip
 
   "compilerOptions": {

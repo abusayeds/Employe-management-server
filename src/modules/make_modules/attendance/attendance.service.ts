@@ -99,14 +99,14 @@ export async function createOrUpdateFirstCheckIn({
         created_at: new Date(),
         updated_at: new Date(),
       });
-
-        if(events==='check-out' && !attendance.attendance[0].first_check_in){
+console.log(events,attendance.attendance[0])
+        if(events==='check-out' && attendance.attendance[0].first_check_in){
             console.log("Here")
 attendance.attendance[0].first_check_out= firstCurrentTime 
 // attendance
  attendance.attendance[0].duration=durationCalculationInMinutes({start:firstCurrentTime,end:attendance.attendance[0].first_check_in})
         }
-console.log(attendance)
+// console.log(attendance)
       await attendance.save();
       return attendance;
     }
@@ -114,18 +114,31 @@ console.log(attendance)
     const existingFirstAttendance = attendance.attendance[0];
     if(events==='check-in' && !existingFirstAttendance.first_check_in){
       existingFirstAttendance.first_check_in = firstCurrentTime;
-      existingFirstAttendance.actual_attendance = attendanceType;
-      existingFirstAttendance.type = attendanceType;
+      existingFirstAttendance.actual_attendance = attendanceType;  
+      existingFirstAttendance.type = attendanceType; 
      } else{
-existingFirstAttendance.first_check_out= firstCurrentTime
+        console.log("first check out",events)
+if(events==='check-out' && !existingFirstAttendance.first_check_in && !existingFirstAttendance.first_check_out){
+    // console.log(firstCurrentTime,events)
+existingFirstAttendance.first_check_in= firstCurrentTime
+existingFirstAttendance.actual_attendance = attendanceType;
+existingFirstAttendance.type = attendanceType;
+}else if(events==='check-out' && existingFirstAttendance.first_check_in && !existingFirstAttendance.first_check_out){
+    existingFirstAttendance.first_check_out= firstCurrentTime
+    existingFirstAttendance.actual_attendance = attendanceType;
+existingFirstAttendance.type = attendanceType;
+}
+        // Duplicate Check-out Prevention
+// existingFirstAttendance.first_check_out= firstCurrentTime
  existingFirstAttendance.duration= durationCalculationInMinutes({start:firstCurrentTime,end:existingFirstAttendance.first_check_in})
+ console.log(existingFirstAttendance.duration)
         }
-      attendance.location = location;
+      attendance.location = location; 
       attendance.remark = remarks;
       attendance.is_accepted = true;
       attendance.updated_at = new Date();
-console.log(events,attendance)
-      await attendance.save();
+console.log(events,attendance) 
+      await attendance.save(); 
 
     return attendance;
   } catch (error) {
@@ -139,21 +152,21 @@ export async function createOrUpdateSecondCheckOut({
   location,
   remarks,
   duration,
-  attendanceType
+  attendanceType,
+  events
 }: {
   employee: TEmployee;
   secondCurrentTime: string;
   location: string;
   remarks: string;
   duration: number;
-  attendanceType:AttendenceStatus
+  attendanceType:AttendenceStatus,
+  events:'check-in' | 'check-out'
 }) {
   try {
+    console.log("Second Check Out Time:", secondCurrentTime);
     // Step 1: Find the existing attendance record
-    let attendance = await Attendance.findOne({
-      user_id: employee.user_id,
-      company_id: employee.company_id,
-    });
+    let attendance = await checkTodayAttendance({employee,currentDate: new Date().toISOString()});
 
     // Step 2: If no attendance document exists, create it with second check-out filled
     if (!attendance) {
@@ -188,33 +201,36 @@ export async function createOrUpdateSecondCheckOut({
       return attendance;
     }     
     const secondAttendance = attendance.attendance[1];
-    console.log(secondAttendance)
+    // console.log(secondAttendance)
     // Step 3: If attendance exists but second entry is missing, add it 
-    if (!secondAttendance) { 
+   
+    if (!secondAttendance) {
       attendance.attendance[1] = { 
-        type: AttendenceStatus.PRESENT,
-        first_check_in: null,
-        first_check_out: secondCurrentTime,
+        type: attendanceType,
+        first_check_in: secondCurrentTime, 
+        first_check_out: null,
         duration: duration,
-        actual_attendance: AttendenceStatus.PRESENT, 
+        actual_attendance: attendanceType,  
       };
     } else { 
       // Step 4: If second entry exists, update it
-      
-      secondAttendance.first_check_out = secondCurrentTime;
-      secondAttendance.duration = duration;
-      secondAttendance.actual_attendance = AttendenceStatus.PRESENT;
-      secondAttendance.type = AttendenceStatus.PRESENT;
+    //   secondAttendance.first_check_out = secondCurrentTime;
+    if(events==='check-out' && secondAttendance.first_check_in){
+        console.log('Which One')
+        secondAttendance.first_check_out= secondCurrentTime
+        secondAttendance.duration= durationCalculationInMinutes({start:secondCurrentTime,end:secondAttendance.first_check_in})
+    }
+      secondAttendance.duration = durationCalculationInMinutes({start:secondCurrentTime,end:secondAttendance.first_check_in});
     }
 
     // Step 5: Update other fields
-    attendance.location = location;
-    attendance.remark = remarks;
+    attendance.location = location; 
+    attendance.remark = remarks; 
     attendance.is_accepted = true;
     attendance.updated_at = new Date();
 
     await attendance.save();
-    return attendance;
+    return attendance; 
   } catch (error) {
     console.error("Error in createOrUpdateSecondCheckOut:", error);
     throw error;
@@ -232,10 +248,10 @@ async function checkTodayAttendance({employee,currentDate}:{employee:TEmployee,c
         user_id: employee.user_id,
         company_id: employee.company_id,
         createdAt: {
-            $gte: startOfDay, 
+            $gte: startOfDay,  
             $lte: endOfDay
-        }
-    }) as TAttendance | null;  
+        } 
+    })   
 }  
  
 function checkTimeBetweenOneHour ({checkInTime,graceTime,checkOutTime}
@@ -246,21 +262,20 @@ function checkTimeBetweenOneHour ({checkInTime,graceTime,checkOutTime}
 // Provided time (static)
 let providedTime = moment(checkInTime, "HH:mm:ss");
 
+// console.log("Provided Time  : =",providedTime.format("HH:mm:ss"))
 providedTime = providedTime.add(graceTime, "minutes");
-
 let checkOutMoment = moment(checkOutTime,'HH:mm:ss')
 const oneHourAfterCheckoutMoment = moment(checkOutMoment).add(1, "hours")
 // One hour before provided time
 const oneHourBeforeCheckIn = moment(providedTime).subtract(1, "hours");
 const afterTwoHours = providedTime.add(2, "hours");
-// Check if current time is between one hour before and the provided time
 const isWithinOneHour = timeRightNow.isBetween(
   oneHourBeforeCheckIn,
-  providedTime,
+  providedTime, 
   undefined,
   "[]"
 );
-console.log(afterTwoHours)
+// console.log(afterTwoHours)
 // In Work Hours after 2 hours
 const isBetweenWorkTimes  = timeRightNow.isBetween(
     afterTwoHours, 
@@ -366,9 +381,15 @@ if(checkLeaves){
     });
 
     if (isTodayLeave) {
-        console.log("Today is a leave day:");
-        // Optionally, you can return or handle leave attendance here
-        return;
+     return  await createAttendance(
+        {employee,currentTime,
+        attendanceType:AttendenceStatus.LEAVE,
+        attendanceInfo:{
+        location,
+        remark:'',
+        is_accepted:false
+    }})
+       
     }
     // console.log("Shift name",shiftName)
     if(shiftName === 'free'){
@@ -441,7 +462,7 @@ if(checkLeaves){
          const {
             oneHourBeforeCheckIn:oneHourBeforeSecondCheckIn, 
             currentTime:secondCurrentTime,
-            inBetweenTwoHoursOfCheckIn:isBetweenTwoHoursOfSecondCheckIN,
+            inBetweenTwoHoursOfCheckIn:isBetweenTwoHoursOfSecondCheckIN, 
             isWithinOneHour:isWithInOneHourOfSecondCheckIn,  
             isBetweenWorkTimes:isBetweenSecondWorkTimes
         }=secondCheckInTime
@@ -453,14 +474,14 @@ if(checkLeaves){
             employee,
             firstCurrentTime, 
             location,
-            remarks,
-            attendanceType:AttendenceStatus.PRESENT,
+            remarks,  
+            attendanceType:AttendenceStatus.PRESENT, 
             events:'check-in'
           })
-        }  
-        if(isBetweenTwoHoursOfFirstCheckIN){ 
+        }   
+        if(isBetweenTwoHoursOfFirstCheckIN){  
              console.warn("Between Two Hours of First Check In Time")
-          return await createOrUpdateFirstCheckIn({
+          return await createOrUpdateFirstCheckIn({ 
             employee,
             firstCurrentTime,
             location,
@@ -468,39 +489,55 @@ if(checkLeaves){
             attendanceType:AttendenceStatus.LATE,
             events:'check-in'
           })
-        }  
+        }    
 
         if(isBetweenFirstWorkTimes){
             console.debug("Between Two Hours after of First Check In Time ")
             return await createOrUpdateFirstCheckIn({
             employee,
-            firstCurrentTime,
-            location,
-            remarks,
+            firstCurrentTime, 
+            location, 
+            remarks, 
             attendanceType:AttendenceStatus.LATE,
             events:'check-out'
           })
         }
-        if(isWithInOneHourOfSecondCheckIn){
-            console.log("Second Check In Time Within One Hour")
+        if(isWithInOneHourOfSecondCheckIn){ 
+            console.log("Second Check In Time Within One Hour") 
         const second = await createOrUpdateSecondCheckOut({
-            employee,
+            employee, 
             secondCurrentTime:secondCurrentTime,
             location,
             remarks,  
             duration:0,
-            attendanceType:AttendenceStatus.PRESENT
+            attendanceType:AttendenceStatus.PRESENT,
+            events:'check-in'
           })
+          console.log(second)
         return
         }  
         if(isBetweenTwoHoursOfSecondCheckIN){
         const second = await createOrUpdateSecondCheckOut({
             employee,
-            secondCurrentTime:secondCurrentTime,
+            secondCurrentTime:secondCurrentTime, 
             location,
             remarks,
             duration:0,
-            attendanceType:AttendenceStatus.LATE
+            attendanceType:AttendenceStatus.LATE,
+             events:'check-in'
+          })
+          console.log('487',second)
+        return
+        } 
+        if(isBetweenSecondWorkTimes){
+        const second = await createOrUpdateSecondCheckOut({
+            employee,
+            secondCurrentTime:secondCurrentTime, 
+            location,
+            remarks,
+            duration:0,
+            attendanceType:AttendenceStatus.LATE,
+            events:'check-out'
           })
           console.log('487',second)
         return
@@ -515,14 +552,10 @@ if(!user.employee){
    
     }}
 // console.log()
-console.log("Todays Record Already Exist")
+// console.log("Todays Record Already Exist")68ce4cfbe1b9c3e1d456d1d3
 }
-  
 
-
-
-
-    checkAttendance({userId:"68b970d3bfab6d802edd5e4e",location:"Dhaka",remarks:''})
+    checkAttendance({userId:"68ce4cfbe1b9c3e1d456d1d3",location:"Dhaka",remarks:''})
 export const attendanceService = {
     createAttendanceDB,
     // createAttendance
