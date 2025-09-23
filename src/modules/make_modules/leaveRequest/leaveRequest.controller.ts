@@ -4,6 +4,11 @@ import httpStatus from "http-status";
 import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
+import { TNotification } from "../../basic_modules/notifications/notification.interface";
+import { notifucationService } from "../../basic_modules/notifications/notification.service";
+import { IUser } from "../../basic_modules/user/user.interface";
+import { UserModel } from "../../basic_modules/user/user.model";
+import { TEmployee } from "../employee/employee.interface";
 import { TLeaveRequest } from "./leaveRequest.interface";
 import { leaveRequestService } from "./leaveRequest.service";
 const isValidDate = (date: Date): boolean => {
@@ -35,17 +40,15 @@ const createLeavesRequest = catchAsync(async (req: any, res) => {
             "Invalid date. Please provide a valid date format."
         );
     }
-
     if (startDate > endDate) {
         throw new AppError(
             httpStatus.BAD_REQUEST,
             "Start date cannot be after end date."
         );
     }
-
     const daysCount = calculateDaysBetween(startDate, endDate);
 
-    const result = await leaveRequestService.createLeaveRequestDB(
+    const result: TLeaveRequest = await leaveRequestService.createLeaveRequestDB(
         req.body,
         creator_id,
         leave_id,
@@ -58,6 +61,17 @@ const createLeavesRequest = catchAsync(async (req: any, res) => {
         message: "Leave request sent successfully.",
         data: result,
     });
+
+    const user: IUser | null = await UserModel.findById(creator_id).populate("employee")
+    const employee = user?.employee as TEmployee
+    const notificationPayload: TNotification = {
+        title: `${employee.name} sent a ${result.type} leave request.`,
+        sender_id: creator_id,
+        target_id: [result.company_id, result.branch_id]
+    }
+    console.log(notificationPayload);
+
+    await notifucationService.createNotificationDB(notificationPayload)
 });
 
 export const leavesRequestController = {

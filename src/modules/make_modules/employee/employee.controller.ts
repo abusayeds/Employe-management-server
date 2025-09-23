@@ -59,7 +59,7 @@ const createEmployee = catchAsync(async (req: any, res) => {
             notify_to: role.super_admin,
             sender_id: [creator_id],
             title: 'New Employee Created',
-            target_id: company.collaborator_id as Types.ObjectId || null,
+            target_id: [company.collaborator_id as Types.ObjectId, result.branch_id as Types.ObjectId],
             details: `A new employee, ${result.name} , has been added to  ${company.name}.`
         }
         await notifucationService.createNotificationDB(payload)

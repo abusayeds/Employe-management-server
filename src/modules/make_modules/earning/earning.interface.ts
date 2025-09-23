@@ -8,4 +8,5 @@ export type TEarning = {
     collaborator_id: Types.ObjectId
     company_id: Types.ObjectId
     companyName: string
+    createdAt?: string
 }

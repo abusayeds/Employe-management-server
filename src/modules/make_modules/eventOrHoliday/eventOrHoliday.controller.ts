@@ -2,7 +2,13 @@
 import httpStatus from "http-status";
 import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
+import { role } from "../../../utils/role";
 import sendResponse from "../../../utils/sendResponse";
+import { TNotification } from "../../basic_modules/notifications/notification.interface";
+import { notifucationService } from "../../basic_modules/notifications/notification.service";
+import { IUser } from "../../basic_modules/user/user.interface";
+import { UserModel } from "../../basic_modules/user/user.model";
+import { TCompany } from "../company/company.inteface";
 import { TEventOrHoliday } from "./eventOrHoliday.interface";
 import { holidayService } from "./eventOrHoliday.service";
 
@@ -21,6 +27,15 @@ const createEventOrHoliday = catchAsync(async (req: any, res,) => {
         message: `${result.type === "event" ? "Event" : "Holiday"} created successfully ",`,
         data: result
     });
+    const user: IUser | null = await UserModel.findById(creator_id).populate("company")
+    const company = user?.company as TCompany
+    const notificationPayload: TNotification = {
+        title: `${company.name} has announced a ${result.type === "event" ? "Event" : "Holiday"}  ",`,
+        sender_id: creator_id,
+        notify_to: role.employee,
+        company_id: creator_id,
+    }
+    await notifucationService.createNotificationDB(notificationPayload)
 
 });
 const allEventOrHoliday = catchAsync(async (req: any, res) => {

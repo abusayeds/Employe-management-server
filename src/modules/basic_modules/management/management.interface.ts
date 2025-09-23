@@ -1,5 +1,5 @@
 import { Document } from "mongoose";
 
-export type ITerms = {
+export type TManagement = {
   description: string;
 } & Document;

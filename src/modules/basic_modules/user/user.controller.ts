@@ -207,7 +207,6 @@ const updateUser = catchAsync(async (req: Request, res: Response) => {
   const { decoded, }: any = await tokenDecoded(req, res)
   const userId = decoded.user._id;
   const result = await userService.updateUserDB(req.body, req.file, userId)
-
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,

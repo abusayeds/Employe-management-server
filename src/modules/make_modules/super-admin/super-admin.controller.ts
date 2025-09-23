@@ -8,7 +8,8 @@ import { superAdminService } from './super-admin.service';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const superAdminDashboard = catchAsync(async (req, res) => {
-    const result = await superAdminService.superAdminDashboardDB()
+    const year = Number(req.query.year)
+    const result = await superAdminService.superAdminDashboardDB(year)
     sendResponse(res, {
         statusCode: httpStatus.OK,
         success: true,
