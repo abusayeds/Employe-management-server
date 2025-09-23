@@ -60,7 +60,7 @@ export const calculateDuration = (start: string, end: string): string => {
     return `${hours}h ${minutes}m`;
 }
 
-export const durationCalculationInMinutes =({start,end}:{start:string | null,end:string | null}):number=>{
+export const durationCalculationInMinutes =({start,end}:{start:string | null,end:string | null | undefined}):number=>{
     if(!start || !end) return 0;
 return moment(start,'HH:mm:ss').diff(moment(end,'HH:mm:ss'),'minutes')
 

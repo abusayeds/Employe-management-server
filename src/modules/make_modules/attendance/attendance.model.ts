@@ -24,8 +24,8 @@ const attendanceSchema = new Schema<TAttendance>({
                 default:null,
                 required: true
             },
-            first_check_in: {
-                type: String,
+            first_check_in: { 
+                type: String, 
                 default: null
             },
             first_check_out: {

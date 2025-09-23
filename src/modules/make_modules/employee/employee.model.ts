@@ -96,7 +96,7 @@ const employeeSchema = new Schema<TEmployee>(
         },
         weekEnd: {
             type: [String],
-            enum: [
+            enum: [ 
                 "Sunday",
                 "Monday",
                 "Tuesday",
@@ -110,7 +110,7 @@ const employeeSchema = new Schema<TEmployee>(
         },
         role: { type: String, required: true },
         designation: { type: String, required: true },
-        employeeId: { type: Number, },
+        employeeId: { type: Number, }, 
         nid: { type: String, required: true },
         address: { type: String, required: true },
         work_shift: { type: shiftSchema, required: true },

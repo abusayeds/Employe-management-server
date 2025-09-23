@@ -12,14 +12,18 @@ import { EventOrHolidayModel } from "../eventOrHoliday/eventOrHoliday.model";
 
 const createAttendanceDB = async (payload: TAttendance) => {
 
-
 }
 
 async function createAttendance(
-    { employee, currentTime, attendanceType, attendanceInfo}:
-    { employee: TEmployee, currentTime: string, attendanceType: AttendenceStatus, attendanceInfo: { location: string, remark: string, is_accepted: boolean } }
+    { employee, currentTime, attendanceType, attendanceInfo,duration,events='check-in'}:
+    { employee: TEmployee, currentTime: string,duration:number,events ?:'check-in' | 'check-out', attendanceType: AttendenceStatus, attendanceInfo: { location: string, remark: string, is_accepted: boolean ,} }
 ) {
-    return await Attendance.create({
+
+    let attendance =  await checkTodayAttendance({employee,currentDate: new Date().toISOString()});
+
+    // If not found, create new
+    if (!attendance) {
+      return await Attendance.create({
         company_id: employee.company_id,
         branch_id: employee.branch_id,
         user_id: employee.user_id,
@@ -27,10 +31,33 @@ async function createAttendance(
             type: attendanceType,
             first_check_in: currentTime,
             actual_attendance: attendanceType,
+            duration:duration
         },
         ...attendanceInfo 
     });
-}
+  }
+const firstAttendance = attendance.attendance[0]
+        if(events==='check-out' && firstAttendance.first_check_in){
+attendance.attendance[0].first_check_out= currentTime 
+ attendance.attendance[0].duration=durationCalculationInMinutes({start:currentTime,end:attendance.attendance[0].first_check_in})
+        }
+      await attendance.save();
+      return attendance;
+    }
+ 
+    // return await Attendance.create({
+    //     company_id: employee.company_id,
+    //     branch_id: employee.branch_id,
+    //     user_id: employee.user_id,
+    //     attendance: {
+    //         type: attendanceType,
+    //         first_check_in: currentTime,
+    //         actual_attendance: attendanceType,
+    //         duration:duration
+    //     },
+    //     ...attendanceInfo 
+    // });
+
 async function createSplitAttendance(
     { employee, currentTime, attendanceType, attendanceInfo  }:
     { employee: TEmployee, currentTime: string, attendanceType: AttendenceStatus, attendanceInfo: { location: string, remark: string, is_accepted: boolean } }
@@ -66,10 +93,7 @@ export async function createOrUpdateFirstCheckIn({
 }) {
   try {
     // Check for existing attendance record
-    let attendance = await Attendance.findOne({
-      user_id: employee.user_id,
-      company_id: employee.company_id,
-    });
+    let attendance =  await checkTodayAttendance({employee,currentDate: new Date().toISOString()});
 
     // If not found, create new
     if (!attendance) {
@@ -118,26 +142,26 @@ attendance.attendance[0].first_check_out= firstCurrentTime
       existingFirstAttendance.type = attendanceType; 
      } else{
         console.log("first check out",events)
-if(events==='check-out' && !existingFirstAttendance.first_check_in && !existingFirstAttendance.first_check_out){
+if(events==='check-out' && !existingFirstAttendance.first_check_in && !existingFirstAttendance.first_check_out && !existingFirstAttendance.type){
     // console.log(firstCurrentTime,events)
 existingFirstAttendance.first_check_in= firstCurrentTime
 existingFirstAttendance.actual_attendance = attendanceType;
 existingFirstAttendance.type = attendanceType;
 }else if(events==='check-out' && existingFirstAttendance.first_check_in && !existingFirstAttendance.first_check_out){
     existingFirstAttendance.first_check_out= firstCurrentTime
-    existingFirstAttendance.actual_attendance = attendanceType;
-existingFirstAttendance.type = attendanceType;
+// existingFirstAttendance.actual_attendance = attendanceType;
+// existingFirstAttendance.type = attendanceType; 
 }
-        // Duplicate Check-out Prevention
+// Duplicate Check-out Prevention
 // existingFirstAttendance.first_check_out= firstCurrentTime
- existingFirstAttendance.duration= durationCalculationInMinutes({start:firstCurrentTime,end:existingFirstAttendance.first_check_in})
- console.log(existingFirstAttendance.duration)
+ existingFirstAttendance.duration= durationCalculationInMinutes({start:firstCurrentTime,end:existingFirstAttendance.first_check_in})  
+//  console.log(existingFirstAttendance.duration)
         }
       attendance.location = location; 
       attendance.remark = remarks;
       attendance.is_accepted = true;
       attendance.updated_at = new Date();
-console.log(events,attendance) 
+// console.log(events,attendance) 
       await attendance.save(); 
 
     return attendance;
@@ -261,20 +285,21 @@ function checkTimeBetweenOneHour ({checkInTime,graceTime,checkOutTime}
      const currentTime = timeRightNow.format("HH:mm:ss")
 // Provided time (static)
 let providedTime = moment(checkInTime, "HH:mm:ss");
-
+console.log("Provided",providedTime.format("HH:mm:ss"))
 // console.log("Provided Time  : =",providedTime.format("HH:mm:ss"))
 providedTime = providedTime.add(graceTime, "minutes");
 let checkOutMoment = moment(checkOutTime,'HH:mm:ss')
 const oneHourAfterCheckoutMoment = moment(checkOutMoment).add(1, "hours")
 // One hour before provided time
 const oneHourBeforeCheckIn = moment(providedTime).subtract(1, "hours");
-const afterTwoHours = providedTime.add(2, "hours");
+const afterTwoHours = moment(providedTime).add(2, "hours");
 const isWithinOneHour = timeRightNow.isBetween(
   oneHourBeforeCheckIn,
   providedTime, 
   undefined,
   "[]"
 );
+console.log("Is With In One Hour :",isWithinOneHour,providedTime.format("HH:mm:ss"),oneHourBeforeCheckIn.format("HH:mm:ss") )
 // console.log(afterTwoHours)
 // In Work Hours after 2 hours
 const isBetweenWorkTimes  = timeRightNow.isBetween(
@@ -312,17 +337,15 @@ async function checkAttendance({userId,location,remarks}:{userId:string,location
     const shiftName = employee.work_shift.shiftName
     const {company_id,branch_id, user_id  ,_id}= employee
     
-    // console.log(employeeWorkshift)
     // Find today's attendance for the user
     const todaysRecord =await checkTodayAttendance({employee,currentDate})
     
     const holidays = await EventOrHolidayModel.findOne({
         company_id: employee.company_id,
-        // branch_id: employee.branch_id,
         start_date: { $lte: currentDate },
         end_date: { $gte: currentDate}
     });
-    console.log(holidays)
+    // console.log(holidays)
     
     const checkLeaves= await LeaveRequestModel.findOne({
         company_id,
@@ -333,55 +356,53 @@ async function checkAttendance({userId,location,remarks}:{userId:string,location
         end_date:{$gte:currentDate}
         
     })
-// if(todaysRecord)
-    if(!todaysRecord   ){
-         //Check today is weekand or not 
-         console.log(employee)
+    const firstAttendance = todaysRecord?.attendance[0]
+
+    const isPreviousAttendanceComplete = (firstAttendance?.first_check_in && firstAttendance.type && firstAttendance ) ? true : false
+    if(!todaysRecord || isPreviousAttendanceComplete ){
+
     if(employee.weekEnd.includes(currentDay)){
-         const holidayAttendance=  await createAttendance(
+        return await createAttendance(
         {employee,currentTime,
         attendanceType:AttendenceStatus.WEEKEND,
         attendanceInfo:{
         location,
         remark:'',
         is_accepted:false
-    }}) 
-        // console.log("Today is a holiday:", holidays.title || holidays);
-        // console.log("Today is Leaves .")
-        console.log("Today is Weekands")
-        return  holidayAttendance
+    },
+    duration:0
+  }) 
     }
-if(checkLeaves){
-    const holidayAttendance=  await createAttendance(
-        {employee,currentTime,
-        attendanceType:AttendenceStatus.LEAVE,
-        attendanceInfo:{
-        location,
-        remark:'',
-        is_accepted:false
-    }})
-        // console.log("Today is a holiday:", holidays.title || holidays);
-        console.log("Today is Leaves .")
-        return  holidayAttendance
- }
-    if (holidays) {
-     const holidayAttendance=  await createAttendance(
+     if (holidays) {
+     return await createAttendance(
         {employee,currentTime,
         attendanceType:AttendenceStatus.HOLIDAY,
         attendanceInfo:{
         location,
         remark:'',
         is_accepted:true
-    }})
-        // console.log("Today is a holiday:", holidays.title || holidays);
-        return  holidayAttendance
+    },
+    duration:0
+  })   
+    }
+   if(checkLeaves){
+       return   await createAttendance(
+        {employee,currentTime,
+        attendanceType:AttendenceStatus.LEAVE,
+        attendanceInfo:{
+        location,
+        remark:'',
+        is_accepted:false
+    },
+    duration:0
+  })
     }
     // Check if today is a leave day for the employee
     const isTodayLeave = await LeaveModel.findOne({
         user_id: employee.user_id,
         start_date: { $lte: moment().endOf('day').toDate() },
         end_date: { $gte: moment().startOf('day').toDate() }
-    });
+    }); 
 
     if (isTodayLeave) {
      return  await createAttendance(
@@ -390,37 +411,58 @@ if(checkLeaves){
         attendanceInfo:{
         location,
         remark:'',
-        is_accepted:false
-    }})
+        is_accepted:false,
+      },
+      duration:0
+  })
        
     }
     // console.log("Shift name",shiftName)
     if(shiftName === 'free'){
-        await Attendance.create({
-            company_id:employee.company_id,
-            branch_id:employee.branch_id,
-            user_id:employee.user_id ,
-            attendance:[{
-                type: AttendenceStatus.PRESENT,
-                first_check_in: currentTime,
-                actual_attendance : AttendenceStatus.PRESENT
-            }]
-        })
-
-    }
-    else if(shiftName === 'intensive'){
-        console.log("shift is intensive",shiftName)
-     const {oneHourBeforeCheckIn,currentTime,inBetweenTwoHoursOfCheckIn,isWithinOneHour,isBetweenWorkTimes}= checkTimeBetweenOneHour({checkInTime:employeeWorkshift.start_time,graceTime:employeeWorkshift.grace_time,checkOutTime:employeeWorkshift.end_time})
-
-     if(isWithinOneHour){
-      const attendance = await createAttendance(
+        const attendaceType =firstAttendance?.type as AttendenceStatus | null | undefined
+        if(!attendaceType){   
+return await createAttendance(
         {employee,currentTime,
         attendanceType:AttendenceStatus.PRESENT,
         attendanceInfo:{
         location,
         remark:'',
-        is_accepted:false
-    }}) 
+        is_accepted:false 
+    },
+    duration:durationCalculationInMinutes({start:currentTime,end:firstAttendance?.first_check_in}),
+  }) 
+}
+
+  if(attendaceType === AttendenceStatus.PRESENT){
+    return await createAttendance(
+        {employee,currentTime,
+        attendanceType:AttendenceStatus.PRESENT,
+        attendanceInfo:{
+        location,
+        remark:'',
+        is_accepted:false 
+    },
+    duration:durationCalculationInMinutes({start:currentTime,end:firstAttendance?.first_check_in}),
+    events:'check-out'
+  }) 
+}
+          }
+        
+    else if(shiftName === 'intensive'){
+     const {oneHourBeforeCheckIn,currentTime,inBetweenTwoHoursOfCheckIn,isWithinOneHour,isBetweenWorkTimes}= checkTimeBetweenOneHour({checkInTime:employeeWorkshift.start_time,graceTime:employeeWorkshift.grace_time,checkOutTime:employeeWorkshift.end_time})
+
+     if(isWithinOneHour){
+      return await createAttendance(
+        {employee,currentTime,
+        attendanceType:AttendenceStatus.PRESENT,
+        attendanceInfo:{
+        location,
+        remark:'',
+        is_accepted:false 
+    },
+    duration:durationCalculationInMinutes({start:currentTime,end:firstAttendance?.first_check_in}),
+    
+  }) 
      
     }
     if(inBetweenTwoHoursOfCheckIn){
@@ -431,24 +473,28 @@ if(checkLeaves){
         location,
         remark:'',
         is_accepted:false
-    }})
+    },
+      duration:durationCalculationInMinutes({start:currentTime,end:firstAttendance?.first_check_in})
+  })
     }
-    if(isBetweenWorkTimes){
-   const attendance = await createAttendance(
+    if(isBetweenWorkTimes){ 
+      console.log("Between Work Times")
+   const attendance = await createAttendance( 
     {employee,currentTime,
-    attendanceType:AttendenceStatus.ABSENT,
+    attendanceType:AttendenceStatus.LATE, 
     attendanceInfo:{
     location,
-    remark:'',
-    is_accepted:true
-   }}) 
-//    console.log("Todays attendance marked")
+    remark:'', 
+    is_accepted:true 
+   },
+    duration:durationCalculationInMinutes({start:currentTime,end:firstAttendance?.first_check_in}),
+    events:'check-out'
+  }) 
    return attendance
     }
     } 
     else{ 
-        console.log(shiftName)
-        const {start_time,end_time}= employeeWorkshift.first_time
+      const {start_time,end_time}= employeeWorkshift.first_time
         // console.log(start_time,end_time)
         const {start_time:second_start_time,end_time:second_end_time}= employeeWorkshift.second_time
         const firstCheckInTime = checkTimeBetweenOneHour({checkInTime:start_time,graceTime:employeeWorkshift.grace_time,checkOutTime:end_time})
@@ -558,8 +604,9 @@ if(!user.employee){
 // console.log("Todays Record Already Exist")68ce4cfbe1b9c3e1d456d1d3
 }
 
-    checkAttendance({userId:"68ce4cfbe1b9c3e1d456d1d3",location:"Dhaka",remarks:''})
+    // checkAttendance({userId:"68b970bcbfab6d802edd5e43",location:"Dhaka",remarks:''})
 export const attendanceService = {
     createAttendanceDB,
+    checkAttendance
     // createAttendance
-}
+} 
