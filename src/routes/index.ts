@@ -8,6 +8,7 @@ import { AnnouncementRoutes } from "../modules/make_modules/announcement/announc
 import { attendanceRoutes } from "../modules/make_modules/attendance/attendance.route";
 import { BranchRoutes } from '../modules/make_modules/branch/branch.route';
 import { CollaboratorRoutes } from "../modules/make_modules/collaborator/collaborator.route";
+import { earningRoutes } from "../modules/make_modules/earning/earning.route";
 import { employeeRoutes } from '../modules/make_modules/employee/employee.route';
 import { EventOrHolidayRoutes } from "../modules/make_modules/eventOrHoliday/eventOrHoliday.route";
 import { LeavesRoutes } from '../modules/make_modules/leave-Balance/leaveBalance.route';
@@ -39,6 +40,7 @@ const routeMappings: { path: string; handler: Router }[] = [
     { path: "subscription", handler: SubscriptionRoutes },
     { path: "quotes", handler: quotesRoutes },
     { path: "plan", handler: PurchasePlanRoutes },
+    { path: "earning", handler: earningRoutes },
 ];
 
 // Loop and register
