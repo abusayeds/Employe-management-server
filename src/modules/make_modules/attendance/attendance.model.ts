@@ -13,9 +13,9 @@ export enum AttendenceStatus{
 }
 
 const attendanceSchema = new Schema<TAttendance>({
-     user_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
-        company_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
-        branch_id: { type: Schema.Types.ObjectId, ref: "Branch", default: null },
+    user_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    company_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    branch_id: { type: Schema.Types.ObjectId, ref: "Branch", default: null },
     attendance: [
         {
             type: {

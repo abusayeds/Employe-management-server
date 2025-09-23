@@ -1,4 +1,4 @@
-import express from "express";
+import express, { Router } from "express";
 import uploadRouter from "../fileUpload/route";
 import { AboutRoutes } from "../modules/basic_modules/About/About.route";
 import { NotificationRoutes } from "../modules/basic_modules/notifications/notification.route";
@@ -22,24 +22,32 @@ import { companyRoutes } from './../modules/make_modules/company/company.route';
 
 const router = express.Router();
 
-router.use("/api/v1/user", UserRoutes);
-router.use("/api/v1/terms", TermsRoutes);
-router.use("/api/v1/about", AboutRoutes);
-router.use("/api/v1/privacy", PrivacyRoutes);
-router.use("/api/v1/upload", uploadRouter);
-router.use("/api/v1/notification", NotificationRoutes);
-router.use("/api/v1/collaborator", CollaboratorRoutes);
-router.use("/api/v1/company", companyRoutes);
-router.use("/api/v1/employee", employeeRoutes);
-router.use("/api/v1/branch", BranchRoutes);
-router.use("/api/v1/leaves", LeavesRoutes);
-router.use("/api/v1/announcement", AnnouncementRoutes);
-router.use("/api/v1/leave-request", LeavesRequestRoutes);
-router.use("/api/v1/attendance", attendanceRoutes);
-router.use("/api/v1/eventOrHoliday", EventOrHolidayRoutes);
-router.use("/api/v1/super-admin", superAdminRoutes);
-router.use("/api/v1/subscription", SubscriptionRoutes);
-router.use("/api/v1/quotes", quotesRoutes);
-router.use("/api/v1/plan", PurchasePlanRoutes);
+
+const routeMappings: { path: string; handler: Router }[] = [
+  { path: "user", handler: UserRoutes },
+  { path: "terms", handler: TermsRoutes },
+  { path: "about", handler: AboutRoutes },
+  { path: "privacy", handler: PrivacyRoutes },
+  { path: "upload", handler: uploadRouter },
+  { path: "notification", handler: NotificationRoutes },
+  { path: "collaborator", handler: CollaboratorRoutes },
+  { path: "company", handler: companyRoutes },
+  { path: "employee", handler: employeeRoutes },
+  { path: "branch", handler: BranchRoutes },
+  { path: "leaves", handler: LeavesRoutes },
+  { path: "announcement", handler: AnnouncementRoutes },
+  { path: "leave-request", handler: LeavesRequestRoutes },
+  { path: "attendance", handler: attendanceRoutes },
+  { path: "eventOrHoliday", handler: EventOrHolidayRoutes },
+  { path: "super-admin", handler: superAdminRoutes },
+  { path: "subscription", handler: SubscriptionRoutes },
+  { path: "quotes", handler: quotesRoutes },
+  { path: "plan", handler: PurchasePlanRoutes },
+];
+
+// Loop and register
+routeMappings.forEach(({ path, handler }) => {
+  router.use(`api/v1${path}`, handler);
+});
 
 export default router;

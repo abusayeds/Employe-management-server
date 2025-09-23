@@ -45,18 +45,7 @@ attendance.attendance[0].first_check_out= currentTime
       return attendance;
     }
  
-    // return await Attendance.create({
-    //     company_id: employee.company_id,
-    //     branch_id: employee.branch_id,
-    //     user_id: employee.user_id,
-    //     attendance: {
-    //         type: attendanceType,
-    //         first_check_in: currentTime,
-    //         actual_attendance: attendanceType,
-    //         duration:duration
-    //     },
-    //     ...attendanceInfo 
-    // });
+
 
 async function createSplitAttendance(
     { employee, currentTime, attendanceType, attendanceInfo  }:
@@ -188,7 +177,6 @@ export async function createOrUpdateSecondCheckOut({
   events:'check-in' | 'check-out'
 }) {
   try {
-    console.log("Second Check Out Time:", secondCurrentTime);
     // Step 1: Find the existing attendance record
     let attendance = await checkTodayAttendance({employee,currentDate: new Date().toISOString()});
 
@@ -285,7 +273,6 @@ function checkTimeBetweenOneHour ({checkInTime,graceTime,checkOutTime}
      const currentTime = timeRightNow.format("HH:mm:ss")
 // Provided time (static)
 let providedTime = moment(checkInTime, "HH:mm:ss");
-console.log("Provided",providedTime.format("HH:mm:ss"))
 // console.log("Provided Time  : =",providedTime.format("HH:mm:ss"))
 providedTime = providedTime.add(graceTime, "minutes");
 let checkOutMoment = moment(checkOutTime,'HH:mm:ss')
@@ -331,7 +318,6 @@ async function checkAttendance({userId,location,remarks}:{userId:string,location
     const currentDay = moment().format('dddd');
     const timeRightNow = moment();
     const currentTime = timeRightNow.format("HH:mm:ss")
-// console.log(user)
     const employee = user.employee
     const employeeWorkshift = employee.work_shift
     const shiftName = employee.work_shift.shiftName
@@ -553,7 +539,7 @@ return await createAttendance(
         }
         if(isWithInOneHourOfSecondCheckIn){ 
             console.log("Second Check In Time Within One Hour") 
-        const second = await createOrUpdateSecondCheckOut({
+         return await createOrUpdateSecondCheckOut({
             employee, 
             secondCurrentTime:secondCurrentTime,
             location,
@@ -562,11 +548,10 @@ return await createAttendance(
             attendanceType:AttendenceStatus.PRESENT,
             events:'check-in'
           })
-          console.log(second)
-        return
+       
         }  
         if(isBetweenTwoHoursOfSecondCheckIN){
-        const second = await createOrUpdateSecondCheckOut({
+         return await createOrUpdateSecondCheckOut({
             employee,
             secondCurrentTime:secondCurrentTime, 
             location,
@@ -575,11 +560,10 @@ return await createAttendance(
             attendanceType:AttendenceStatus.LATE,
              events:'check-in'
           })
-          console.log('487',second)
-        return
+       
         } 
         if(isBetweenSecondWorkTimes){
-        const second = await createOrUpdateSecondCheckOut({
+        return await createOrUpdateSecondCheckOut({
             employee,
             secondCurrentTime:secondCurrentTime, 
             location,
@@ -588,15 +572,14 @@ return await createAttendance(
             attendanceType:AttendenceStatus.LATE,
             events:'check-out'
           })
-          console.log('487',second)
-        return
+        
         } 
         
 
    
     //check employee exist or not
 if(!user.employee){
-    console.log("Employee Not Exist")
+  throw new Error("Employee Not Exist")
 }
    
     }}
