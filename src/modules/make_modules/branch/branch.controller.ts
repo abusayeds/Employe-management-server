@@ -36,12 +36,11 @@ const createBranch = catchAsync(async (req: any, res) => {
 
     if (findCompany?.company && result) {
         const company = findCompany.company as TCompany;
-        console.log(company);
         const payload: TNotification = {
             notify_to: role.super_admin,
             sender_id: [companyId],
             title: 'New Branch Created',
-            target_id: company.collaborator_id as Types.ObjectId || null,
+            target_id: [company.collaborator_id as Types.ObjectId],
             details: `A new branch, ${result.name} , has been added to  ${company.name}.`
         }
         await notifucationService.createNotificationDB(payload)

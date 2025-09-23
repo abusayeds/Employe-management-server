@@ -1,5 +1,6 @@
 import httpStatus from "http-status";
 import AppError from "../../../errors/AppError";
+import { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
 import { TEmployee } from "../employee/employee.interface";
 import { EmployeeModel } from "../employee/employee.model";
@@ -18,8 +19,10 @@ const createLeaveRequestDB = async (payload: TLeaveRequest, user_id: string, lea
     if (!findEmployee || leave.company_id.toString() !== findEmployee.company_id.toString()) {
         throw new AppError(httpStatus.NOT_FOUND, "You are not a valid employee in this company")
     }
-    const user = await UserModel.findById(user_id).populate("employee")
-
+    const user: IUser | null = await UserModel.findById(user_id).populate({
+        path: "employee",
+    })
+    const employee = user?.employee as TEmployee
     const year = new Date().getFullYear();
     const startOfYear = new Date(year, 0, 1);
     const endOfYear = new Date(year + 1, 0, 1);
@@ -46,6 +49,7 @@ const createLeaveRequestDB = async (payload: TLeaveRequest, user_id: string, lea
         ...payload,
         type: leave.leaveType,
         leave_id: leave_id,
+        branch_id: employee.branch_id,
         employee_id: user?.employee?._id,
         user_id: user_id,
         company_id: leave.company_id,

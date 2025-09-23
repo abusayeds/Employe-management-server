@@ -13,7 +13,7 @@ router.post("/verify-forget-otp", userController.verifyForgotPasswordOTP);
 router.post("/resend", userController.resendOTP);
 router.post("/reset-password", zodValidation(userValidation.resetPassWordValidation), userController.resetPassword);
 router.post("/change-password", userController.changePassword);
-router.post("/update", zodValidation(userValidation.updateUserValidation), userController.updateUser);
+router.post("/update", userController.updateUser);
 router.get("/my-profile", authMiddleware(role.super_admin, role.inspector, role.employee, role.company_owner, role.collaborator, role.branch),
   userController.myProfile);
 router.get("/my-inspectors", authMiddleware(role.company_owner), userController.myInspectors);

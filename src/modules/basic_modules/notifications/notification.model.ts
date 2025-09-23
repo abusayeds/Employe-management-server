@@ -5,13 +5,13 @@ const NotificationSchema: Schema = new Schema<TNotification>(
   {
     notify_to: {
       type: String,
-      required: [true, "Role is required"],
       enum: roleValues,
     },
     target_id: [{ type: Schema.Types.ObjectId, ref: "User" }],
+    company_id: { type: Schema.Types.ObjectId, ref: "User" },
     content: { type: String },
     title: { type: String },
-    details: { type: String, required: true },
+    details: { type: String, },
     is_read: { type: Boolean, default: false },
   },
   { timestamps: true },

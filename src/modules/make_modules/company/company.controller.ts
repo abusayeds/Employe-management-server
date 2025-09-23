@@ -27,7 +27,7 @@ const createCompany = catchAsync(async (req: any, res) => {
     });
     const user: IUser = await UserModel.findById(creator_id).populate("collaborator")
 
-    if (user?.collaborator && result && creator_role === role.collaborator) {
+    if (result && creator_role === role.collaborator) {
         const collaborator = user.collaborator as TCollaborator
         const payload: TNotification = {
             notify_to: role.super_admin,

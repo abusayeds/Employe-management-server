@@ -5,18 +5,20 @@ import sendResponse from "../../../utils/sendResponse";
 import { attendanceService } from "./attendance.service";
 
 const createAttendance = catchAsync(async (req: any, res) => {
-    const body = req.body; 
+    const body = req.body;
 
     const user = req.user;
-    if(!body.location){
-        throw new Error("Location is required") 
+    if (!body.location) {
+        throw new Error("Location is required")
     }
-    
-    const result = attendanceService.checkAttendance({userId:user._id,location:body.location,remarks:body.remarks})
+
+    const result = await attendanceService.checkAttendance({ userId: user._id, location: body.location, remarks: body.remarks })
+    console.log(result);
+
     sendResponse(res, {
         statusCode: httpStatus.CREATED,
         success: true,
-        message: "Leave request sent successfully.",
+        message: "Check in successfully.",
         data: result,
     });
 });

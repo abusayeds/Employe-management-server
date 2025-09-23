@@ -103,6 +103,7 @@ const companyListDB = async (query: Record<string, unknown>) => {
 
 const companyDetailsDB = async (company_id: string, query: Record<string, unknown>) => {
     const getCompanyDetails: TCompany | null = await singleCompany(company_id);
+
     const user = getCompanyDetails.user_id as IUser;
     const currentPage = Number(query?.page) || 1;
     const limit = Number(query.limit) || 10;
@@ -144,10 +145,10 @@ const companyDetailsDB = async (company_id: string, query: Record<string, unknow
     // Company Details
     const company = {
         name: getCompanyDetails?.name,
-        email: user.email,
-        image: user.image,
-        description: getCompanyDetails.description,
-        address: getCompanyDetails.address,
+        email: user?.email,
+        image: user?.image,
+        description: getCompanyDetails?.description,
+        address: getCompanyDetails?.address,
         attachement: getCompanyDetails.attachement,
         cif: getCompanyDetails.cif,
         inspectors: { allInspector, pagination: inspectorPagination },

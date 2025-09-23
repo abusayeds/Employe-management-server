@@ -29,6 +29,7 @@ const createColaborator = catchAsync(async (req: any, res) => {
         message: "Collaborator created successfully.",
         data: result
     });
+
 });
 const updateColaborator = catchAsync(async (req: any, res) => {
     const { userId } = req.params

@@ -1,3 +1,4 @@
+import { role } from './../../../utils/role';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import bcrypt from "bcrypt";
 
@@ -6,7 +7,6 @@ import jwt from "jsonwebtoken";
 import queryBuilder from "../../../builder/queryBuilder";
 import { JWT_SECRET_KEY, } from "../../../config";
 import AppError from "../../../errors/AppError";
-import { role } from "../../../utils/role";
 import { sendEmail } from "./sendEmail";
 import { inspectorSearchField } from "./user.constant";
 import { IUser, } from "./user.interface";
@@ -173,7 +173,6 @@ const changePasswordDB = async (payload: any, email: string) => {
 }
 
 const updateUserDB = async (payload: IUser, file: any, userId: string) => {
-
   const user = await findUserById(userId);
   if (!user) {
     throw new AppError(httpStatus.NOT_FOUND,
@@ -181,14 +180,7 @@ const updateUserDB = async (payload: IUser, file: any, userId: string) => {
     );
   }
   const updateData: any = {};
-  if (file) {
-    const imagePath = `public\\images\\${file.filename}`;
-    const publicFileURL = `/images/${file.filename}`;
-    updateData.image = {
-      path: imagePath,
-      publicFileURL: publicFileURL,
-    };
-  }
+
   const result = await UserModel.findByIdAndUpdate(userId, { ...payload, ...updateData }, { new: true });
   const updateUser = { ...result.toObject ? result.toObject() : result };
   delete updateUser.password;
@@ -210,7 +202,17 @@ const myProfileDB = async (userId: string) => {
   }
   const { employee, collaborator, company, branch, ...userWithoutCandidateInfo } = user.toObject();
   const flattenedUser = { ...userWithoutCandidateInfo, ...employee, ...collaborator, ...company, ...branch };
-  return flattenedUser
+
+  if (flattenedUser.role === role.inspector) {
+    const transformedData = {
+      ...flattenedUser,
+      name: flattenedUser.inspectorName,
+    };
+    delete transformedData.inspectorName;
+    return transformedData
+  } else {
+    return flattenedUser
+  }
 }
 const myInspectorsDB = async (query: Record<string, unknown>, company_id: string) => {
 
