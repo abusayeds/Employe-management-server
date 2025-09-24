@@ -64,3 +64,11 @@ export type FreeAttendanceTypeParams = {
   firstAttendance?: TAttendance["attendance"][0];
   attendanceType?: AttendenceStatus;
 };
+
+export type CheckLeaveParams = {
+  company_id: Types.ObjectId ;
+  branch_id: Types.ObjectId;
+  user_id: Types.ObjectId;
+  employee_id: Types.ObjectId;
+  currentDate: Moment | string | Date;
+};

@@ -8,7 +8,7 @@ import { LeaveRequestModel } from "../leaveRequest/leaveRequest.model";
 import { Attendance, AttendenceStatus } from "./attendance.model";
 import { WorkShiftType } from "../employee/employee.constant";
 import { ObjectId, Types } from "mongoose";
-import { FreeAttendanceTypeParams, TAttendance, TimeInfoReturnType } from "./attendance.interface";
+import {  FreeAttendanceTypeParams, TAttendance, TimeInfoReturnType } from "./attendance.interface";
 import { handleIntensiveAttendance } from "./services/intensive-attendance.service";
 import { handleSplitAttendance, splitShiftTimeCalculation, splitShiftValidator } from "./services/split-attendance.service";
 import { handleFreeAttendance } from "./services/free-attendance.service";

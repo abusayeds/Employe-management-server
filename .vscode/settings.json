@@ -7,7 +7,7 @@
         "activityBarBadge.background": "#f32cec",
         "activityBarBadge.foreground": "#e7e7e7",
         "commandCenter.border": "#15202b99",
-        "sash.hoverBorder": "#1beaf2",
+        "sash.hoverBorder": "#08484b",
         "statusBar.background": "#0cc7ce",
         "statusBar.foreground": "#15202b",
         "statusBarItem.hoverBackground": "#09989e",
