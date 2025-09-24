@@ -9,7 +9,7 @@ export type WeekDay =
     | "Thursday"
     | "Friday"
     | "Saturday"
-    | "Sunday";
+    | "Sunday"; 
 
 
 
