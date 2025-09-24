@@ -72,3 +72,4 @@ export type CheckLeaveParams = {
   employee_id: Types.ObjectId;
   currentDate: Moment | string | Date;
 };
+ 

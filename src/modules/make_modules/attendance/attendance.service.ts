@@ -8,11 +8,11 @@ import { LeaveRequestModel } from "../leaveRequest/leaveRequest.model";
 import { Attendance, AttendenceStatus } from "./attendance.model";
 import { WorkShiftType } from "../employee/employee.constant";
 import { ObjectId, Types } from "mongoose";
-import {  FreeAttendanceTypeParams, TAttendance, TimeInfoReturnType } from "./attendance.interface";
+import {  CheckLeaveParams, FreeAttendanceTypeParams, TAttendance, TimeInfoReturnType } from "./attendance.interface";
 import { handleIntensiveAttendance } from "./services/intensive-attendance.service";
 import { handleSplitAttendance, splitShiftTimeCalculation, splitShiftValidator } from "./services/split-attendance.service";
 import { handleFreeAttendance } from "./services/free-attendance.service";
-
+import cron from 'node-cron';
 
 
 export async function createAttendance(
@@ -113,9 +113,7 @@ export async function createOrUpdateFirstCheckIn({
         created_at: new Date(),
         updated_at: new Date(),
       });
-      console.log(events, attendance.attendance[0])
       if (events === 'check-out' && attendance.attendance[0].first_check_in) {
-        console.log("Here")
         attendance.attendance[0].first_check_out = firstCurrentTime
         // attendance
         attendance.attendance[0].duration = durationCalculationInMinutes({ start: firstCurrentTime, end: attendance.attendance[0].first_check_in })
@@ -221,13 +219,7 @@ export function checkTimeBetweenOneHour({ checkInTime, graceTime, checkOutTime }
   }
   }
 
-type CheckLeaveParams = {
-  company_id: Types.ObjectId ;
-  branch_id: Types.ObjectId;
-  user_id: Types.ObjectId;
-  employee_id: Types.ObjectId;
-  currentDate: Moment | string | Date;
-};
+
 
 export async function checkEmployeeLeave({
   company_id,
@@ -417,17 +409,19 @@ async function checkAttendance({ userId, location, remarks }: { userId: string, 
         isBetweenSecondWorkTimes
       })
     }
-    if (!user.employee) {
-      throw new Error("Employee Not Exist")
-    }
 
     
   }
 }
+cron.schedule('* * * * *', () => {
+  console.log('This task runs every Second');
+  // const attendanceChecker = 
+  // You can replace this with whatever task you need to run.
+});
 
 // checkAttendance({userId:"68b970bcbfab6d802edd5e43",location:"Dhaka",remarks:''})
 export const attendanceService = {
     // createAttendanceDB,
     checkAttendance
-    // createAttendance
+    // createAttendance 
 } 
