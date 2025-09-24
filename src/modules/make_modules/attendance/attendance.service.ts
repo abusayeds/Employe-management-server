@@ -1,18 +1,17 @@
-import moment, { Moment } from "moment";
+import moment from "moment";
+import { Types } from "mongoose";
+import cron from 'node-cron';
 import { UserModel } from "../../basic_modules/user/user.model";
-import { TEmployee, TShift } from "../employee/employee.interface";
+import { TEmployee } from "../employee/employee.interface";
 import { durationCalculationInMinutes } from "../employee/utils";
 import { EventOrHolidayModel } from "../eventOrHoliday/eventOrHoliday.model";
 import { LeaveModel } from "../leave-Balance/laveBalace.model";
 import { LeaveRequestModel } from "../leaveRequest/leaveRequest.model";
+import { CheckLeaveParams, TimeInfoReturnType } from "./attendance.interface";
 import { Attendance, AttendenceStatus } from "./attendance.model";
-import { WorkShiftType } from "../employee/employee.constant";
-import { ObjectId, Types } from "mongoose";
-import {  CheckLeaveParams, FreeAttendanceTypeParams, TAttendance, TimeInfoReturnType } from "./attendance.interface";
+import { handleFreeAttendance } from "./services/free-attendance.service";
 import { handleIntensiveAttendance } from "./services/intensive-attendance.service";
 import { handleSplitAttendance, splitShiftTimeCalculation, splitShiftValidator } from "./services/split-attendance.service";
-import { handleFreeAttendance } from "./services/free-attendance.service";
-import cron from 'node-cron';
 
 
 export async function createAttendance(
@@ -217,7 +216,7 @@ export function checkTimeBetweenOneHour({ checkInTime, graceTime, checkOutTime }
     isBetweenWorkTimes,
     inBetweenTwoHoursOfCheckIn
   }
-  }
+}
 
 
 
@@ -244,28 +243,28 @@ export async function checkEmployeeLeave({
     throw error;
   }
 }
-export function timeInfo(employee :TEmployee )
-:TimeInfoReturnType {
-  return  {
-company_id: employee.company_id as Types.ObjectId,
-branch_id: employee.branch_id as Types.ObjectId,
-user_id: employee.user_id as Types.ObjectId,
-currentTime: moment().format("HH:mm:ss"),
-timeRightNow: moment(),
-shiftName: employee.work_shift.shiftName,
-employeeWorkshift: employee.work_shift ,
-currentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
-currentDay: moment().format('dddd'),
+export function timeInfo(employee: TEmployee)
+  : TimeInfoReturnType {
+  return {
+    company_id: employee.company_id as Types.ObjectId,
+    branch_id: employee.branch_id as Types.ObjectId,
+    user_id: employee.user_id as Types.ObjectId,
+    currentTime: moment().format("HH:mm:ss"),
+    timeRightNow: moment(),
+    shiftName: employee.work_shift.shiftName,
+    employeeWorkshift: employee.work_shift,
+    currentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
+    currentDay: moment().format('dddd'),
   }
 }
 
-export async function checkTodaysLeave(employee:TEmployee){
+export async function checkTodaysLeave(employee: TEmployee) {
   return await LeaveModel.findOne({
-      user_id: employee.user_id,
-      start_date: { $lte: moment().endOf('day').toDate() },
-      end_date: { $gte: moment().startOf('day').toDate() }
-    });
-} 
+    user_id: employee.user_id,
+    start_date: { $lte: moment().endOf('day').toDate() },
+    end_date: { $gte: moment().startOf('day').toDate() }
+  });
+}
 async function checkAttendance({ userId, location, remarks }: { userId: string, location: string, remarks: string }) {
   const user = await UserModel.findById(userId).populate({
     path: "employee",
@@ -288,7 +287,7 @@ async function checkAttendance({ userId, location, remarks }: { userId: string, 
     branch_id,
     user_id,
     employee_id: employee._id,
-    currentDate  
+    currentDate
   })
   const firstAttendance = todaysRecord?.attendance[0]
 
@@ -350,29 +349,29 @@ async function checkAttendance({ userId, location, remarks }: { userId: string, 
         })
 
     }
-    
+
     // console.log("Shift name",shiftName)
     if (shiftName === 'free') {
       const attendaceType = firstAttendance?.type as AttendenceStatus | null | undefined
-      if(!attendaceType){
+      if (!attendaceType) {
         throw new Error("Attendance Type Not Found")
       }
-     return await handleFreeAttendance({
+      return await handleFreeAttendance({
         employee,
         currentTime,
         location,
         firstAttendance,
         attendanceType: attendaceType
-      })  
+      })
     }
 
     else if (shiftName === 'intensive') {
       const { currentTime, inBetweenTwoHoursOfCheckIn, isWithinOneHour, isBetweenWorkTimes } = checkTimeBetweenOneHour({ checkInTime: employeeWorkshift.start_time, graceTime: employeeWorkshift.grace_time, checkOutTime: employeeWorkshift.end_time })
       const firstAttendance = todaysRecord?.attendance[0]
-      if(!employeeWorkshift.start_time || !employeeWorkshift.end_time){
+      if (!employeeWorkshift.start_time || !employeeWorkshift.end_time) {
         throw new Error("Employee Work Shift Not Properly Configured")
       }
-     return await handleIntensiveAttendance({
+      return await handleIntensiveAttendance({
         employee,
         currentTime,
         location,
@@ -383,8 +382,8 @@ async function checkAttendance({ userId, location, remarks }: { userId: string, 
       })
     }
     else {
-    
-   const { start_time, end_time, second_start_time, second_end_time } = splitShiftValidator(employeeWorkshift)
+
+      const { start_time, end_time, second_start_time, second_end_time } = splitShiftValidator(employeeWorkshift)
       const { firstCurrentTime,
         isBetweenTwoHoursOfFirstCheckIN,
         isWithInOneHourOfFirstCheckIn,
@@ -410,7 +409,7 @@ async function checkAttendance({ userId, location, remarks }: { userId: string, 
       })
     }
 
-    
+
   }
 }
 cron.schedule('* * * * *', () => {
@@ -421,7 +420,7 @@ cron.schedule('* * * * *', () => {
 
 // checkAttendance({userId:"68b970bcbfab6d802edd5e43",location:"Dhaka",remarks:''})
 export const attendanceService = {
-    // createAttendanceDB,
-    checkAttendance
-    // createAttendance 
+  // createAttendanceDB,
+  checkAttendance
+  // createAttendance 
 } 
