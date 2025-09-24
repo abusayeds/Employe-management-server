@@ -17,6 +17,8 @@ const createLeaves = catchAsync(async (req: any, res) => {
 });
 const companyLeaves = catchAsync(async (req: any, res) => {
     const creator_id = req.user._id
+    console.log(req.user);
+
     const result = await LeaveModel.find({ company_id: creator_id })
     sendResponse(res, {
         statusCode: httpStatus.CREATED,

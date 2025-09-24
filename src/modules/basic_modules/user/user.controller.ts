@@ -206,13 +206,20 @@ const changePassword = catchAsync(async (req: Request, res: Response) => {
 const updateUser = catchAsync(async (req: Request, res: Response) => {
   const { decoded, }: any = await tokenDecoded(req, res)
   const userId = decoded.user._id;
-  const result = await userService.updateUserDB(req.body, req.file, userId)
+  const userRole = decoded.user.role;
+  if (userRole === role.inspector) {
+    req.body.inspectorName = req.body.name
+  }
+  if (req.body.image && !req.body.image.startsWith("/images")) {
+    throw new AppError(httpStatus.BAD_REQUEST, "invalid image path")
+  }
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: "Profile updated.",
-    data: result,
+    message: "profile  update successfully.",
+    data: null
   });
+  await userService.updateUserDB(req.body, userRole, userId)
 
 });
 

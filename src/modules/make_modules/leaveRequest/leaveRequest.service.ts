@@ -3,8 +3,8 @@ import AppError from "../../../errors/AppError";
 import { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
 import { TEmployee } from "../employee/employee.interface";
-import { EmployeeModel } from "../employee/employee.model";
-import { LeaveModel, TLeaveInfo } from "../leave-Balance/laveBalace.model";
+import { LeaveModel } from "../leave-Balance/laveBalace.model";
+import { TLeaveInfo } from './../leave-Balance/laveBalace.model';
 import { TLeaveRequest } from "./leaveRequest.interface";
 import { LeaveRequestModel } from "./leaveRequest.model";
 
@@ -14,23 +14,20 @@ const createLeaveRequestDB = async (payload: TLeaveRequest, user_id: string, lea
         throw new AppError(httpStatus.BAD_REQUEST, "Leave not found ")
     }
 
-    const findEmployee: TEmployee | null = await EmployeeModel.findOne({ company_id: leave.company_id })
-    //  find the employee to the specific company 
-    if (!findEmployee || leave.company_id.toString() !== findEmployee.company_id.toString()) {
-        throw new AppError(httpStatus.NOT_FOUND, "You are not a valid employee in this company")
-    }
-    const user: IUser | null = await UserModel.findById(user_id).populate({
-        path: "employee",
-    })
+    const user: IUser | null = await UserModel.findById(user_id).populate({ path: "employee", })
     const employee = user?.employee as TEmployee
+
+    if (String(employee.company_id) !== String(leave.company_id)) {
+        throw new AppError(httpStatus.NOT_FOUND, "You are not a valid employee in this company");
+    }
     const year = new Date().getFullYear();
     const startOfYear = new Date(year, 0, 1);
     const endOfYear = new Date(year + 1, 0, 1);
-
     const findExistingLeave = await LeaveRequestModel.find({
         employee_id: user?.employee?._id,
         leave_id: leave_id,
-        createdAt: { $gte: startOfYear, $lt: endOfYear }
+        createdAt: { $gte: startOfYear, $lt: endOfYear },
+        is_accepted: true
     });
 
     if (findExistingLeave.length !== 0) {

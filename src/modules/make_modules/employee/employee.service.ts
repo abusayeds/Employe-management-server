@@ -67,7 +67,7 @@ const myEmployeesDB = async (query: Record<string, unknown>, company_id: string)
         const userBranch = emp?.branch_id as IUser
         const branch = userBranch?.branch as TBranch
         return {
-            _id: emp._id,
+            _id: user?._id,
             name: emp?.name,
             email: user?.email,
             employeId: emp.employeeId,

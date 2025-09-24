@@ -33,7 +33,21 @@ const createAnnouncement = catchAsync(async (req: any, res) => {
     await notifucationService.createNotificationDB(payload)
 
 });
+const allAnnouncement = catchAsync(async (req: any, res) => {
+    const company_id = req.user._id
+    const userRole = req.user.role
+    const result = await announcementService.allAnnouncementDB(company_id, userRole, req.query)
+    sendResponse(res, {
+        statusCode: httpStatus.CREATED,
+        success: true,
+        message: "All  announcement  get successfully ",
+        pagination: result.pagination,
+        data: result.announcement
+    });
+
+});
 
 export const announcementController = {
-    createAnnouncement
+    createAnnouncement,
+    allAnnouncement
 }

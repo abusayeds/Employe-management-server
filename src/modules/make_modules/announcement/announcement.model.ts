@@ -9,6 +9,6 @@ const EventSchema = new Schema<TAnnouncement>({
     title: { type: String, required: true },
     description: { type: String, required: true },
     is_notification_available: { type: Boolean, required: true, default: true },
-});
+}, { timestamps: true });
 
 export const AnnouncementModel = model<TAnnouncement>('Announcement', EventSchema);

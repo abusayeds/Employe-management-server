@@ -7,6 +7,10 @@ import jwt from "jsonwebtoken";
 import queryBuilder from "../../../builder/queryBuilder";
 import { JWT_SECRET_KEY, } from "../../../config";
 import AppError from "../../../errors/AppError";
+import BranchModel from '../../make_modules/branch/branch.model';
+import { CollaboratorModel } from '../../make_modules/collaborator/collaborator.model';
+import { CompanyModel } from '../../make_modules/company/company.model';
+import { EmployeeModel } from '../../make_modules/employee/employee.model';
 import { sendEmail } from "./sendEmail";
 import { inspectorSearchField } from "./user.constant";
 import { IUser, } from "./user.interface";
@@ -172,35 +176,32 @@ const changePasswordDB = async (payload: any, email: string) => {
   await UserModel.findOneAndUpdate({ email: email }, { password: newPassword }, { new: true });
 }
 
-const updateUserDB = async (payload: IUser, file: any, userId: string) => {
-  const user = await findUserById(userId);
-  if (!user) {
-    throw new AppError(httpStatus.NOT_FOUND,
-      "User not found.",
-    );
+const updateUserDB = async (payload: IUser, userRole: string, userId: string) => {
+  const userExists: IUser | null = await findUserById(userId);
+  if (!userExists) { throw new AppError(httpStatus.NOT_FOUND, "User not found.",); }
+  let update;
+  let successMessage = "";
+  if (userRole === role.inspector) {
+    update = await UserModel.findByIdAndUpdate(userExists._id, { ...payload }, { new: true });
+    successMessage = "Inspector update successfully.";
+  } else if (userRole === role.collaborator) {
+    update = await CollaboratorModel.findByIdAndUpdate(userExists.collaborator, { ...payload }, { new: true });
+    successMessage = "Collaborator update successfully.";
+  } else if (userRole === role.employee) {
+    update = await EmployeeModel.findByIdAndUpdate(userExists.employee, { ...payload }, { new: true });
+    successMessage = "Employee update successfully.";
+  } else if (userRole === role.company_owner) {
+    update = await CompanyModel.findByIdAndUpdate(userExists.company, { ...payload }, { new: true });
+    successMessage = "Company update successfully.";
+  } else if (userRole === role.branch) {
+    update = await BranchModel.findByIdAndUpdate(userExists.branch, { ...payload }, { new: true });
+    successMessage = "Branch update successfully.";
+  } else {
+    throw new AppError(httpStatus.BAD_REQUEST, "Please provide a valid user ID.");
   }
-  const updateData: any = {};
+  await UserModel.findByIdAndUpdate(userExists._id, { ...payload }, { new: true });
 
-  const result = await UserModel.findByIdAndUpdate(userId, { ...payload, ...updateData }, { new: true });
-  const updateUser = { ...result.toObject ? result.toObject() : result };
-  delete updateUser.password;
-  delete updateUser.is_email_verified;
-
-  return updateUser;
-}
-
-const myProfileDB = async (userId: string) => {
-  const user = await UserModel.findById(userId).select(' -password -is_email_verified -__v -updatedAt -createdAt ')
-    .populate({ path: "employee", select: "-__v -user_id -updatedAt -createdAt " })
-    .populate({ path: "collaborator", select: "-__v -user_id -updatedAt -createdAt " })
-    .populate({ path: "company", select: "-__v -user_id -updatedAt -createdAt " })
-    .populate({ path: 'branch', select: "-__v -user_id -updatedAt -createdAt " })
-  if (!user) {
-    throw new AppError(httpStatus.NOT_FOUND,
-      "User not found.",
-    );
-  }
-  const { employee, collaborator, company, branch, ...userWithoutCandidateInfo } = user.toObject();
+  const { employee, collaborator, company, branch, ...userWithoutCandidateInfo } = update.toObject();
   const flattenedUser = { ...userWithoutCandidateInfo, ...employee, ...collaborator, ...company, ...branch };
 
   if (flattenedUser.role === role.inspector) {
@@ -209,10 +210,43 @@ const myProfileDB = async (userId: string) => {
       name: flattenedUser.inspectorName,
     };
     delete transformedData.inspectorName;
-    return transformedData
+    return {
+      flattenedUser,
+      successMessage
+    }
   } else {
-    return flattenedUser
+    return {
+      flattenedUser,
+      successMessage
+    }
   }
+}
+
+const myProfileDB = async (userId: string) => {
+  const user = await UserModel.findById(userId).select(' -password -is_email_verified -__v -updatedAt -createdAt ')
+    .populate({ path: "employee", select: "-__v -user_id -updatedAt -createdAt " })
+    .populate({ path: "collaborator", select: "-__v -user_id -updatedAt -createdAt " })
+    .populate({ path: "company", select: "-__v -user_id -updatedAt -createdAt " })
+    .populate({ path: 'branch', select: "-__v -user_id -updatedAt -createdAt " });
+
+  if (!user) {
+    throw new AppError(httpStatus.NOT_FOUND, "User not found.");
+  }
+
+  const { employee, collaborator, company, branch, ...userWithoutCandidateInfo } = user.toObject();
+  const flattenedUser = { ...userWithoutCandidateInfo, ...employee, ...collaborator, ...company, _id: user._id, ...branch };
+
+  if (flattenedUser.role === role.inspector) {
+    const transformedData = {
+      ...flattenedUser,
+      name: flattenedUser.inspectorName,
+    };
+    delete transformedData.inspectorName;
+    return transformedData;
+  } else {
+    return flattenedUser;
+  }
+
 }
 const myInspectorsDB = async (query: Record<string, unknown>, company_id: string) => {
 

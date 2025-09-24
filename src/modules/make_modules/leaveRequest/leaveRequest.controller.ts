@@ -23,10 +23,8 @@ const createLeavesRequest = catchAsync(async (req: any, res) => {
     const creator_id = req.user._id;
     const leave_id = req.params.leave_id;
     const payload: TLeaveRequest = req.body;
-
     if (!payload.start_date || !payload.end_date) {
-        throw new AppError(
-            httpStatus.BAD_REQUEST,
+        throw new AppError(httpStatus.BAD_REQUEST,
             "Please provide both start_date and end_date."
         );
     }
@@ -35,9 +33,7 @@ const createLeavesRequest = catchAsync(async (req: any, res) => {
     const endDate = new Date(payload.end_date);
 
     if (!isValidDate(startDate) || !isValidDate(endDate)) {
-        throw new AppError(
-            httpStatus.BAD_REQUEST,
-            "Invalid date. Please provide a valid date format."
+        throw new AppError(httpStatus.BAD_REQUEST, "Invalid date. Please provide a valid date format."
         );
     }
     if (startDate > endDate) {
@@ -54,7 +50,6 @@ const createLeavesRequest = catchAsync(async (req: any, res) => {
         leave_id,
         daysCount
     );
-
     sendResponse(res, {
         statusCode: httpStatus.CREATED,
         success: true,
