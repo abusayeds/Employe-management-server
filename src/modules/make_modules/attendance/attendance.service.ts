@@ -8,7 +8,7 @@ import { LeaveRequestModel } from "../leaveRequest/leaveRequest.model";
 import { Attendance, AttendenceStatus } from "./attendance.model";
 import { WorkShiftType } from "../employee/employee.constant";
 import { ObjectId, Types } from "mongoose";
-import { FreeAttendanceTypeParams, TAttendance, TimeInfoReturnType } from "./attendance.interface";
+import { CheckLeaveParams, FreeAttendanceTypeParams, TAttendance, TimeInfoReturnType } from "./attendance.interface";
 import { handleIntensiveAttendance } from "./services/intensive-attendance.service";
 import { handleSplitAttendance, splitShiftTimeCalculation, splitShiftValidator } from "./services/split-attendance.service";
 import { handleFreeAttendance } from "./services/free-attendance.service";
@@ -46,8 +46,6 @@ attendance.attendance[0].first_check_out= currentTime
       return attendance;
     }
  
-
-
 async function createSplitAttendance(
     { employee, currentTime, attendanceType, attendanceInfo  }:
     { employee: TEmployee, currentTime: string, attendanceType: AttendenceStatus, attendanceInfo: { location: string, remark: string, is_accepted: boolean } }
@@ -64,7 +62,6 @@ async function createSplitAttendance(
         ...attendanceInfo 
     });
 }
-
 
 export async function createOrUpdateFirstCheckIn({
   employee,
@@ -220,13 +217,7 @@ return {
     inBetweenTwoHoursOfCheckIn
   }
 }
-type CheckLeaveParams = {
-  company_id: Types.ObjectId ;
-  branch_id: Types.ObjectId;
-  user_id: Types.ObjectId;
-  employee_id: Types.ObjectId;
-  currentDate: Moment | string | Date;
-};
+
 
 export async function checkEmployeeLeave({
   company_id,
