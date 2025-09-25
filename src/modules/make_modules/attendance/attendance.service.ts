@@ -186,7 +186,8 @@ export function checkTimeBetweenOneHour({ checkInTime, graceTime, checkOutTime }
   // console.log("Provided Time  : =",providedTime.format("HH:mm:ss"))
   providedTime = providedTime.add(graceTime, "minutes");
   const checkOutMoment = moment(checkOutTime, 'HH:mm:ss')
-  const oneHourAfterCheckoutMoment = moment(checkOutMoment).add(1, "hours")
+  // const oneHourAfterCheckoutMoment = moment(checkOutMoment).add(1, "hours")
+  console.log(checkOutMoment.format("HH:mm:ss"))
   // One hour before provided time
   const oneHourBeforeCheckIn = moment(providedTime).subtract(1, "hours");
   const afterTwoHours = moment(providedTime).add(2, "hours");
@@ -197,17 +198,18 @@ export function checkTimeBetweenOneHour({ checkInTime, graceTime, checkOutTime }
     "[]"
   );
 
-  // In Work Hours after 2 hours
+  // In Work Hours
   const isBetweenWorkTimes = timeRightNow.isBetween(
-    afterTwoHours,
-    oneHourAfterCheckoutMoment,
+    providedTime,
+    checkOutMoment,
     undefined,
     "[]"
   )
+  console.log(providedTime,checkOutMoment,isBetweenWorkTimes, "Is Between Work Times")
   const inBetweenTwoHoursOfCheckIn = timeRightNow.isBetween(
     providedTime,
     afterTwoHours,
-    undefined,
+    'minute',
     "[]"
   )
 
@@ -293,7 +295,8 @@ async function checkAttendance({ userId, location, remarks }: { userId: string, 
   })
   const firstAttendance = todaysRecord?.attendance[0]
 
-  const isPreviousAttendanceComplete = (firstAttendance?.first_check_in && firstAttendance.type && firstAttendance) ? true : false
+  const isPreviousAttendanceComplete =  firstAttendance ? true : false
+  console.log("Here is shiftname",firstAttendance)
   if (!todaysRecord || isPreviousAttendanceComplete) {
     if (employee.weekEnd.includes(currentDay)) {
       return await createAttendance(
@@ -384,8 +387,9 @@ async function checkAttendance({ userId, location, remarks }: { userId: string, 
       })
     }
     else {
-    
+    console.log("Coming")
    const { start_time, end_time, second_start_time, second_end_time } = splitShiftValidator(employeeWorkshift)
+  //  console.log("Time",start_time, end_time, second_start_time, second_end_time)
       const { firstCurrentTime,
         isBetweenTwoHoursOfFirstCheckIN,
         isWithInOneHourOfFirstCheckIn,
@@ -395,7 +399,7 @@ async function checkAttendance({ userId, location, remarks }: { userId: string, 
         isWithInOneHourOfSecondCheckIn,
         isBetweenSecondWorkTimes
       } = splitShiftTimeCalculation({ grace_time: employeeWorkshift.grace_time, start_time, end_time, second_start_time, second_end_time })
-
+// console.log(splitShiftTimeCalculation({ grace_time: employeeWorkshift.grace_time, start_time, end_time, second_start_time, second_end_time }))
       return await handleSplitAttendance({
         employee,
         firstCurrentTime,
