@@ -387,7 +387,7 @@ async function checkAttendance({ userId, location, remarks }: { userId: string, 
     }
     else {
 
-      const { start_time, end_time, second_start_time, second_end_time } = splitShiftValidator(employeeWorkshift)
+      // const { start_time, end_time, second_start_time, second_end_time } = splitShiftValidator(employeeWorkshift)
       console.log("Coming")
       const { start_time, end_time, second_start_time, second_end_time } = splitShiftValidator(employeeWorkshift)
       //  console.log("Time",start_time, end_time, second_start_time, second_end_time)
