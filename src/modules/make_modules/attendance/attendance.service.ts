@@ -8,11 +8,11 @@ import { LeaveRequestModel } from "../leaveRequest/leaveRequest.model";
 import { Attendance, AttendenceStatus } from "./attendance.model";
 import { WorkShiftType } from "../employee/employee.constant";
 import { ObjectId, Types } from "mongoose";
-import {  CheckLeaveParams, FreeAttendanceTypeParams, TAttendance, TimeInfoReturnType } from "./attendance.interface";
+import { CheckLeaveParams, FreeAttendanceTypeParams, TAttendance, TimeInfoReturnType } from "./attendance.interface";
 import { handleIntensiveAttendance } from "./services/intensive-attendance.service";
 import { handleSplitAttendance, splitShiftTimeCalculation, splitShiftValidator } from "./services/split-attendance.service";
 import { handleFreeAttendance } from "./services/free-attendance.service";
-import cron from 'node-cron';
+
 
 
 export async function createAttendance(
@@ -37,34 +37,31 @@ export async function createAttendance(
       ...attendanceInfo
     });
   }
-  const firstAttendance = attendance.attendance[0]
-  if (events === 'check-out' && firstAttendance.first_check_in) {
-    attendance.attendance[0].first_check_out = currentTime
-    attendance.attendance[0].duration = durationCalculationInMinutes({ start: currentTime, end: attendance.attendance[0].first_check_in })
-  }
-  await attendance.save();
-  return attendance;
+const firstAttendance = attendance.attendance[0]
+        if(events==='check-out' && firstAttendance.first_check_in){
+attendance.attendance[0].first_check_out= currentTime 
+ attendance.attendance[0].duration=durationCalculationInMinutes({start:currentTime,end:attendance.attendance[0].first_check_in})
+        }
+      await attendance.save();
+      return attendance;
+    }
+ 
+async function createSplitAttendance(
+    { employee, currentTime, attendanceType, attendanceInfo  }:
+    { employee: TEmployee, currentTime: string, attendanceType: AttendenceStatus, attendanceInfo: { location: string, remark: string, is_accepted: boolean } }
+) {
+    const attendance = new Attendance({
+        company_id: employee.company_id,
+        branch_id: employee.branch_id,
+        user_id: employee.user_id,
+        attendance: {
+            type: attendanceType,
+            second_check_in: currentTime,
+            actual_attendance: attendanceType,
+        },
+        ...attendanceInfo 
+    });
 }
-
-
-
-// async function createSplitAttendance(
-//   { employee, currentTime, attendanceType, attendanceInfo }:
-//     { employee: TEmployee, currentTime: string, attendanceType: AttendenceStatus, attendanceInfo: { location: string, remark: string, is_accepted: boolean } }
-// ) {
-//   const attendance = new Attendance({
-//     company_id: employee.company_id,
-//     branch_id: employee.branch_id,
-//     user_id: employee.user_id,
-//     attendance: {
-//       type: attendanceType,
-//       second_check_in: currentTime,
-//       actual_attendance: attendanceType,
-//     },
-//     ...attendanceInfo
-//   });
-// }
-
 
 export async function createOrUpdateFirstCheckIn({
   employee,
@@ -217,8 +214,7 @@ export function checkTimeBetweenOneHour({ checkInTime, graceTime, checkOutTime }
     isBetweenWorkTimes,
     inBetweenTwoHoursOfCheckIn
   }
-  }
-
+}
 
 
 export async function checkEmployeeLeave({
@@ -409,15 +405,13 @@ async function checkAttendance({ userId, location, remarks }: { userId: string, 
         isBetweenSecondWorkTimes
       })
     }
+    if (!user.employee) {
+      throw new Error("Employee Not Exist")
+    }
 
     
   }
 }
-cron.schedule('* * * * *', () => {
-  console.log('This task runs every Second');
-  // const attendanceChecker = 
-  // You can replace this with whatever task you need to run.
-});
 
 // checkAttendance({userId:"68b970bcbfab6d802edd5e43",location:"Dhaka",remarks:''})
 export const attendanceService = {
