@@ -1,37 +1,36 @@
-import AppError from "../../../../errors/AppError"
-import { TEmployee, TShift } from "../../employee/employee.interface"
-import { durationCalculationInMinutes } from "../../employee/utils"
-import { AttendanceParams } from "../attendance.interface"
-import { Attendance, AttendenceStatus } from "../attendance.model"
-import { checkTimeBetweenOneHour, checkTodayAttendance, createOrUpdateFirstCheckIn } from "../attendance.service"
+import AppError from "../../../../errors/AppError";
+import type { TEmployee, TShift } from "../../employee/employee.interface";
+import { durationCalculationInMinutes } from "../../employee/utils";
+import type { AttendanceParams } from "../attendance.interface";
+import { Attendance, AttendenceStatus } from "../attendance.model";
+import {
+  checkTimeBetweenOneHour,
+  checkTodayAttendance,
+  createOrUpdateFirstCheckIn,
+} from "../attendance.service";
 
-export function splitShiftValidator(employeeWorkshift:TShift){
-  try{
- if(!employeeWorkshift.first_time){
-        throw new Error("Employee Work Shift Not Properly Configured")
-      }
+export function splitShiftValidator(employeeWorkshift: TShift) {
+  if (!employeeWorkshift.first_time) {
+    throw new AppError(400, "Employee Work Shift Not Properly Configured");
+  }
 
-      if(!employeeWorkshift.second_time){
-        throw new Error("Employee Work Shift Not Properly Configured")
-      }
- 
-      if(typeof employeeWorkshift.grace_time!== 'number'){
-        throw new Error("Employee Work Shift Not Properly Configured")
-      }
-      if(isNaN(employeeWorkshift.grace_time)){
-        throw new Error("Employee Work Shift Not Properly Configured")
-      }
+  if (!employeeWorkshift.second_time) {
+    throw new AppError(400, "Employee Work Shift Not Properly Configured");
+  }
 
-        const { start_time, end_time } = employeeWorkshift?.first_time
-      // console.log(start_time,end_time)
-      const { start_time: second_start_time, end_time: second_end_time } = employeeWorkshift.second_time
-      return { start_time, end_time, second_start_time, second_end_time }
-  }catch(error){
-    throw error
-  }   
+  if (typeof employeeWorkshift.grace_time !== "number") {
+    throw new AppError(400, "Employee Work Shift Not Properly Configured");
+  }
+  if (isNaN(employeeWorkshift.grace_time)) {
+    throw new AppError(400, "Employee Work Shift Not Properly Configured");
+  }
 
+  const { start_time, end_time } = employeeWorkshift.first_time;
+  // console.log(start_time,end_time)
+  const { start_time: second_start_time, end_time: second_end_time } =
+    employeeWorkshift.second_time;
+  return { start_time, end_time, second_start_time, second_end_time };
 }
-
 
 export async function createOrUpdateSecondCheckOut({
   employee,
@@ -40,19 +39,22 @@ export async function createOrUpdateSecondCheckOut({
   remarks,
   duration,
   attendanceType,
-  events
+  events,
 }: {
   employee: TEmployee;
   secondCurrentTime: string;
   location: string;
   remarks: string;
   duration: number;
-  attendanceType: AttendenceStatus,
-  events: 'check-in' | 'check-out'
+  attendanceType: AttendenceStatus;
+  events: "check-in" | "check-out";
 }) {
   try {
     // Step 1: Find the existing attendance record
-    let attendance = await checkTodayAttendance({ employee, currentDate: new Date().toISOString() });
+    let attendance = await checkTodayAttendance({
+      employee,
+      currentDate: new Date().toISOString(),
+    });
 
     // Step 2: If no attendance document exists, create it with second check-out filled
     if (!attendance) {
@@ -74,7 +76,7 @@ export async function createOrUpdateSecondCheckOut({
             first_check_out: null,
             duration: duration,
             actual_attendance: attendanceType,
-          }
+          },
         ],
         location,
         remark: remarks,
@@ -88,7 +90,7 @@ export async function createOrUpdateSecondCheckOut({
     }
     const secondAttendance = attendance.attendance[1];
     // console.log(secondAttendance)
-    // Step 3: If attendance exists but second entry is missing, add it 
+    // Step 3: If attendance exists but second entry is missing, add it
 
     if (!secondAttendance) {
       attendance.attendance[1] = {
@@ -101,11 +103,17 @@ export async function createOrUpdateSecondCheckOut({
     } else {
       // Step 4: If second entry exists, update it
       //   secondAttendance.first_check_out = secondCurrentTime;
-      if (events === 'check-out' && secondAttendance.first_check_in) {
-        secondAttendance.first_check_out = secondCurrentTime
-        secondAttendance.duration = durationCalculationInMinutes({ start: secondCurrentTime, end: secondAttendance.first_check_in })
+      if (events === "check-out" && secondAttendance.first_check_in) {
+        secondAttendance.first_check_out = secondCurrentTime;
+        secondAttendance.duration = durationCalculationInMinutes({
+          start: secondCurrentTime,
+          end: secondAttendance.first_check_in,
+        });
       }
-      secondAttendance.duration = durationCalculationInMinutes({ start: secondCurrentTime, end: secondAttendance.first_check_in });
+      secondAttendance.duration = durationCalculationInMinutes({
+        start: secondCurrentTime,
+        end: secondAttendance.first_check_in,
+      });
     }
 
     // Step 5: Update other fields
@@ -130,19 +138,17 @@ export async function handleSplitAttendance({
   location,
   remarks,
   isWithInOneHourOfFirstCheckIn,
-  isBetweenTwoHoursOfFirstCheckIN,
   isBetweenFirstWorkTimes,
   isWithInOneHourOfSecondCheckIn,
-  isBetweenTwoHoursOfSecondCheckIN,
   isBetweenSecondWorkTimes,
 }: AttendanceParams) {
   if (isWithInOneHourOfFirstCheckIn) {
     console.warn("Before One Hour of First Check In");
-     if (!firstCurrentTime) {  
+    if (!firstCurrentTime) {
       throw new Error("First Current Time is required");
     }
-    if(!remarks){
-      remarks = ''
+    if (!remarks) {
+      remarks = "";
     }
     return await createOrUpdateFirstCheckIn({
       employee,
@@ -156,7 +162,7 @@ export async function handleSplitAttendance({
 
   // if (isBetweenTwoHoursOfFirstCheckIN) {
   //   console.warn("Between Two Hours of First Check In Time");
-  //   if (!firstCurrentTime) {  
+  //   if (!firstCurrentTime) {
   //     throw new Error("First Current Time is required");
   //   }
   //   if(!remarks){
@@ -173,11 +179,11 @@ export async function handleSplitAttendance({
   // }
 
   if (isBetweenFirstWorkTimes) {
-     if (!firstCurrentTime) {  
+    if (!firstCurrentTime) {
       throw new Error("First Current Time is required");
     }
-    if(!remarks){
-      remarks = ''
+    if (!remarks) {
+      remarks = "";
     }
     console.debug("Between Two Hours after First Check In Time");
     return await createOrUpdateFirstCheckIn({
@@ -191,11 +197,11 @@ export async function handleSplitAttendance({
   }
 
   if (isWithInOneHourOfSecondCheckIn) {
-     if (!secondCurrentTime) {  
-      throw new Error("First Current Time is required");
+    if (!secondCurrentTime) {
+      throw new AppError(400, "First Current Time is required");
     }
-    if(!remarks){
-      remarks = ''
+    if (!remarks) {
+      remarks = "";
     }
     console.log("Second Check In Time Within One Hour");
     return await createOrUpdateSecondCheckOut({
@@ -211,7 +217,7 @@ export async function handleSplitAttendance({
 
   // if (isBetweenTwoHoursOfSecondCheckIN) {
   //   console.log("Between Two Hours of Second Check In");
-  //     if (!secondCurrentTime) {  
+  //     if (!secondCurrentTime) {
   //     throw new Error("First Current Time is required");
   //   }
   //   if(!remarks){
@@ -230,11 +236,11 @@ export async function handleSplitAttendance({
 
   if (isBetweenSecondWorkTimes) {
     console.log("Between Second Work Times");
-      if (!secondCurrentTime) {  
-      throw new Error("First Current Time is required");
+    if (!secondCurrentTime) {
+      throw new AppError(400, "First Current Time is required");
     }
-    if(!remarks){
-      remarks = ''
+    if (!remarks) {
+      remarks = "";
     }
     return await createOrUpdateSecondCheckOut({
       employee,
@@ -246,56 +252,70 @@ export async function handleSplitAttendance({
       events: "check-out",
     });
   }
-  if (!firstCurrentTime) {  
-      throw new Error("First Current Time is required");
-    }
+  if (!firstCurrentTime) {
+    throw new AppError(400, "First Current Time is required");
+  }
   // console.log("No condition matched for attendance");
-  throw new AppError(400,"It's not your work time");
-  return null
+  throw new AppError(400, "It's not your work time");
+  return null;
 }
-export function splitShiftTimeCalculation(
-  { start_time, end_time, second_start_time, second_end_time ,grace_time }
-  :
-  {grace_time:number, start_time: string, end_time: string, second_start_time: string, second_end_time: string })
-  :{
-    firstCurrentTime:string,
-    isBetweenTwoHoursOfFirstCheckIN:boolean,
-    isWithInOneHourOfFirstCheckIn:boolean,
-    isBetweenFirstWorkTimes:boolean,
-    secondCurrentTime:string,
-    isBetweenTwoHoursOfSecondCheckIN:boolean,
-    isWithInOneHourOfSecondCheckIn:boolean,
-    isBetweenSecondWorkTimes:boolean
-  } {  
+export function splitShiftTimeCalculation({
+  start_time,
+  end_time,
+  second_start_time,
+  second_end_time,
+  grace_time,
+}: {
+  grace_time: number;
+  start_time: string;
+  end_time: string;
+  second_start_time: string;
+  second_end_time: string;
+}): {
+  firstCurrentTime: string;
+  isBetweenTwoHoursOfFirstCheckIN: boolean;
+  isWithInOneHourOfFirstCheckIn: boolean;
+  isBetweenFirstWorkTimes: boolean;
+  secondCurrentTime: string;
+  isBetweenTwoHoursOfSecondCheckIN: boolean;
+  isWithInOneHourOfSecondCheckIn: boolean;
+  isBetweenSecondWorkTimes: boolean;
+} {
+  const firstCheckInTime = checkTimeBetweenOneHour({
+    checkInTime: start_time,
+    graceTime: grace_time,
+    checkOutTime: end_time,
+  });
 
-   const firstCheckInTime = checkTimeBetweenOneHour({ checkInTime: start_time, graceTime: grace_time, checkOutTime: end_time })
-
-      const secondCheckInTime = checkTimeBetweenOneHour({ checkInTime: second_start_time, graceTime: grace_time, checkOutTime: second_end_time })
-      const {
-        // oneHourBeforeCheckIn: oneHourBeforeFirstCheckIn,
-        currentTime: firstCurrentTime,
-        inBetweenTwoHoursOfCheckIn: isBetweenTwoHoursOfFirstCheckIN,
-        isWithinOneHour: isWithInOneHourOfFirstCheckIn,
-        isBetweenWorkTimes: isBetweenFirstWorkTimes
-      }
-        = firstCheckInTime
-      const {
-        // oneHourBeforeCheckIn: oneHourBeforeSecondCheckIn,
-        currentTime: secondCurrentTime,
-        inBetweenTwoHoursOfCheckIn: isBetweenTwoHoursOfSecondCheckIN,
-        isWithinOneHour: isWithInOneHourOfSecondCheckIn,
-        isBetweenWorkTimes: isBetweenSecondWorkTimes
-      } = secondCheckInTime
-      console.log("First Check In Times", firstCheckInTime)
-      console.log("Second Check In Times", secondCheckInTime)
-      return { 
-        firstCurrentTime, 
-        isBetweenTwoHoursOfFirstCheckIN,
-         isWithInOneHourOfFirstCheckIn,
-          isBetweenFirstWorkTimes,
-         secondCurrentTime, 
-         isBetweenTwoHoursOfSecondCheckIN,
-         isWithInOneHourOfSecondCheckIn,
-          isBetweenSecondWorkTimes
-      }
- } 
+  const secondCheckInTime = checkTimeBetweenOneHour({
+    checkInTime: second_start_time,
+    graceTime: grace_time,
+    checkOutTime: second_end_time,
+  });
+  const {
+    // oneHourBeforeCheckIn: oneHourBeforeFirstCheckIn,
+    currentTime: firstCurrentTime,
+    inBetweenTwoHoursOfCheckIn: isBetweenTwoHoursOfFirstCheckIN,
+    isWithinOneHour: isWithInOneHourOfFirstCheckIn,
+    isBetweenWorkTimes: isBetweenFirstWorkTimes,
+  } = firstCheckInTime;
+  const {
+    // oneHourBeforeCheckIn: oneHourBeforeSecondCheckIn,
+    currentTime: secondCurrentTime,
+    inBetweenTwoHoursOfCheckIn: isBetweenTwoHoursOfSecondCheckIN,
+    isWithinOneHour: isWithInOneHourOfSecondCheckIn,
+    isBetweenWorkTimes: isBetweenSecondWorkTimes,
+  } = secondCheckInTime;
+  console.log("First Check In Times", firstCheckInTime);
+  console.log("Second Check In Times", secondCheckInTime);
+  return {
+    firstCurrentTime,
+    isBetweenTwoHoursOfFirstCheckIN,
+    isWithInOneHourOfFirstCheckIn,
+    isBetweenFirstWorkTimes,
+    secondCurrentTime,
+    isBetweenTwoHoursOfSecondCheckIN,
+    isWithInOneHourOfSecondCheckIn,
+    isBetweenSecondWorkTimes,
+  };
+}
