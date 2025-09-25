@@ -66,21 +66,34 @@ const allRequestDB = async (id: string, userRole: string, query: Record<string, 
     const currentPage = Number(query?.page) || 1;
     const limit = Number(query.limit) || 10;
     if (userRole === role.company_owner) {
-        leaveRequestQuery = new queryBuilder(LeaveRequestModel.find({ company_id: id, status: 'pending' }), query).sort()
+        leaveRequestQuery = new queryBuilder(LeaveRequestModel.find({ company_id: id, status: 'pending' }).populate("employee_id").populate("user_id"), query).sort()
         const { totalData } = await leaveRequestQuery.paginate(LeaveRequestModel.find({ company_id: id }))
         totalDatas = totalData
     } else {
-        leaveRequestQuery = new queryBuilder(LeaveRequestModel.find({ branch_id: id, status: 'pending' }), query).sort()
+        leaveRequestQuery = new queryBuilder(LeaveRequestModel.find({ branch_id: id, status: 'pending' }).populate("employee_id").populate("user_id"), query).sort()
         const { totalData } = await leaveRequestQuery.paginate(LeaveRequestModel.find({ branch_id: id }))
         totalDatas = totalData
     }
-    const allRequest = await leaveRequestQuery.modelQuery.exec()
+    const allRequest: TLeaveRequest[] = await leaveRequestQuery.modelQuery.exec()
+    const modifyRequest = allRequest.map((request: TLeaveRequest) => {
+        const user = request.user_id as IUser
+        const employee = request.employee_id as TEmployee
+        return {
+            _id: request._id,
+            name: employee.name,
+            employeeId: employee.employeeId,
+            phone_number: user.phone_number,
+            start_date: request.start_date,
+            end_date: request.end_date
+        };
+    });
+
     const pagination = leaveRequestQuery.calculatePagination({
         totalData: totalDatas,
         currentPage,
         limit,
     });
-    return { pagination, allRequest, };
+    return { pagination, modifyRequest, };
 }
 
 

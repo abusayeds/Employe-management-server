@@ -1,11 +1,13 @@
 import { Types } from "mongoose";
+import { IUser } from "../../basic_modules/user/user.interface";
+import { TEmployee } from "../employee/employee.interface";
 
 export type TLeaveRequest = {
     _id?: Types.ObjectId;
     company_id: Types.ObjectId;
     branch_id: Types.ObjectId;
-    user_id: Types.ObjectId;
-    employee_id: Types.ObjectId;
+    user_id: Types.ObjectId | IUser;
+    employee_id: Types.ObjectId | TEmployee;
     leave_id: Types.ObjectId;
     type: string;
     description: string;

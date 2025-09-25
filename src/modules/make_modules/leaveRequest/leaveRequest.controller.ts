@@ -79,7 +79,7 @@ const allRequest = catchAsync(async (req: any, res) => {
         success: true,
         message: "Leave request  list retrieved successfully",
         pagination: result.pagination,
-        data: result.allRequest
+        data: result.modifyRequest
     });
 });
 
