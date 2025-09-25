@@ -1,3 +1,4 @@
+import AppError from "../../../../errors/AppError"
 import { TEmployee, TShift } from "../../employee/employee.interface"
 import { durationCalculationInMinutes } from "../../employee/utils"
 import { AttendanceParams } from "../attendance.interface"
@@ -170,6 +171,23 @@ export async function handleSplitAttendance({
       events: "check-in",
     });
   }
+  // if (isBetweenTwoHoursOfFirstCheckIN) {
+  //   console.warn("Between Two Hours of First Check In Time");
+  //   if (!firstCurrentTime) {  
+  //     throw new Error("First Current Time is required");
+  //   }
+  //   if(!remarks){
+  //     remarks = ''
+  //   }
+  //   return await createOrUpdateFirstCheckIn({
+  //     employee,
+  //     firstCurrentTime,
+  //     location,
+  //     remarks,
+  //     attendanceType: AttendenceStatus.LATE,
+  //     events: "check-in",
+  //   });
+  // }
 
   if (isBetweenFirstWorkTimes) {
     if (!firstCurrentTime) {
@@ -226,6 +244,24 @@ export async function handleSplitAttendance({
       events: "check-in",
     });
   }
+  // if (isBetweenTwoHoursOfSecondCheckIN) {
+  //   console.log("Between Two Hours of Second Check In");
+  //     if (!secondCurrentTime) {  
+  //     throw new Error("First Current Time is required");
+  //   }
+  //   if(!remarks){
+  //     remarks = ''
+  //   }
+  //   return await createOrUpdateSecondCheckOut({
+  //     employee,
+  //     secondCurrentTime,
+  //     location,
+  //     remarks,
+  //     duration: 0,
+  //     attendanceType: AttendenceStatus.LATE,
+  //     events: "check-in",
+  //   });
+  // }
 
   if (isBetweenSecondWorkTimes) {
     console.log("Between Second Work Times");
@@ -248,15 +284,9 @@ export async function handleSplitAttendance({
   if (!firstCurrentTime) {
     throw new Error("First Current Time is required");
   }
-  console.log("No condition matched for attendance");
-  return await createOrUpdateFirstCheckIn({
-    employee,
-    firstCurrentTime,
-    location,
-    remarks: '',
-    attendanceType: AttendenceStatus.ABSENT,
-    events: "check-out",
-  });
+  // console.log("No condition matched for attendance");
+  throw new AppError(400, "It's not your work time");
+  return null
 }
 export function splitShiftTimeCalculation(
   { start_time, end_time, second_start_time, second_end_time, grace_time }

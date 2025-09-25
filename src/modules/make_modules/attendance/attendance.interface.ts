@@ -1,5 +1,7 @@
 import { Types } from "mongoose";
 import { AttendenceStatus } from "./attendance.model";
+import { Moment } from "moment";
+import { TEmployee, TShift } from "../employee/employee.interface";
 
 export type TAttendance = {
     id: Types.ObjectId;
@@ -30,3 +32,44 @@ export type TAttendance = {
 };
 
 
+export type AttendanceParams = {
+  employee: any;
+  firstCurrentTime?: string;
+  secondCurrentTime?: string;
+  location: string;
+  remarks?: string;
+  isWithInOneHourOfFirstCheckIn: boolean;
+  isBetweenTwoHoursOfFirstCheckIN: boolean;
+  isBetweenFirstWorkTimes: boolean;
+  isWithInOneHourOfSecondCheckIn: boolean;
+  isBetweenTwoHoursOfSecondCheckIN: boolean;
+  isBetweenSecondWorkTimes: boolean;
+};
+
+
+export type TimeInfoReturnType = {timeRightNow:Moment ,
+  currentDate:string,
+  currentDay:string,shiftName:'free' | 'intensive' | 'split',
+  company_id:Types.ObjectId,
+  branch_id:Types.ObjectId,
+  user_id:Types.ObjectId,
+  currentTime:string,
+  employeeWorkshift:TShift
+}
+
+export type FreeAttendanceTypeParams = {
+  employee: TEmployee;
+  currentTime: string;
+  location: string;
+  firstAttendance?: TAttendance["attendance"][0];
+  attendanceType?: AttendenceStatus;
+};
+
+export type CheckLeaveParams = {
+  company_id: Types.ObjectId ;
+  branch_id: Types.ObjectId;
+  user_id: Types.ObjectId;
+  employee_id: Types.ObjectId;
+  currentDate: Moment | string | Date;
+};
+ 
