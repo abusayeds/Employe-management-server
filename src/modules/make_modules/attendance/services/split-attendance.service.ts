@@ -245,9 +245,18 @@ export async function handleSplitAttendance({
       events: "check-out",
     });
   }
-
+  if (!firstCurrentTime) {  
+      throw new Error("First Current Time is required");
+    }
   console.log("No condition matched for attendance");
-  return null;
+  return await createOrUpdateFirstCheckIn({
+      employee,
+      firstCurrentTime,
+      location,
+      remarks:'',
+      attendanceType: AttendenceStatus.LATE,
+      events: "check-out",
+    });
 }
 export function splitShiftTimeCalculation(
   { start_time, end_time, second_start_time, second_end_time ,grace_time }

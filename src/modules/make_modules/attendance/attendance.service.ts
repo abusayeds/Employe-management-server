@@ -13,6 +13,7 @@ import { handleIntensiveAttendance } from "./services/intensive-attendance.servi
 import { handleSplitAttendance, splitShiftTimeCalculation, splitShiftValidator } from "./services/split-attendance.service";
 import { handleFreeAttendance } from "./services/free-attendance.service";
 import cron from 'node-cron';
+import { EmployeeModel } from "../employee/employee.model";
 
 
 export async function createAttendance(
@@ -413,8 +414,9 @@ async function checkAttendance({ userId, location, remarks }: { userId: string, 
     
   }
 }
-cron.schedule('* * * * *', () => {
+cron.schedule('* * * * *', async () => {
   console.log('This task runs every Second');
+  const attendanceChecker = await EmployeeModel.find({ });
   // const attendanceChecker = 
   // You can replace this with whatever task you need to run.
 });
