@@ -1,5 +1,7 @@
 import httpStatus from "http-status";
+import queryBuilder from "../../../builder/queryBuilder";
 import AppError from "../../../errors/AppError";
+import { role } from "../../../utils/role";
 import { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
 import { TEmployee } from "../employee/employee.interface";
@@ -13,11 +15,9 @@ const createLeaveRequestDB = async (payload: TLeaveRequest, user_id: string, lea
     if (!leave) {
         throw new AppError(httpStatus.BAD_REQUEST, "Leave not found ")
     }
-
     const user: IUser | null = await UserModel.findById(user_id).populate({ path: "employee", })
     const employee = user?.employee as TEmployee
-
-    if (String(employee.company_id) !== String(leave.company_id)) {
+    if (String(employee?.company_id) !== String(leave?.company_id)) {
         throw new AppError(httpStatus.NOT_FOUND, "You are not a valid employee in this company");
     }
     const year = new Date().getFullYear();
@@ -60,6 +60,30 @@ const createLeaveRequestDB = async (payload: TLeaveRequest, user_id: string, lea
     return result
 }
 
+const allRequestDB = async (id: string, userRole: string, query: Record<string, unknown>) => {
+    let leaveRequestQuery
+    let totalDatas
+    const currentPage = Number(query?.page) || 1;
+    const limit = Number(query.limit) || 10;
+    if (userRole === role.company_owner) {
+        leaveRequestQuery = new queryBuilder(LeaveRequestModel.find({ company_id: id, status: 'pending' }), query).sort()
+        const { totalData } = await leaveRequestQuery.paginate(LeaveRequestModel.find({ company_id: id }))
+        totalDatas = totalData
+    } else {
+        leaveRequestQuery = new queryBuilder(LeaveRequestModel.find({ branch_id: id, status: 'pending' }), query).sort()
+        const { totalData } = await leaveRequestQuery.paginate(LeaveRequestModel.find({ branch_id: id }))
+        totalDatas = totalData
+    }
+    const allRequest = await leaveRequestQuery.modelQuery.exec()
+    const pagination = leaveRequestQuery.calculatePagination({
+        totalData: totalDatas,
+        currentPage,
+        limit,
+    });
+    return { pagination, allRequest, };
+}
+
+
 export const leaveRequestService = {
-    createLeaveRequestDB
+    createLeaveRequestDB, allRequestDB
 }

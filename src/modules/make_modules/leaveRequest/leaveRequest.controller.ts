@@ -10,6 +10,7 @@ import { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
 import { TEmployee } from "../employee/employee.interface";
 import { TLeaveRequest } from "./leaveRequest.interface";
+import { LeaveRequestModel } from "./leaveRequest.model";
 import { leaveRequestService } from "./leaveRequest.service";
 const isValidDate = (date: Date): boolean => {
     return date instanceof Date && !isNaN(date.getTime());
@@ -43,7 +44,6 @@ const createLeavesRequest = catchAsync(async (req: any, res) => {
         );
     }
     const daysCount = calculateDaysBetween(startDate, endDate);
-
     const result: TLeaveRequest = await leaveRequestService.createLeaveRequestDB(
         req.body,
         creator_id,
@@ -69,6 +69,39 @@ const createLeavesRequest = catchAsync(async (req: any, res) => {
     await notifucationService.createNotificationDB(notificationPayload)
 });
 
+
+const allRequest = catchAsync(async (req: any, res) => {
+    const company_id = req.user._id
+    const userRole = req?.user?.role
+    const result = await leaveRequestService.allRequestDB(company_id, userRole, req.query,)
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: "Leave request  list retrieved successfully",
+        pagination: result.pagination,
+        data: result.allRequest
+    });
+});
+
+const hendleRequest = catchAsync(async (req: any, res) => {
+    const { id } = req.params;
+    if (!req.body.status) {
+        throw new AppError(httpStatus.BAD_REQUEST, "status is required, should be either 'accepted' or 'pending' or 'rejected'.")
+    }
+    if (req.body.status === "accepted") {
+        req.body.is_accepted = true
+        req.body.accepted_at = new Date();
+    }
+    const result = await LeaveRequestModel.findByIdAndUpdate(id, { ...req.body }, { new: true })
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: "Leave request  list retrieved successfully",
+        data: result
+    });
+});
+
+
 export const leavesRequestController = {
-    createLeavesRequest,
+    createLeavesRequest, allRequest, hendleRequest
 };

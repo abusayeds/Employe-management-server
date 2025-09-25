@@ -1,6 +1,7 @@
 import moment from "moment";
 import { UserModel } from "../../basic_modules/user/user.model";
 import { TEmployee } from "../employee/employee.interface";
+import { EmployeeModel } from "../employee/employee.model";
 import { durationCalculationInMinutes } from "../employee/utils";
 import { EventOrHolidayModel } from "../eventOrHoliday/eventOrHoliday.model";
 import { LeaveModel } from "../leave-Balance/laveBalace.model";
@@ -271,7 +272,7 @@ function checkTimeBetweenOneHour({ checkInTime, graceTime, checkOutTime }
   // console.log("Provided Time  : =",providedTime.format("HH:mm:ss"))
   providedTime = providedTime.add(graceTime, "minutes");
   const checkOutMoment = moment(checkOutTime, 'HH:mm:ss')
-  const oneHourAfterCheckoutMoment = moment(checkOutMoment).add(1, "hours")
+  // const oneHourAfterCheckoutMoment = moment(checkOutMoment).add(1, "hours")
   // One hour before provided time
   const oneHourBeforeCheckIn = moment(providedTime).subtract(1, "hours");
   const afterTwoHours = moment(providedTime).add(2, "hours");
@@ -286,7 +287,7 @@ function checkTimeBetweenOneHour({ checkInTime, graceTime, checkOutTime }
   // In Work Hours after 2 hours
   const isBetweenWorkTimes = timeRightNow.isBetween(
     afterTwoHours,
-    oneHourAfterCheckoutMoment,
+    checkOutMoment,
     undefined,
     "[]"
   )
@@ -484,113 +485,42 @@ async function checkAttendance({ userId, location, remarks }: { userId: string, 
       }
     }
     else {
-      const { start_time, end_time } = employeeWorkshift.first_time
-      // console.log(start_time,end_time)
-      const { start_time: second_start_time, end_time: second_end_time } = employeeWorkshift.second_time
-      const firstCheckInTime = checkTimeBetweenOneHour({ checkInTime: start_time, graceTime: employeeWorkshift.grace_time, checkOutTime: end_time })
 
-      const secondCheckInTime = checkTimeBetweenOneHour({ checkInTime: second_start_time, graceTime: employeeWorkshift.grace_time, checkOutTime: second_end_time })
-      const {
-        // oneHourBeforeCheckIn: oneHourBeforeFirstCheckIn,
-        currentTime: firstCurrentTime,
-        inBetweenTwoHoursOfCheckIn: isBetweenTwoHoursOfFirstCheckIN,
-        isWithinOneHour: isWithInOneHourOfFirstCheckIn,
-        isBetweenWorkTimes: isBetweenFirstWorkTimes
-      }
-        = firstCheckInTime
-      const {
-        // oneHourBeforeCheckIn: oneHourBeforeSecondCheckIn,
-        currentTime: secondCurrentTime,
-        inBetweenTwoHoursOfCheckIn: isBetweenTwoHoursOfSecondCheckIN,
-        isWithinOneHour: isWithInOneHourOfSecondCheckIn,
-        isBetweenWorkTimes: isBetweenSecondWorkTimes
-      } = secondCheckInTime
-      console.log("First Check In Times", firstCheckInTime)
-      console.log("Second Check In Times", secondCheckInTime)
-      if (isWithInOneHourOfFirstCheckIn) {
-        console.warn("Before One Hour of First Check In")
-        return await createOrUpdateFirstCheckIn({
-          employee,
-          firstCurrentTime,
-          location,
-          remarks,
-          attendanceType: AttendenceStatus.PRESENT,
-          events: 'check-in'
-        })
-      }
-      if (isBetweenTwoHoursOfFirstCheckIN) {
-        console.warn("Between Two Hours of First Check In Time")
-        return await createOrUpdateFirstCheckIn({
-          employee,
-          firstCurrentTime,
-          location,
-          remarks,
-          attendanceType: AttendenceStatus.LATE,
-          events: 'check-in'
-        })
-      }
+      const { start_time, end_time, second_start_time, second_end_time } = splitShiftValidator(employeeWorkshift)
+      const { firstCurrentTime,
+        isBetweenTwoHoursOfFirstCheckIN,
+        isWithInOneHourOfFirstCheckIn,
+        isBetweenFirstWorkTimes,
+        secondCurrentTime,
+        isBetweenTwoHoursOfSecondCheckIN,
+        isWithInOneHourOfSecondCheckIn,
+        isBetweenSecondWorkTimes
+      } = splitShiftTimeCalculation({ grace_time: employeeWorkshift.grace_time, start_time, end_time, second_start_time, second_end_time })
 
-      if (isBetweenFirstWorkTimes) {
-        console.debug("Between Two Hours after of First Check In Time ")
-        return await createOrUpdateFirstCheckIn({
-          employee,
-          firstCurrentTime,
-          location,
-          remarks,
-          attendanceType: AttendenceStatus.LATE,
-          events: 'check-out'
-        })
-      }
-      if (isWithInOneHourOfSecondCheckIn) {
-        console.log("Second Check In Time Within One Hour")
-        return await createOrUpdateSecondCheckOut({
-          employee,
-          secondCurrentTime: secondCurrentTime,
-          location,
-          remarks,
-          duration: 0,
-          attendanceType: AttendenceStatus.PRESENT,
-          events: 'check-in'
-        })
-
-      }
-      if (isBetweenTwoHoursOfSecondCheckIN) {
-        return await createOrUpdateSecondCheckOut({
-          employee,
-          secondCurrentTime: secondCurrentTime,
-          location,
-          remarks,
-          duration: 0,
-          attendanceType: AttendenceStatus.LATE,
-          events: 'check-in'
-        })
-
-      }
-      if (isBetweenSecondWorkTimes) {
-        return await createOrUpdateSecondCheckOut({
-          employee,
-          secondCurrentTime: secondCurrentTime,
-          location,
-          remarks,
-          duration: 0,
-          attendanceType: AttendenceStatus.LATE,
-          events: 'check-out'
-        })
-
-      }
-
-
-
-      //check employee exist or not
-      if (!user.employee) {
-        throw new Error("Employee Not Exist")
-      }
-
+      return await handleSplitAttendance({
+        employee,
+        firstCurrentTime,
+        secondCurrentTime,
+        location,
+        remarks,
+        isWithInOneHourOfFirstCheckIn,
+        isBetweenTwoHoursOfFirstCheckIN,
+        isBetweenFirstWorkTimes,
+        isWithInOneHourOfSecondCheckIn,
+        isBetweenTwoHoursOfSecondCheckIN,
+        isBetweenSecondWorkTimes
+      })
     }
+
+
   }
-  // console.log()
-  // console.log("Todays Record Already Exist")68ce4cfbe1b9c3e1d456d1d3
 }
+cron.schedule('* * * * *', async () => {
+  console.log('This task runs every Second');
+  const attendanceChecker = await EmployeeModel.find({});
+  // const attendanceChecker = 
+  // You can replace this with whatever task you need to run.
+});
 
 // checkAttendance({userId:"68b970bcbfab6d802edd5e43",location:"Dhaka",remarks:''})
 export const attendanceService = {

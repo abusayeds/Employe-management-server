@@ -24,14 +24,11 @@ const allAnnouncementDB = async (id: string, userRole: string, query: Record<str
     } else {
         const user: IUser = await UserModel.findById(id).populate("employee")
         const employee = user.employee as TEmployee
-        console.log(employee.company_id);
-
         announcementQuery = new queryBuilder(AnnouncementModel.find({ company_id: employee.company_id }), query).sort()
         const { totalData } = await announcementQuery.paginate(AnnouncementModel.find({ company_id: employee.company_id }))
         totalDatas = totalData
     }
     const announcement = await announcementQuery.modelQuery.exec()
-
     const pagination = announcementQuery.calculatePagination({
         totalData: totalDatas,
         currentPage,

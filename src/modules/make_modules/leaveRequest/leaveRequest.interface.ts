@@ -13,6 +13,7 @@ export type TLeaveRequest = {
     start_date: Date;
     end_date: Date;
     daysCount: number
+    status: "accepted" | "rejected" | "pending",
     is_accepted: boolean;
     accepted_at: Date | null;
 }

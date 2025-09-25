@@ -52,6 +52,12 @@ const leaveRequestSchema = new Schema<TLeaveRequest>({
         type: Number,
         required: true
     },
+    status: {
+        type: String,
+        enum: ["accepted", "rejected", "pending"],
+        default: "pending",
+        required: true
+    },
     is_accepted: {
         type: Boolean,
         required: true,
