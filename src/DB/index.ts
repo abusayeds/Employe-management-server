@@ -2,6 +2,7 @@
 import { SubscriptionName, SubscriptionNames } from "../modules/basic_modules/subscription/subscription.interface";
 import SubscriptionModel from "../modules/basic_modules/subscription/subscription.model";
 import { UserModel } from "../modules/basic_modules/user/user.model";
+import { QuoteModel } from "../modules/make_modules/quotes/quotes.model";
 import { role } from "../utils/role";
 
 
@@ -18,6 +19,8 @@ const admin = {
 
 
 export const seedSuperAdmin = async () => {
+
+
   const isSuperAdminExists = await UserModel.findOne({ email: admin.email });
   for (const plan of SubscriptionName) {
     const isPlanExists = await SubscriptionModel.findOne({ name: plan });

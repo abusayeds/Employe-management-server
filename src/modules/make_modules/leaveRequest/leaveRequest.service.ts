@@ -1,22 +1,28 @@
 import httpStatus from "http-status";
+
+import type { TLeaveRequest } from "./leaveRequest.interface";
+import { LeaveRequestModel } from "./leaveRequest.model";
 import queryBuilder from "../../../builder/queryBuilder";
 import AppError from "../../../errors/AppError";
 import { role } from "../../../utils/role";
-import { IUser } from "../../basic_modules/user/user.interface";
+import type { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
-import { TEmployee } from "../employee/employee.interface";
+import type { TEmployee } from "../employee/employee.interface";
+import type { TLeaveInfo } from "../leave-Balance/laveBalace.model";
 import { LeaveModel } from "../leave-Balance/laveBalace.model";
-import { TLeaveInfo } from './../leave-Balance/laveBalace.model';
-import { TLeaveRequest } from "./leaveRequest.interface";
-import { LeaveRequestModel } from "./leaveRequest.model";
 
-const createLeaveRequestDB = async (payload: TLeaveRequest, user_id: string, leave_id: string, daysCount: number) => {
-    const leave: TLeaveInfo | null = await LeaveModel.findById(leave_id)
+const createLeaveRequestDB = async (
+    payload: TLeaveRequest,
+    user_id: string,
+    leave_id: string,
+    daysCount: number,
+) => {
+    const leave: TLeaveInfo | null = await LeaveModel.findById(leave_id);
     if (!leave) {
-        throw new AppError(httpStatus.BAD_REQUEST, "Leave not found ")
+        throw new AppError(httpStatus.BAD_REQUEST, "Leave not found ");
     }
-    const user: IUser | null = await UserModel.findById(user_id).populate({ path: "employee", })
-    const employee = user?.employee as TEmployee
+    const user: IUser | null = await UserModel.findById(user_id).populate({ path: "employee" });
+    const employee = user?.employee as TEmployee;
     if (String(employee?.company_id) !== String(leave?.company_id)) {
         throw new AppError(httpStatus.NOT_FOUND, "You are not a valid employee in this company");
     }
@@ -27,7 +33,7 @@ const createLeaveRequestDB = async (payload: TLeaveRequest, user_id: string, lea
         employee_id: user?.employee?._id,
         leave_id: leave_id,
         createdAt: { $gte: startOfYear, $lt: endOfYear },
-        is_accepted: true
+        is_accepted: true,
     });
 
     if (findExistingLeave.length !== 0) {
@@ -37,7 +43,7 @@ const createLeaveRequestDB = async (payload: TLeaveRequest, user_id: string, lea
         if (daysCount > remaining_leaves) {
             throw new AppError(
                 httpStatus.BAD_REQUEST,
-                `You have only ${remaining_leaves} leaves remaining, but you requested ${daysCount} day(s).`
+                `You have only ${remaining_leaves} leaves remaining, but you requested ${daysCount} day(s).`,
             );
         }
     }
@@ -50,15 +56,15 @@ const createLeaveRequestDB = async (payload: TLeaveRequest, user_id: string, lea
         employee_id: user?.employee?._id,
         user_id: user_id,
         company_id: leave.company_id,
-        daysCount: daysCount
-    }
+        daysCount: daysCount,
+    };
     if (leave?.leaves_balance < daysCount) {
-        throw new AppError(httpStatus.BAD_REQUEST, `Not enough leave balance`);
+        throw new AppError(httpStatus.BAD_REQUEST, "Not enough leave balance");
     }
-    const result = await LeaveRequestModel.create(leavesData)
+    const result = await LeaveRequestModel.create(leavesData);
 
-    return result
-}
+    return result;
+};
 
 const allRequestDB = async (id: string, userRole: string, query: Record<string, unknown>) => {
     let leaveRequestQuery
@@ -98,5 +104,6 @@ const allRequestDB = async (id: string, userRole: string, query: Record<string, 
 
 
 export const leaveRequestService = {
-    createLeaveRequestDB, allRequestDB
-}
+    createLeaveRequestDB,
+    allRequestDB,
+};

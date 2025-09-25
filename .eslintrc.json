@@ -1,21 +1,74 @@
 {
-    "env": {
-      "browser": true,
-      "es2021": true
-    },
-    "extends": ["eslint:recommended", "plugin:@typescript-eslint/recommended"],
-    "parser": "@typescript-eslint/parser",
-    "plugins": ["@typescript-eslint"],
-    "rules": {
-      "eqeqeq": "off",
-      "no-unused-vars": "error",
-      "no-unused-expression": "off",
-      "prefer-const": "error",
-      "no-console": "warn",
-      "no-undef": "error"
-    },
-    "globals": {
-      "process": "readonly"
+  "root": true,
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2021": true
+  },
+  "parser": "@typescript-eslint/parser",
+  "parserOptions": {
+    "ecmaVersion": "latest",
+    "sourceType": "module",
+    "project": "./tsconfig.json"
+  },
+  "plugins": ["@typescript-eslint", "import", "prettier"],
+  "extends": [
+    "eslint:recommended",
+    "plugin:@typescript-eslint/recommended",
+    "plugin:@typescript-eslint/recommended-requiring-type-checking",
+    "plugin:import/recommended",
+    "plugin:import/typescript",
+    "plugin:prettier/recommended"
+  ],
+  "rules": {
+    /* ---- General best practices ---- */
+    "eqeqeq": ["error", "always"],
+    "prefer-const": "error",
+    "no-console": ["warn", { "allow": ["warn", "error"] }],
+    "no-undef": "error",
+    "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+    "no-empty-function": "off",
+    "@typescript-eslint/no-empty-function": ["warn"],
+
+    /* ---- TypeScript safety (optional, can be disabled if you want `any`) ---- */
+    "@typescript-eslint/no-explicit-any": "off" /* allow any */,
+    "@typescript-eslint/no-unsafe-member-access": "off" /* allow unsafe property access */,
+    "@typescript-eslint/no-unsafe-assignment": "off" /* allow assigning any type */,
+    "@typescript-eslint/no-unsafe-call": "off" /* allow calling any */,
+    "@typescript-eslint/no-unsafe-return": "off" /* allow returning any */,
+    "@typescript-eslint/no-misused-promises": "off" /* allow misusing promises */,
+    "@typescript-eslint/no-unsafe-argument": "off" /* allow unsafe arguments */,
+
+    /* ---- Import rules ---- */
+    "import/order": [
+      "error",
+      {
+        "groups": ["builtin", "external", "internal", ["parent", "sibling", "index"]],
+        "alphabetize": { "order": "asc", "caseInsensitive": true },
+        "newlines-between": "always"
+      }
+    ],
+    "import/no-unresolved": "error",
+
+    /* ---- Stylistic rules ---- */
+    "@typescript-eslint/explicit-function-return-type": "off",
+    "@typescript-eslint/consistent-type-imports": "error",
+    "semi": ["error", "always"],
+    "quotes": ["error", "double", { "avoidEscape": true }],
+    "curly": ["error", "all"],
+
+    /* ---- Prettier integration ---- */
+    "prettier/prettier": "error"
+  },
+  "overrides": [
+    {
+      "files": ["*.js"],
+      "rules": {
+        "@typescript-eslint/no-var-requires": "off"
+      }
     }
+  ],
+  "globals": {
+    "process": "readonly"
   }
-  
+}

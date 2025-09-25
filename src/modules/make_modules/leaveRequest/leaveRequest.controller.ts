@@ -1,17 +1,18 @@
 /* eslint-disable no-console */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import httpStatus from "http-status";
+
+import type { TLeaveRequest } from "./leaveRequest.interface";
+import { LeaveRequestModel } from "./leaveRequest.model";
+import { leaveRequestService } from "./leaveRequest.service";
 import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
-import { TNotification } from "../../basic_modules/notifications/notification.interface";
+import type { TNotification } from "../../basic_modules/notifications/notification.interface";
 import { notifucationService } from "../../basic_modules/notifications/notification.service";
-import { IUser } from "../../basic_modules/user/user.interface";
+import type { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
-import { TEmployee } from "../employee/employee.interface";
-import { TLeaveRequest } from "./leaveRequest.interface";
-import { LeaveRequestModel } from "./leaveRequest.model";
-import { leaveRequestService } from "./leaveRequest.service";
+import type { TEmployee } from "../employee/employee.interface";
 const isValidDate = (date: Date): boolean => {
     return date instanceof Date && !isNaN(date.getTime());
 };
@@ -25,30 +26,24 @@ const createLeavesRequest = catchAsync(async (req: any, res) => {
     const leave_id = req.params.leave_id;
     const payload: TLeaveRequest = req.body;
     if (!payload.start_date || !payload.end_date) {
-        throw new AppError(httpStatus.BAD_REQUEST,
-            "Please provide both start_date and end_date."
-        );
+        throw new AppError(httpStatus.BAD_REQUEST, "Please provide both start_date and end_date.");
     }
 
     const startDate = new Date(payload.start_date);
     const endDate = new Date(payload.end_date);
 
     if (!isValidDate(startDate) || !isValidDate(endDate)) {
-        throw new AppError(httpStatus.BAD_REQUEST, "Invalid date. Please provide a valid date format."
-        );
+        throw new AppError(httpStatus.BAD_REQUEST, "Invalid date. Please provide a valid date format.");
     }
     if (startDate > endDate) {
-        throw new AppError(
-            httpStatus.BAD_REQUEST,
-            "Start date cannot be after end date."
-        );
+        throw new AppError(httpStatus.BAD_REQUEST, "Start date cannot be after end date.");
     }
     const daysCount = calculateDaysBetween(startDate, endDate);
     const result: TLeaveRequest = await leaveRequestService.createLeaveRequestDB(
         req.body,
         creator_id,
         leave_id,
-        daysCount
+        daysCount,
     );
     sendResponse(res, {
         statusCode: httpStatus.CREATED,
@@ -57,51 +52,54 @@ const createLeavesRequest = catchAsync(async (req: any, res) => {
         data: result,
     });
 
-    const user: IUser | null = await UserModel.findById(creator_id).populate("employee")
-    const employee = user?.employee as TEmployee
+    const user: IUser | null = await UserModel.findById(creator_id).populate("employee");
+    const employee = user?.employee as TEmployee;
     const notificationPayload: TNotification = {
         title: `${employee.name} sent a ${result.type} leave request.`,
         sender_id: creator_id,
-        target_id: [result.company_id, result.branch_id]
-    }
+        target_id: [result.company_id, result.branch_id],
+    };
     console.log(notificationPayload);
 
-    await notifucationService.createNotificationDB(notificationPayload)
+    await notifucationService.createNotificationDB(notificationPayload);
 });
 
-
 const allRequest = catchAsync(async (req: any, res) => {
-    const company_id = req.user._id
-    const userRole = req?.user?.role
-    const result = await leaveRequestService.allRequestDB(company_id, userRole, req.query,)
+    const company_id = req.user._id;
+    const userRole = req?.user?.role;
+    const result = await leaveRequestService.allRequestDB(company_id, userRole, req.query);
     sendResponse(res, {
         statusCode: httpStatus.OK,
         success: true,
         message: "Leave request  list retrieved successfully",
         pagination: result.pagination,
-        data: result.modifyRequest
+        data: result.modifyRequest,
     });
 });
 
 const hendleRequest = catchAsync(async (req: any, res) => {
     const { id } = req.params;
     if (!req.body.status) {
-        throw new AppError(httpStatus.BAD_REQUEST, "status is required, should be either 'accepted' or 'pending' or 'rejected'.")
+        throw new AppError(
+            httpStatus.BAD_REQUEST,
+            "status is required, should be either 'accepted' or 'pending' or 'rejected'.",
+        );
     }
     if (req.body.status === "accepted") {
-        req.body.is_accepted = true
+        req.body.is_accepted = true;
         req.body.accepted_at = new Date();
     }
-    const result = await LeaveRequestModel.findByIdAndUpdate(id, { ...req.body }, { new: true })
+    const result = await LeaveRequestModel.findByIdAndUpdate(id, { ...req.body }, { new: true });
     sendResponse(res, {
         statusCode: httpStatus.OK,
         success: true,
         message: "Leave request  list retrieved successfully",
-        data: result
+        data: result,
     });
 });
 
-
 export const leavesRequestController = {
-    createLeavesRequest, allRequest, hendleRequest
+    createLeavesRequest,
+    allRequest,
+    hendleRequest,
 };
