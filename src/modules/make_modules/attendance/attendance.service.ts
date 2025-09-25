@@ -4,7 +4,6 @@ import cron from "node-cron";
 
 import type { CheckLeaveParams, TimeInfoReturnType } from "./attendance.interface";
 import { Attendance, AttendenceStatus } from "./attendance.model";
-import AppError from "../../../errors/AppError";
 import { UserModel } from "../../basic_modules/user/user.model";
 import type { TEmployee } from "../employee/employee.interface";
 import { durationCalculationInMinutes } from "../employee/utils";
@@ -18,6 +17,7 @@ import {
   splitShiftTimeCalculation,
   splitShiftValidator,
 } from "./services/split-attendance.service";
+import AppError from "../../../errors/AppError";
 import { EmployeeModel } from "../employee/employee.model";
 
 export async function createAttendance({
@@ -39,6 +39,7 @@ export async function createAttendance({
     employee,
     currentDate: new Date().toISOString(),
   });
+
   // If not found, create new
   if (!attendance) {
     return await Attendance.create({
@@ -152,6 +153,7 @@ export async function createOrUpdateFirstCheckIn({
       existingFirstAttendance.actual_attendance = attendanceType;
       existingFirstAttendance.type = attendanceType;
     } else {
+      console.log("first check out", events);
       if (
         events === "check-out" &&
         !existingFirstAttendance.first_check_in &&
@@ -189,7 +191,7 @@ export async function createOrUpdateFirstCheckIn({
     return attendance;
   } catch (error) {
     console.error("Error in createOrUpdateFirstCheckIn:", error);
-    throw error;
+    throw new AppError(400, "Failed to create or update attendance");
   }
 }
 
@@ -238,6 +240,7 @@ export function checkTimeBetweenOneHour({
   providedTime = providedTime.add(graceTime, "minutes");
   const checkOutMoment = moment(checkOutTime, "HH:mm:ss");
   // const oneHourAfterCheckoutMoment = moment(checkOutMoment).add(1, "hours")
+  console.log(checkOutMoment.format("HH:mm:ss"));
   // One hour before provided time
   const oneHourBeforeCheckIn = moment(providedTime).subtract(1, "hours");
   const afterTwoHours = moment(providedTime).add(2, "hours");
@@ -250,6 +253,7 @@ export function checkTimeBetweenOneHour({
 
   // In Work Hours
   const isBetweenWorkTimes = timeRightNow.isBetween(providedTime, checkOutMoment, undefined, "[]");
+  console.log(providedTime, checkOutMoment, isBetweenWorkTimes, "Is Between Work Times");
   const inBetweenTwoHoursOfCheckIn = timeRightNow.isBetween(
     providedTime,
     afterTwoHours,
@@ -318,7 +322,7 @@ async function checkAttendance({
   userId: string;
   location: string;
   remarks: string;
-}): Promise<any> {
+}) {
   const user = await UserModel.findById(userId).populate({
     path: "employee",
   });
@@ -434,7 +438,7 @@ async function checkAttendance({
         });
       const firstAttendance = todaysRecord?.attendance[0];
       if (!employeeWorkshift.start_time || !employeeWorkshift.end_time) {
-        throw new Error("Employee Work Shift Not Properly Configured");
+        throw new AppError(400, "Employee Work Shift Not Properly Configured");
       }
       return await handleIntensiveAttendance({
         employee,
@@ -446,6 +450,7 @@ async function checkAttendance({
         isBetweenWorkTimes,
       });
     } else {
+      // const { start_time, end_time, second_start_time, second_end_time } = splitShiftValidator(employeeWorkshift)
       console.log("Coming");
       const { start_time, end_time, second_start_time, second_end_time } =
         splitShiftValidator(employeeWorkshift);
@@ -487,11 +492,14 @@ cron.schedule("* * * * *", async () => {
   console.log("This task runs every Second");
   const attendanceChecker = await EmployeeModel.find({});
   console.log(attendanceChecker);
+
   // const attendanceChecker =
   // You can replace this with whatever task you need to run.
 });
 
 // checkAttendance({userId:"68b970bcbfab6d802edd5e43",location:"Dhaka",remarks:''})
 export const attendanceService = {
+  // createAttendanceDB,
   checkAttendance,
+  // createAttendance
 };

@@ -73,25 +73,3 @@ export type CheckLeaveParams = {
   employee_id: Types.ObjectId;
   currentDate: Moment | string | Date;
 };
-
-export interface AttendanceInfo {
-  _id: string;
-  user_id: string;
-  company_id: string;
-  branch_id?: string;
-  attendance: IAttendanceDetail[];
-  location: string;
-  is_accepted: boolean;
-  remark?: string;
-  createdAt: Date;
-  updatedAt: Date;
-}
-interface IAttendanceDetail {
-  type: AttendenceStatus;
-  first_check_in?: string;
-  first_check_out?: string;
-  second_check_in?: string;
-  second_check_out?: string;
-  duration?: number;
-  actual_attendance?: AttendenceStatus;
-}

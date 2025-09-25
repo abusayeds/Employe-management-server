@@ -138,8 +138,10 @@ export async function handleSplitAttendance({
   location,
   remarks,
   isWithInOneHourOfFirstCheckIn,
+  isBetweenTwoHoursOfFirstCheckIN,
   isBetweenFirstWorkTimes,
   isWithInOneHourOfSecondCheckIn,
+  isBetweenTwoHoursOfSecondCheckIN,
   isBetweenSecondWorkTimes,
 }: AttendanceParams) {
   if (isWithInOneHourOfFirstCheckIn) {
@@ -160,6 +162,23 @@ export async function handleSplitAttendance({
     });
   }
 
+  if (isBetweenTwoHoursOfFirstCheckIN) {
+    console.warn("Between Two Hours of First Check In Time");
+    if (!firstCurrentTime) {
+      throw new Error("First Current Time is required");
+    }
+    if (!remarks) {
+      remarks = "";
+    }
+    return await createOrUpdateFirstCheckIn({
+      employee,
+      firstCurrentTime,
+      location,
+      remarks,
+      attendanceType: AttendenceStatus.LATE,
+      events: "check-in",
+    });
+  }
   // if (isBetweenTwoHoursOfFirstCheckIN) {
   //   console.warn("Between Two Hours of First Check In Time");
   //   if (!firstCurrentTime) {
@@ -198,7 +217,7 @@ export async function handleSplitAttendance({
 
   if (isWithInOneHourOfSecondCheckIn) {
     if (!secondCurrentTime) {
-      throw new AppError(400, "First Current Time is required");
+      throw new Error("First Current Time is required");
     }
     if (!remarks) {
       remarks = "";
@@ -215,6 +234,24 @@ export async function handleSplitAttendance({
     });
   }
 
+  if (isBetweenTwoHoursOfSecondCheckIN) {
+    console.log("Between Two Hours of Second Check In");
+    if (!secondCurrentTime) {
+      throw new Error("First Current Time is required");
+    }
+    if (!remarks) {
+      remarks = "";
+    }
+    return await createOrUpdateSecondCheckOut({
+      employee,
+      secondCurrentTime,
+      location,
+      remarks,
+      duration: 0,
+      attendanceType: AttendenceStatus.LATE,
+      events: "check-in",
+    });
+  }
   // if (isBetweenTwoHoursOfSecondCheckIN) {
   //   console.log("Between Two Hours of Second Check In");
   //     if (!secondCurrentTime) {
@@ -237,7 +274,7 @@ export async function handleSplitAttendance({
   if (isBetweenSecondWorkTimes) {
     console.log("Between Second Work Times");
     if (!secondCurrentTime) {
-      throw new AppError(400, "First Current Time is required");
+      throw new Error("First Current Time is required");
     }
     if (!remarks) {
       remarks = "";
@@ -253,7 +290,7 @@ export async function handleSplitAttendance({
     });
   }
   if (!firstCurrentTime) {
-    throw new AppError(400, "First Current Time is required");
+    throw new Error("First Current Time is required");
   }
   // console.log("No condition matched for attendance");
   throw new AppError(400, "It's not your work time");
