@@ -1,16 +1,20 @@
-import { role } from './../../../utils/role';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import bcrypt from "bcrypt";
-
 import httpStatus from "http-status";
 import jwt from "jsonwebtoken";
-import queryBuilder from "../../../builder/queryBuilder";
-import { JWT_SECRET_KEY, } from "../../../config";
-import AppError from "../../../errors/AppError";
+
 import { sendEmail } from "./sendEmail";
 import { inspectorSearchField } from "./user.constant";
-import { IUser, } from "./user.interface";
+import type { IUser } from "./user.interface";
 import { OTPModel, UserModel } from "./user.model";
+import queryBuilder from "../../../builder/queryBuilder";
+import { JWT_SECRET_KEY } from "../../../config";
+import AppError from "../../../errors/AppError";
+import BranchModel from "../../make_modules/branch/branch.model";
+import { CollaboratorModel } from "../../make_modules/collaborator/collaborator.model";
+import { CompanyModel } from "../../make_modules/company/company.model";
+import { EmployeeModel } from "../../make_modules/employee/employee.model";
+import { role } from "./../../../utils/role";
 
 export const generateToken = (payload: any): string => {
   return jwt.sign(payload, JWT_SECRET_KEY as string, { expiresIn: "7d" });
@@ -24,13 +28,11 @@ export const getStoredOTP = async (email: string): Promise<string | null> => {
 };
 export const generateOTP = (): string => {
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
-  console.log(otp);
-  return otp
+  return otp;
 };
 
-
 export const findUserById = async (id: string): Promise<IUser | null> => {
-  return UserModel.findById(id)
+  return UserModel.findById(id);
 };
 export const saveOTP = async (email: string, otp: string): Promise<void> => {
   await OTPModel.findOneAndUpdate(
@@ -41,167 +43,161 @@ export const saveOTP = async (email: string, otp: string): Promise<void> => {
 };
 
 const createUserDB = async (payload: IUser) => {
-
   const createUser = await UserModel.create(payload);
   const userObj = createUser.toObject ? createUser.toObject() : createUser;
   delete userObj.password;
   return userObj;
-}
+};
 
 const verifyOtpDB = async (email: string) => {
-  const user = await UserModel.findOne({ email: email })
+  const user = await UserModel.findOne({ email: email });
   if (user.is_email_verified) {
-    throw new AppError(httpStatus.BAD_REQUEST, "Alredy verified")
+    throw new AppError(httpStatus.BAD_REQUEST, "Alredy verified");
   }
-  const result = await UserModel.findOneAndUpdate({ email: email, }, { is_email_verified: true }, { new: true, upsert: true, },)
+  const result = await UserModel.findOneAndUpdate(
+    { email: email },
+    { is_email_verified: true },
+    { new: true, upsert: true },
+  );
   return {
     _id: result._id,
-    email: result.emaild
-  }
-}
+    email: result.emaild,
+  };
+};
 
 const loginDB = async (email: string, password: string) => {
-  const user = await UserModel.findOne({ email }).select('+password +is_email_verified');
+  const user = await UserModel.findOne({ email }).select("+password +is_email_verified");
   if (!user) {
-    throw new AppError(httpStatus.NOT_FOUND,
-      "This account does not exist.",
-    );
+    throw new AppError(httpStatus.NOT_FOUND, "This account does not exist.");
   }
   if (user.isDeleted) {
-    throw new AppError(httpStatus.NOT_FOUND,
-      "your account is deleted by admin.",
-    );
+    throw new AppError(httpStatus.NOT_FOUND, "your account is deleted by admin.");
   }
-  const isPasswordValid = await bcrypt.compare(
-    password,
-    user.password as string,
-  );
+  const isPasswordValid = await bcrypt.compare(password, user.password as string);
 
   if (!isPasswordValid) {
-    throw new AppError(httpStatus.UNAUTHORIZED,
-      "Wrong password!",
-    );
+    throw new AppError(httpStatus.UNAUTHORIZED, "Wrong password!");
   }
-  const userSafe = { ...user.toObject ? user.toObject() : user };
+  const userSafe = { ...(user.toObject ? user.toObject() : user) };
   delete userSafe.password;
   delete userSafe.is_email_verified;
 
   return userSafe;
-}
+};
 
 const forgotPasswordDB = async (email: string) => {
   const user = await UserModel.findOne({ email: email, is_email_verified: true });
   if (!user) {
-    throw new AppError(httpStatus.NOT_FOUND,
-      "This account does not exist.",
-    );
+    throw new AppError(httpStatus.NOT_FOUND, "This account does not exist.");
   }
   const otp = generateOTP();
   await saveOTP(email, otp);
-  await sendEmail(otp, email)
-}
+  await sendEmail(otp, email);
+};
 const verifyForgotPasswordOtpDB = async (otp: string, email: string) => {
   const otpRecord = await OTPModel.findOne({ email });
   if (!otpRecord) {
-    throw new AppError(httpStatus.NOT_FOUND,
-      "User not found!",
-    );
+    throw new AppError(httpStatus.NOT_FOUND, "User not found!");
   }
 
   const currentTime = new Date();
   if (otpRecord.expiresAt < currentTime) {
-    throw new AppError(httpStatus.BAD_REQUEST,
-      "OTP has expired",
-    );
+    throw new AppError(httpStatus.BAD_REQUEST, "OTP has expired");
   }
 
   if (otpRecord.otp !== otp) {
-    throw new AppError(httpStatus.BAD_REQUEST,
-      "Wrong OTP",
-    );
+    throw new AppError(httpStatus.BAD_REQUEST, "Wrong OTP");
   }
-
-}
+};
 
 const resendOtpDB = async (email: string) => {
-
   const newOTP = generateOTP();
   await saveOTP(email, newOTP);
-  await sendEmail(newOTP, email,);
-}
-
+  await sendEmail(newOTP, email);
+};
 
 const resetPasswordDB = async (payload: any, email: string) => {
   const user = await UserModel.findOne({ email });
   if (!user) {
-    throw new AppError(httpStatus.NOT_FOUND,
-      "User not found.",
-    );
+    throw new AppError(httpStatus.NOT_FOUND, "User not found.");
   }
   if (payload.confirmPassword !== payload.password) {
-    throw new AppError(httpStatus.BAD_REQUEST, 'Passwords do not match');
+    throw new AppError(httpStatus.BAD_REQUEST, "Passwords do not match");
   }
   await UserModel.findOneAndUpdate({ email: email }, payload, { new: true });
-}
+};
 
 const changePasswordDB = async (payload: any, email: string) => {
-  const { oldPassword, newPassword, confirmPassword } = payload
+  const { oldPassword, newPassword, confirmPassword } = payload;
   if (!oldPassword || !newPassword || !confirmPassword) {
-    throw new AppError(httpStatus.BAD_REQUEST,
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
       "Please provide oldPassword, newPassword, and confirmPassword.",
     );
   }
   const user = await UserModel.findOne({ email });
   if (!user) {
-    throw new AppError(httpStatus.NOT_FOUND,
-      "User not found.",
-    );
+    throw new AppError(httpStatus.NOT_FOUND, "User not found.");
   }
   const isMatch = await bcrypt.compare(oldPassword, user.password as string);
   if (!isMatch) {
-    throw new AppError(httpStatus.BAD_REQUEST,
-      "Old password is incorrect.",
-    );
+    throw new AppError(httpStatus.BAD_REQUEST, "Old password is incorrect.");
   }
 
   if (newPassword !== confirmPassword) {
-    throw new AppError(httpStatus.BAD_REQUEST,
-      "New password and confirm password do not match.",
-    );
+    throw new AppError(httpStatus.BAD_REQUEST, "New password and confirm password do not match.");
   }
   await UserModel.findOneAndUpdate({ email: email }, { password: newPassword }, { new: true });
-}
+};
 
-const updateUserDB = async (payload: IUser, file: any, userId: string) => {
-  const user = await findUserById(userId);
-  if (!user) {
-    throw new AppError(httpStatus.NOT_FOUND,
-      "User not found.",
-    );
+const updateUserDB = async (payload: IUser, userRole: string, userId: string) => {
+  const userExists: IUser | null = await findUserById(userId);
+  if (!userExists) {
+    throw new AppError(httpStatus.NOT_FOUND, "User not found.");
   }
-  const updateData: any = {};
-
-  const result = await UserModel.findByIdAndUpdate(userId, { ...payload, ...updateData }, { new: true });
-  const updateUser = { ...result.toObject ? result.toObject() : result };
-  delete updateUser.password;
-  delete updateUser.is_email_verified;
-
-  return updateUser;
-}
-
-const myProfileDB = async (userId: string) => {
-  const user = await UserModel.findById(userId).select(' -password -is_email_verified -__v -updatedAt -createdAt ')
-    .populate({ path: "employee", select: "-__v -user_id -updatedAt -createdAt " })
-    .populate({ path: "collaborator", select: "-__v -user_id -updatedAt -createdAt " })
-    .populate({ path: "company", select: "-__v -user_id -updatedAt -createdAt " })
-    .populate({ path: 'branch', select: "-__v -user_id -updatedAt -createdAt " })
-  if (!user) {
-    throw new AppError(httpStatus.NOT_FOUND,
-      "User not found.",
+  let update;
+  let successMessage = "";
+  if (userRole === role.inspector) {
+    update = await UserModel.findByIdAndUpdate(userExists._id, { ...payload }, { new: true });
+    successMessage = "Inspector update successfully.";
+  } else if (userRole === role.collaborator) {
+    update = await CollaboratorModel.findByIdAndUpdate(
+      userExists.collaborator,
+      { ...payload },
+      { new: true },
     );
+    successMessage = "Collaborator update successfully.";
+  } else if (userRole === role.employee) {
+    update = await EmployeeModel.findByIdAndUpdate(
+      userExists.employee,
+      { ...payload },
+      { new: true },
+    );
+    successMessage = "Employee update successfully.";
+  } else if (userRole === role.company_owner) {
+    update = await CompanyModel.findByIdAndUpdate(
+      userExists.company,
+      { ...payload },
+      { new: true },
+    );
+    successMessage = "Company update successfully.";
+  } else if (userRole === role.branch) {
+    update = await BranchModel.findByIdAndUpdate(userExists.branch, { ...payload }, { new: true });
+    successMessage = "Branch update successfully.";
+  } else {
+    throw new AppError(httpStatus.BAD_REQUEST, "Please provide a valid user ID.");
   }
-  const { employee, collaborator, company, branch, ...userWithoutCandidateInfo } = user.toObject();
-  const flattenedUser = { ...userWithoutCandidateInfo, ...employee, ...collaborator, ...company, ...branch };
+  await UserModel.findByIdAndUpdate(userExists._id, { ...payload }, { new: true });
+
+  const { employee, collaborator, company, branch, ...userWithoutCandidateInfo } =
+    update.toObject();
+  const flattenedUser = {
+    ...userWithoutCandidateInfo,
+    ...employee,
+    ...collaborator,
+    ...company,
+    ...branch,
+  };
 
   if (flattenedUser.role === role.inspector) {
     const transformedData = {
@@ -209,16 +205,64 @@ const myProfileDB = async (userId: string) => {
       name: flattenedUser.inspectorName,
     };
     delete transformedData.inspectorName;
-    return transformedData
+    return {
+      flattenedUser,
+      successMessage,
+    };
   } else {
-    return flattenedUser
+    return {
+      flattenedUser,
+      successMessage,
+    };
   }
-}
-const myInspectorsDB = async (query: Record<string, unknown>, company_id: string) => {
+};
 
-  const userQuery = new queryBuilder(UserModel.find({ role: role.inspector, company_id: company_id }).select('-password -is_email_verified'), query).search(inspectorSearchField).sort()
-  const { totalData } = await userQuery.paginate(UserModel.find({ role: role.inspector, company_id: company_id }))
-  const user = await userQuery.modelQuery.exec()
+const myProfileDB = async (userId: string) => {
+  const user = await UserModel.findById(userId)
+    .select(" -password -is_email_verified -__v -updatedAt -createdAt ")
+    .populate({ path: "employee", select: "-__v -user_id -updatedAt -createdAt " })
+    .populate({ path: "collaborator", select: "-__v -user_id -updatedAt -createdAt " })
+    .populate({ path: "company", select: "-__v -user_id -updatedAt -createdAt " })
+    .populate({ path: "branch", select: "-__v -user_id -updatedAt -createdAt " });
+
+  if (!user) {
+    throw new AppError(httpStatus.NOT_FOUND, "User not found.");
+  }
+
+  const { employee, collaborator, company, branch, ...userWithoutCandidateInfo } = user.toObject();
+  const flattenedUser = {
+    ...userWithoutCandidateInfo,
+    ...employee,
+    ...collaborator,
+    ...company,
+    _id: user._id,
+    ...branch,
+  };
+
+  if (flattenedUser.role === role.inspector) {
+    const transformedData = {
+      ...flattenedUser,
+      name: flattenedUser.inspectorName,
+    };
+    delete transformedData.inspectorName;
+    return transformedData;
+  } else {
+    return flattenedUser;
+  }
+};
+const myInspectorsDB = async (query: Record<string, unknown>, company_id: string) => {
+  const userQuery = new queryBuilder(
+    UserModel.find({ role: role.inspector, company_id: company_id }).select(
+      "-password -is_email_verified",
+    ),
+    query,
+  )
+    .search(inspectorSearchField)
+    .sort();
+  const { totalData } = await userQuery.paginate(
+    UserModel.find({ role: role.inspector, company_id: company_id }),
+  );
+  const user = await userQuery.modelQuery.exec();
   const currentPage = Number(query?.page) || 1;
   const limit = Number(query.limit) || 10;
   const pagination = userQuery.calculatePagination({
@@ -226,11 +270,8 @@ const myInspectorsDB = async (query: Record<string, unknown>, company_id: string
     currentPage,
     limit,
   });
-  return { pagination, user, };
-}
-
-
-
+  return { pagination, user };
+};
 
 export const userService = {
   createUserDB,
@@ -243,12 +284,5 @@ export const userService = {
   changePasswordDB,
   updateUserDB,
   myProfileDB,
-  myInspectorsDB
-}
-
-
-
-
-
-
-
+  myInspectorsDB,
+};
