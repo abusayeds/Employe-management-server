@@ -1,8 +1,11 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* @typescript-eslint/no-redundant-type-constituents */
 import httpStatus from "http-status";
+import type { PipelineStage } from "mongoose";
+import { Types } from "mongoose";
 
 import type { TLeaveRequest } from "./leaveRequest.interface";
 import { LeaveRequestModel } from "./leaveRequest.model";
-import queryBuilder from "../../../builder/queryBuilder";
 import AppError from "../../../errors/AppError";
 import { role } from "../../../utils/role";
 import type { IUser } from "../../basic_modules/user/user.interface";
@@ -10,6 +13,7 @@ import { UserModel } from "../../basic_modules/user/user.model";
 import type { TEmployee } from "../employee/employee.interface";
 import type { TLeaveInfo } from "../leave-Balance/laveBalace.model";
 import { LeaveModel } from "../leave-Balance/laveBalace.model";
+const { ObjectId } = Types;
 
 const createLeaveRequestDB = async (
   payload: TLeaveRequest,
@@ -66,37 +70,142 @@ const createLeaveRequestDB = async (
   return result;
 };
 
-const allRequestDB = async (id: string, userRole: string, query: Record<string, unknown>) => {
-  let leaveRequestQuery;
-  let totalDatas;
-  const currentPage = Number(query?.page) || 1;
-  const limit = Number(query.limit) || 10;
-  if (userRole === role.company_owner) {
-    leaveRequestQuery = new queryBuilder(
-      LeaveRequestModel.find({ company_id: id, status: "pending" }),
-      query,
-    ).sort();
-    const { totalData } = await leaveRequestQuery.paginate(
-      LeaveRequestModel.find({ company_id: id }),
-    );
-    totalDatas = totalData;
-  } else {
-    leaveRequestQuery = new queryBuilder(
-      LeaveRequestModel.find({ branch_id: id, status: "pending" }),
-      query,
-    ).sort();
-    const { totalData } = await leaveRequestQuery.paginate(
-      LeaveRequestModel.find({ branch_id: id }),
-    );
-    totalDatas = totalData;
+// const allRequestDB = async (id: string, userRole: string, query: Record<string, unknown>) => {
+//     let leaveRequestQuery;
+//     let totalDatas;
+//     const currentPage = Number(query?.page) || 1;
+//     const limit = Number(query.limit) || 10;
+
+//     const searchQuery: any = {
+//         status: 'pending',
+//     };
+
+//     // Adjust the search depending on the user's role
+//     if (userRole === role.company_owner) {
+//         searchQuery.company_id = id;
+//         leaveRequestQuery = new queryBuilder(LeaveRequestModel.find(searchQuery).populate("employee_id").populate("user_id"), query).sort();
+//         const { totalData } = await leaveRequestQuery.paginate(LeaveRequestModel.find(searchQuery));
+//         console.log(searchQuery);
+
+//         totalDatas = totalData;
+//     } else {
+//         searchQuery.branch_id = id;
+//         leaveRequestQuery = new queryBuilder(LeaveRequestModel.find(searchQuery).populate("employee_id").populate("user_id"), query).sort();
+//         const { totalData } = await leaveRequestQuery.paginate(LeaveRequestModel.find(searchQuery));
+//         totalDatas = totalData;
+//     }
+
+//     const allRequest: TLeaveRequest[] = await leaveRequestQuery.modelQuery.exec();
+//     const modifyRequest = allRequest.map((request: TLeaveRequest) => {
+//         const user = request.user_id as IUser;
+//         const employee = request.employee_id as TEmployee;
+//         return {
+//             _id: request._id,
+//             name: employee.name,
+//             employeeId: employee.employeeId,
+//             phone_number: user.phone_number,
+//             start_date: request.start_date,
+//             end_date: request.end_date,
+//         };
+//     });
+
+//     const pagination = leaveRequestQuery.calculatePagination({
+//         totalData: totalDatas,
+//         currentPage,
+//         limit,
+//     });
+
+//     return { pagination, modifyRequest };
+// };
+
+const allRequestDB = async (id: any, userRole: string, query?: Record<string, unknown>) => {
+  const match: any = { status: "pending" };
+  if (userRole === role.company_owner || userRole === role.inspector) {
+    match.company_id = new ObjectId(id);
   }
-  const allRequest = await leaveRequestQuery.modelQuery.exec();
-  const pagination = leaveRequestQuery.calculatePagination({
-    totalData: totalDatas,
-    currentPage,
-    limit,
+  if (userRole === role.branch) {
+    match.branch_id = new ObjectId(id);
+  }
+
+  let search = {};
+  if (query?.name) {
+    search = { "employee.name": { $regex: query?.name, $options: "i" } };
+  }
+
+  if (query?.employeeId) {
+    search = { "employee.employeeId": Number(query?.employeeId) };
+  }
+  const page = Number(query?.page) || 1;
+  const limit = Number(query?.limit) || 10;
+  const skip = (page - 1) * limit;
+
+  const pipeline: PipelineStage[] = [
+    { $match: match },
+    {
+      $lookup: {
+        from: "employees",
+        localField: "employee_id",
+        foreignField: "_id",
+        as: "employee",
+      },
+    },
+    {
+      $unwind: {
+        path: "$employee",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
+    {
+      $lookup: {
+        from: "users",
+        localField: "user_id",
+        foreignField: "_id",
+        as: "user",
+      },
+    },
+    {
+      $unwind: {
+        path: "$user",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
+    {
+      $match: search,
+    },
+  ];
+
+  const countPipeline = [...pipeline, { $count: "total" }];
+  const countResult = await LeaveRequestModel.aggregate(countPipeline);
+  const totalData = countResult.length > 0 ? countResult[0].total : 0;
+  pipeline.push({ $skip: skip }, { $limit: limit });
+  const res = await LeaveRequestModel.aggregate(pipeline);
+  const totalPages = Math.ceil(totalData / limit);
+
+  const modifyUser = res.map((request: any) => {
+    const user = request.user as unknown as IUser;
+    const employee = request.employee as unknown as TEmployee;
+    return {
+      name: employee.name,
+      employeeId: employee.employeeId,
+      email: user?.email,
+      phone_number: user?.phone_number,
+      start_date: request.start_date,
+      end_date: request?.end_date,
+      description: request?.description,
+      type: request?.type,
+      createdAt: request?.createdAt,
+    };
   });
-  return { pagination, allRequest };
+  return {
+    data: modifyUser,
+    pagination: {
+      totalPage: totalPages,
+      currentPage: page,
+      prevPage: page - 1,
+      nextPage: page + 1,
+      totalData: totalData,
+    },
+  };
 };
 
 export const leaveRequestService = {

@@ -29,7 +29,6 @@ const leaveRequestSchema = new Schema<TLeaveRequest>(
       required: true,
       ref: "Leave",
     },
-
     type: {
       type: String,
       required: true,

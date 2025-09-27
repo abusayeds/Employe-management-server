@@ -1,9 +1,10 @@
-
-import { SubscriptionName, SubscriptionNames } from "../modules/basic_modules/subscription/subscription.interface";
+import {
+  SubscriptionName,
+  SubscriptionNames,
+} from "../modules/basic_modules/subscription/subscription.interface";
 import SubscriptionModel from "../modules/basic_modules/subscription/subscription.model";
 import { UserModel } from "../modules/basic_modules/user/user.model";
 import { role } from "../utils/role";
-
 
 const admin = {
   name: "MD Admin",
@@ -16,16 +17,15 @@ const admin = {
   isDeleted: false,
 };
 
-
 export const seedSuperAdmin = async () => {
   const isSuperAdminExists = await UserModel.findOne({ email: admin.email });
   for (const plan of SubscriptionName) {
     const isPlanExists = await SubscriptionModel.findOne({ name: plan });
     if (!isPlanExists) {
       if (SubscriptionNames.Branch_Plan === plan) {
-        await SubscriptionModel.create({ name: plan, per_branch_price: 0 })
+        await SubscriptionModel.create({ name: plan, per_branch_price: 0 });
       } else {
-        await SubscriptionModel.create({ name: plan })
+        await SubscriptionModel.create({ name: plan });
       }
       console.log(`${plan} plan created`);
     }

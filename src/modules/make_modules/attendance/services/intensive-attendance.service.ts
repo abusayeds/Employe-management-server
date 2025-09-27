@@ -1,11 +1,11 @@
-import { TEmployee } from "../../employee/employee.interface";
+import type { TEmployee } from "../../employee/employee.interface";
 import { durationCalculationInMinutes } from "../../employee/utils";
-import { TAttendance } from "../attendance.interface";
+import type { TAttendance } from "../attendance.interface";
 import { AttendenceStatus } from "../attendance.model";
 import { createAttendance } from "../attendance.service";
 
- type IntensiveAttendanceParams = {
-  employee: TEmployee
+type IntensiveAttendanceParams = {
+  employee: TEmployee;
   currentTime: string;
   location: string;
   firstAttendance?: TAttendance["attendance"][0];

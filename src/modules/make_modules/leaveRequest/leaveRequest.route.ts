@@ -11,9 +11,19 @@ router.post(
   leavesRequestController.createLeavesRequest,
 );
 router.get(
-  "/all-request/",
-  authMiddleware(role.company_owner, role.branch),
+  "/all-request",
+  authMiddleware(role.company_owner, role.branch, role.inspector),
   leavesRequestController.allRequest,
 );
-router.post("/hendle-request/:id", leavesRequestController.hendleRequest);
+router.post(
+  "/hendle-request/:id",
+  authMiddleware(role.company_owner, role.branch),
+  leavesRequestController.hendleRequest,
+);
+router.get(
+  "/whos-on-leave",
+  authMiddleware(role.company_owner, role.branch),
+  leavesRequestController.whosOnLeave,
+);
+
 export const LeavesRequestRoutes = router;

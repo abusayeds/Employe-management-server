@@ -1,12 +1,14 @@
 /* eslint-disable no-console */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import httpStatus from "http-status";
+import moment from "moment";
 
 import type { TLeaveRequest } from "./leaveRequest.interface";
 import { LeaveRequestModel } from "./leaveRequest.model";
 import { leaveRequestService } from "./leaveRequest.service";
 import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
+import { role } from "../../../utils/role";
 import sendResponse from "../../../utils/sendResponse";
 import type { TNotification } from "../../basic_modules/notifications/notification.interface";
 import { notifucationService } from "../../basic_modules/notifications/notification.service";
@@ -65,15 +67,57 @@ const createLeavesRequest = catchAsync(async (req: any, res) => {
 });
 
 const allRequest = catchAsync(async (req: any, res) => {
-  const company_id = req.user._id;
+  const id = req.user._id;
   const userRole = req?.user?.role;
-  const result = await leaveRequestService.allRequestDB(company_id, userRole, req.query);
+  let result: any;
+  if (userRole === role.inspector) {
+    const ins: IUser | null = await UserModel.findById(id);
+    // console.log(ins.company_id);
+    if (!ins) {
+      throw new AppError(500, "Internal Server Error");
+    }
+    if (!ins.company_id) {
+      throw new AppError(500, "Internal Server Error");
+    }
+
+    result = await leaveRequestService.allRequestDB(ins.company_id, userRole, req.query);
+  } else {
+    result = await leaveRequestService.allRequestDB(id, userRole, req.query);
+  }
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: "Leave request  list retrieved successfully",
     pagination: result.pagination,
-    data: result.allRequest,
+    data: result.data,
+  });
+});
+const whosOnLeave = catchAsync(async (req: any, res) => {
+  const days = parseInt(req.query.days) || 0;
+  const startDate = moment().format("YYYY-MM-DD");
+  const endDate = days > 0 ? moment().add(days, "days").format("YYYY-MM-DD") : startDate;
+  const result = await LeaveRequestModel.find({
+    start_date: { $lte: endDate },
+    end_date: { $gte: startDate },
+    status: "accepted",
+    is_accepted: true,
+  })
+    .populate("user_id")
+    .populate("employee_id");
+  const modifyUser = result.map((request: TLeaveRequest) => {
+    const user = request.user_id as IUser;
+    const employee = request.employee_id as TEmployee;
+    return {
+      name: employee.name,
+      image: user.image,
+      designation: employee.designation,
+    };
+  });
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Leave request list retrieved successfully",
+    data: modifyUser,
   });
 });
 
@@ -102,4 +146,5 @@ export const leavesRequestController = {
   createLeavesRequest,
   allRequest,
   hendleRequest,
+  whosOnLeave,
 };
