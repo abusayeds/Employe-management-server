@@ -70,11 +70,14 @@ const superAdminDashboardDB = async (year: any) => {
   });
 
   return {
-    totalEarning: totalAmount,
-    totalCompany,
-    totalCollaborator,
-    totalEmployee,
-    monthlyEarning: incomeRatio,
+    data: {
+      totalEarning: totalAmount,
+      totalCompany,
+      totalCollaborator,
+      totalEmployee,
+      monthlyEarning: incomeRatio,
+    },
+    message: "Get super admin dashboard data ! ",
   };
 };
 
