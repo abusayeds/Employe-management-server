@@ -1,0 +1,6 @@
+# .husky/post-merge
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "🧰 Installing dependencies after pull..."
+npm install
