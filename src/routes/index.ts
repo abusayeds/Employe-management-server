@@ -1,4 +1,6 @@
-import express, { Router } from "express";
+import type { Router } from "express";
+import express from "express";
+
 import uploadRouter from "../fileUpload/route";
 import { managementRoutes } from "../modules/basic_modules/management/management.route";
 import { NotificationRoutes } from "../modules/basic_modules/notifications/notification.route";

@@ -1,21 +1,22 @@
-import { role } from "./../../../utils/role";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable no-console */
 import httpStatus from "http-status";
 import moment from "moment";
 import mongoose from "mongoose";
+
 import queryBuilder from "../../../builder/queryBuilder";
 import AppError from "../../../errors/AppError";
-import { IUser } from "../../basic_modules/user/user.interface";
+import type { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
 import { branchSearchField } from "../branch/branch.contant";
 import BranchModel from "../branch/branch.model";
-import { TCollaborator } from "../collaborator/collaborator.interface";
+import type { TCollaborator } from "../collaborator/collaborator.interface";
 import { EmployeeModel } from "../employee/employee.model";
-import { TEventOrHoliday } from "../eventOrHoliday/eventOrHoliday.interface";
+import type { TEventOrHoliday } from "../eventOrHoliday/eventOrHoliday.interface";
 import { EventOrHolidayModel } from "../eventOrHoliday/eventOrHoliday.model";
+import { role } from "./../../../utils/role";
 import { compamySearchField } from "./company-constant";
-import { TCompany } from "./company.inteface";
+import type { TCompany } from "./company.inteface";
 import { CompanyModel } from "./company.model";
 
 const createCompanyDB = async (payload: TCompany, creator_id: string, creator_role: string) => {
@@ -65,15 +66,15 @@ const createCompanyDB = async (payload: TCompany, creator_id: string, creator_ro
       { new: true, session },
     );
     await session.commitTransaction();
-    session.endSession();
+    await session.endSession();
     console.log(createdCompany);
 
     return createdCompany;
   } catch (error) {
     console.log(error);
     await session.abortTransaction();
-    session.endSession();
-    throw error;
+    await session.endSession();
+    throw new AppError(500, "Internal Server Error");
   }
 };
 

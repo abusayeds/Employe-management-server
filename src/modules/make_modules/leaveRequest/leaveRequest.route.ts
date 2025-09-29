@@ -1,8 +1,8 @@
 import express from "express";
 
+import { leavesRequestController } from "./leaveRequest.controller";
 import { authMiddleware } from "../../../middlewares/auth";
 import { role } from "../../../utils/role";
-import { leavesRequestController } from "./leaveRequest.controller";
 
 const router = express.Router();
 router.post(

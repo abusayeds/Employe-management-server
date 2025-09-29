@@ -2,6 +2,7 @@
 import httpStatus from "http-status";
 
 import { attendanceService } from "./attendance.service";
+import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
 
@@ -10,7 +11,7 @@ const createAttendance = catchAsync(async (req: any, res) => {
 
   const user = req.user;
   if (!body.location) {
-    throw new Error("Location is required");
+    throw new AppError(400, "Location is required");
   }
 
   const result = await attendanceService.checkAttendance({

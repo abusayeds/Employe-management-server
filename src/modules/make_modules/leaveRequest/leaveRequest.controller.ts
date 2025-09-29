@@ -2,6 +2,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import httpStatus from "http-status";
 import moment from "moment";
+
+import type { TLeaveRequest } from "./leaveRequest.interface";
+import { LeaveRequestModel } from "./leaveRequest.model";
+import { leaveRequestService } from "./leaveRequest.service";
 import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
 import { role } from "../../../utils/role";
@@ -11,9 +15,6 @@ import { notifucationService } from "../../basic_modules/notifications/notificat
 import type { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
 import type { TEmployee } from "../employee/employee.interface";
-import type { TLeaveRequest } from "./leaveRequest.interface";
-import { LeaveRequestModel } from "./leaveRequest.model";
-import { leaveRequestService } from "./leaveRequest.service";
 const isValidDate = (date: Date): boolean => {
   return date instanceof Date && !isNaN(date.getTime());
 };
@@ -71,9 +72,15 @@ const allRequest = catchAsync(async (req: any, res) => {
   let result: any;
   if (userRole === role.inspector) {
     const ins: IUser | null = await UserModel.findById(id);
-    console.log(ins?.company_id);
+    // console.log(ins.company_id);
+    if (!ins) {
+      throw new AppError(500, "Internal Server Error");
+    }
+    if (!ins.company_id) {
+      throw new AppError(500, "Internal Server Error");
+    }
 
-    result = await leaveRequestService.allRequestDB(ins?.company_id, userRole, req.query);
+    result = await leaveRequestService.allRequestDB(ins.company_id, userRole, req.query);
   } else {
     result = await leaveRequestService.allRequestDB(id, userRole, req.query);
   }

@@ -1,5 +1,6 @@
 import { Schema, model } from "mongoose";
-import { TEventOrHoliday } from "./eventOrHoliday.interface";
+
+import type { TEventOrHoliday } from "./eventOrHoliday.interface";
 
 const eventOrHolidaySchema = new Schema<TEventOrHoliday>(
   {

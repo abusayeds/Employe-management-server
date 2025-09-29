@@ -2,17 +2,19 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 /* eslint-disable no-console */
 import httpStatus from "http-status";
-import mongoose, { Types } from "mongoose";
+import type { Types } from "mongoose";
+import mongoose from "mongoose";
+
+import { branchSearchField } from "./branch.contant";
+import type { TBranch } from "./branch.interface";
+import BranchModel from "./branch.model";
 import queryBuilder from "../../../builder/queryBuilder";
 import AppError from "../../../errors/AppError";
-import { IUser } from "../../basic_modules/user/user.interface";
+import type { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
-import { TCompany } from "../company/company.inteface";
+import type { TCompany } from "../company/company.inteface";
 import { CompanyModel } from "../company/company.model";
 import { EmployeeModel } from "../employee/employee.model";
-import { branchSearchField } from "./branch.contant";
-import { TBranch } from "./branch.interface";
-import BranchModel from "./branch.model";
 
 const creteBranchDB = async (payload: TBranch, company: string) => {
   const user = await UserModel.findById(company);

@@ -1,9 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import moment from "moment";
+
 import { role } from "../../../utils/role";
 import { CollaboratorModel } from "../collaborator/collaborator.model";
 import { CompanyModel } from "../company/company.model";
-import { TEarning } from "../earning/earning.interface";
+import type { TEarning } from "../earning/earning.interface";
 import { EarningModel } from "../earning/earning.model";
 import { EmployeeModel } from "../employee/employee.model";
 

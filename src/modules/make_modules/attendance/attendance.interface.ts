@@ -4,8 +4,8 @@
 import type { Moment } from "moment";
 import type { Types } from "mongoose";
 
-import type { TEmployee, TShift } from "../employee/employee.interface";
 import type { AttendenceStatus } from "./attendance.model";
+import type { TEmployee, TShift } from "../employee/employee.interface";
 
 export type TAttendance = {
   id: Types.ObjectId;
@@ -75,4 +75,44 @@ export type CheckLeaveParams = {
   user_id: Types.ObjectId;
   employee_id: Types.ObjectId;
   currentDate: Moment | string | Date;
+};
+
+export type UpdateFirstCheckInParams = {
+  employee: TEmployee;
+  firstCurrentTime: string;
+  location: string;
+  remarks: string;
+  attendanceType: AttendenceStatus;
+  events: "check-in" | "check-out";
+};
+export type AttendanceInformationUpdateParams = {
+  employee: TEmployee;
+  startOfDay: string;
+  attendanceType: AttendenceStatus;
+  shiftName: "free" | "intensive" | "split";
+};
+export type CreateAttendanceParams = {
+  employee: TEmployee;
+  currentTime: string;
+  duration: number;
+  events?: "check-in" | "check-out";
+  attendanceType: AttendenceStatus;
+  attendanceInfo: OptionalInformationOfAttendanceParams;
+};
+export type OptionalInformationOfAttendanceParams = {
+  location: string;
+  remark: string;
+  is_accepted: boolean;
+};
+export type TimeCalculationParams = {
+  checkInTime: string;
+  graceTime: number;
+  checkOutTime: string;
+};
+export type TimeCalculationOutput = {
+  isWithinOneHour: boolean;
+  inBetweenTwoHoursOfCheckIn: boolean;
+  currentTime: string;
+  oneHourBeforeCheckIn: string;
+  isBetweenWorkTimes: boolean;
 };

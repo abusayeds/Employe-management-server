@@ -1,7 +1,8 @@
 import express from "express";
+
+import { superAdminController } from "./super-admin.controller";
 import { authMiddleware } from "../../../middlewares/auth";
 import { role } from "../../../utils/role";
-import { superAdminController } from "./super-admin.controller";
 
 const router = express.Router();
 router.get(

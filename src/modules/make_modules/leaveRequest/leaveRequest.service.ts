@@ -1,7 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+/* @typescript-eslint/no-redundant-type-constituents */
 import httpStatus from "http-status";
+import type { PipelineStage } from "mongoose";
+import { Types } from "mongoose";
 
-import { PipelineStage, Types } from "mongoose";
+import type { TLeaveRequest } from "./leaveRequest.interface";
+import { LeaveRequestModel } from "./leaveRequest.model";
 import AppError from "../../../errors/AppError";
 import { role } from "../../../utils/role";
 import type { IUser } from "../../basic_modules/user/user.interface";
@@ -9,8 +13,6 @@ import { UserModel } from "../../basic_modules/user/user.model";
 import type { TEmployee } from "../employee/employee.interface";
 import type { TLeaveInfo } from "../leave-Balance/laveBalace.model";
 import { LeaveModel } from "../leave-Balance/laveBalace.model";
-import type { TLeaveRequest } from "./leaveRequest.interface";
-import { LeaveRequestModel } from "./leaveRequest.model";
 const { ObjectId } = Types;
 
 const createLeaveRequestDB = async (
@@ -116,15 +118,14 @@ const createLeaveRequestDB = async (
 //     return { pagination, modifyRequest };
 // };
 
-const allRequestDB = async (
-  id: string | Types.ObjectId | any,
-  userRole: string,
-  query?: Record<string, unknown>,
-) => {
+const allRequestDB = async (id: any, userRole: string, query?: Record<string, unknown>) => {
   const match: any = { status: "pending" };
-  if (userRole === role.company_owner || userRole === role.inspector)
+  if (userRole === role.company_owner || userRole === role.inspector) {
     match.company_id = new ObjectId(id);
-  if (userRole === role.branch) match.branch_id = new ObjectId(id);
+  }
+  if (userRole === role.branch) {
+    match.branch_id = new ObjectId(id);
+  }
 
   let search = {};
   if (query?.name) {
@@ -177,12 +178,12 @@ const allRequestDB = async (
   const countResult = await LeaveRequestModel.aggregate(countPipeline);
   const totalData = countResult.length > 0 ? countResult[0].total : 0;
   pipeline.push({ $skip: skip }, { $limit: limit });
-  const res: any = await LeaveRequestModel.aggregate(pipeline);
+  const res = await LeaveRequestModel.aggregate(pipeline);
   const totalPages = Math.ceil(totalData / limit);
 
-  const modifyUser = res.map((request: any | TLeaveRequest) => {
-    const user = request.user as IUser;
-    const employee = request.employee as TEmployee;
+  const modifyUser = res.map((request: any) => {
+    const user = request.user as unknown as IUser;
+    const employee = request.employee as unknown as TEmployee;
     return {
       name: employee.name,
       employeeId: employee.employeeId,

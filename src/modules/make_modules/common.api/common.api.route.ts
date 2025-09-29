@@ -1,7 +1,8 @@
 import express from "express";
+
+import { commonController } from "./common.api.controller";
 import { authMiddleware } from "../../../middlewares/auth";
 import { role } from "../../../utils/role";
-import { commonController } from "./common.api.controller";
 
 const router = express.Router();
 
