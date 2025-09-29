@@ -14,9 +14,8 @@ import type {
 import { Attendance, AttendenceStatus } from "./attendance.model";
 import { UserModel } from "../../basic_modules/user/user.model";
 import type { TEmployee, WeekDay } from "../employee/employee.interface";
-import { durationCalculationInMinutes } from "../employee/utils";
+import { durationCalculationInMinutes, todayFromStartToEnd } from "../employee/utils";
 import { EventOrHolidayModel } from "../eventOrHoliday/eventOrHoliday.model";
-import { LeaveModel } from "../leave-Balance/laveBalace.model";
 import { LeaveRequestModel } from "../leaveRequest/leaveRequest.model";
 import { handleFreeAttendance } from "./services/free-attendance.service";
 import { handleIntensiveAttendance } from "./services/intensive-attendance.service";
@@ -27,6 +26,7 @@ import {
 } from "./services/split-attendance.service";
 import AppError from "../../../errors/AppError";
 import { EmployeeModel } from "../employee/employee.model";
+import { checkTodaysLeave } from "../leaveRequest/leaveRequest.service";
 
 export async function createAttendance({
   employee,
@@ -38,7 +38,6 @@ export async function createAttendance({
 }: CreateAttendanceParams) {
   const attendance = await checkTodayAttendance({
     employee,
-    currentDate: new Date().toISOString(),
   });
 
   // If not found, create new
@@ -180,7 +179,6 @@ export async function createOrUpdateFirstCheckIn({
     // Check for existing attendance record
     let attendance = await checkTodayAttendance({
       employee,
-      currentDate: new Date().toISOString(),
     });
 
     // If not found, create new
@@ -223,7 +221,6 @@ export async function createOrUpdateFirstCheckIn({
       existingFirstAttendance.actual_attendance = attendanceType;
       existingFirstAttendance.type = attendanceType;
     } else {
-      console.log("first check out", events);
       if (
         events === "check-out" &&
         !existingFirstAttendance.first_check_in &&
@@ -259,18 +256,8 @@ export async function createOrUpdateFirstCheckIn({
   }
 }
 
-export async function checkTodayAttendance({
-  employee,
-  currentDate,
-}: {
-  employee: TEmployee;
-  currentDate: string;
-}) {
-  const startOfDay = new Date(currentDate);
-  startOfDay.setHours(0, 0, 0, 0); // Start time at 00:00:00 for currentDate
-
-  const endOfDay = new Date(currentDate);
-  endOfDay.setHours(23, 59, 59, 999);
+export async function checkTodayAttendance({ employee }: { employee: TEmployee }) {
+  const { startOfDay, endOfDay } = todayFromStartToEnd();
   return await Attendance.findOne({
     user_id: employee.user_id,
     company_id: employee.company_id,
@@ -302,7 +289,6 @@ export function checkTimeBetweenOneHour({
 
   // In Work Hours
   const isBetweenWorkTimes = timeRightNow.isBetween(providedTime, checkOutMoment, undefined, "[]");
-  console.log(providedTime, checkOutMoment, isBetweenWorkTimes, "Is Between Work Times");
   const inBetweenTwoHoursOfCheckIn = timeRightNow.isBetween(
     providedTime,
     afterTwoHours,
@@ -357,13 +343,6 @@ export function timeInfo(employee: TEmployee): TimeInfoReturnType {
   };
 }
 
-export async function checkTodaysLeave(employee: TEmployee) {
-  return await LeaveModel.findOne({
-    user_id: employee.user_id,
-    start_date: { $lte: moment().endOf("day").toDate() },
-    end_date: { $gte: moment().startOf("day").toDate() },
-  });
-}
 async function checkAttendance({
   userId,
   location,
@@ -390,7 +369,7 @@ async function checkAttendance({
   } = timeInfo(employee as TEmployee);
 
   // Find today's attendance for the user
-  const todaysRecord = await checkTodayAttendance({ employee, currentDate });
+  const todaysRecord = await checkTodayAttendance({ employee });
 
   const holidays = await EventOrHolidayModel.findOne({
     company_id: employee.company_id,
@@ -408,7 +387,6 @@ async function checkAttendance({
   const firstAttendance = todaysRecord?.attendance[0];
 
   const isPreviousAttendanceComplete = firstAttendance ? true : false;
-  console.log("Here is shiftname", firstAttendance);
   if (!todaysRecord || isPreviousAttendanceComplete) {
     if (employee.weekEnd.includes(currentDay)) {
       return await createAttendance({
@@ -535,17 +513,10 @@ async function checkAttendance({
   }
 }
 cron.schedule("30 23 * * *", async () => {
+  console.log("Runs Now");
   await insertAbsentLeaveAndWeekandsRegularly();
 });
-export function todayFromStartToEnd() {
-  const currentDate = new Date().toISOString();
-  const startOfDay = new Date(currentDate);
-  startOfDay.setHours(0, 0, 0, 0);
 
-  const endOfDay = new Date(currentDate);
-  endOfDay.setHours(23, 59, 59, 999);
-  return { startOfDay, endOfDay };
-}
 async function insertAbsentLeaveAndWeekandsRegularly() {
   const { startOfDay, endOfDay } = todayFromStartToEnd();
   const employees = await EmployeeModel.find({}).select(

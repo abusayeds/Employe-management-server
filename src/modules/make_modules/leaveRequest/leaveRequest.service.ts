@@ -8,6 +8,7 @@ import { role } from "../../../utils/role";
 import type { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
 import type { TEmployee } from "../employee/employee.interface";
+import { todayFromStartToEnd } from "../employee/utils";
 import type { TLeaveInfo } from "../leave-Balance/laveBalace.model";
 import { LeaveModel } from "../leave-Balance/laveBalace.model";
 
@@ -98,8 +99,16 @@ const allRequestDB = async (id: string, userRole: string, query: Record<string, 
   });
   return { pagination, allRequest };
 };
-
+export async function checkTodaysLeave(employee: TEmployee) {
+  const { startOfDay, endOfDay } = todayFromStartToEnd();
+  return await LeaveModel.findOne({
+    user_id: employee.user_id,
+    start_date: { $lte: endOfDay },
+    end_date: { $gte: startOfDay },
+  });
+}
 export const leaveRequestService = {
   createLeaveRequestDB,
   allRequestDB,
+  checkTodaysLeave,
 };
