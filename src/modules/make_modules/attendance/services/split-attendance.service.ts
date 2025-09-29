@@ -53,7 +53,7 @@ export async function createOrUpdateSecondCheckOut({
     // Step 1: Find the existing attendance record
     let attendance = await checkTodayAttendance({
       employee,
-      currentDate: new Date().toISOString(),
+      // currentDate: new Date().toISOString(),
     });
 
     // Step 2: If no attendance document exists, create it with second check-out filled

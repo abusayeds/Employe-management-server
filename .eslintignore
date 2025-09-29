@@ -1,2 +1,5 @@
 dist
 node_modules
+jest.config.js
+tests
+commitlint.config.js

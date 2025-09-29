@@ -13,7 +13,7 @@ export enum AttendenceStatus {
   MANUAL_PRESENT = "MANUAL_PRESENT",
   MANUAL_ABSENT = "MANUAL_ABSENT",
 }
-
+// Replace `···HOLIDAY·=·"HOLIDAY",·` with ,`
 const attendanceSchema = new Schema<TAttendance>(
   {
     user_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
