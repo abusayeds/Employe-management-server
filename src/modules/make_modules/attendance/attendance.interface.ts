@@ -1,8 +1,11 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 import type { Moment } from "moment";
 import type { Types } from "mongoose";
 
-import type { AttendenceStatus } from "./attendance.model";
 import type { TEmployee, TShift } from "../employee/employee.interface";
+import type { AttendenceStatus } from "./attendance.model";
 
 export type TAttendance = {
   id: Types.ObjectId;

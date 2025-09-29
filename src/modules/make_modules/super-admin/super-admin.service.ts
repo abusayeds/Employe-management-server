@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import moment from "moment";
 import { role } from "../../../utils/role";
 import { CollaboratorModel } from "../collaborator/collaborator.model";
 import { CompanyModel } from "../company/company.model";
@@ -7,7 +8,7 @@ import { EarningModel } from "../earning/earning.model";
 import { EmployeeModel } from "../employee/employee.model";
 
 const superAdminDashboardDB = async (year: any) => {
-  // const currentYear = year || moment().year();
+  const currentYear = year || moment().year();
   const totalEarning: TEarning[] = await EarningModel.find({
     role: role.super_admin,
   });
@@ -21,8 +22,8 @@ const superAdminDashboardDB = async (year: any) => {
     {
       $match: {
         createdAt: {
-          $gte: new Date(Date.UTC(year, 0, 1)),
-          $lt: new Date(Date.UTC(year + 1, 0, 1)),
+          $gte: new Date(Date.UTC(currentYear, 0, 1)),
+          $lt: new Date(Date.UTC(currentYear + 1, 0, 1)),
         },
       },
     },

@@ -1,15 +1,19 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable no-unused-vars */
 import moment from "moment";
 import type { Types } from "mongoose";
 import cron from "node-cron";
 
-import type { CheckLeaveParams, TimeInfoReturnType } from "./attendance.interface";
-import { Attendance, AttendenceStatus } from "./attendance.model";
+import AppError from "../../../errors/AppError";
 import { UserModel } from "../../basic_modules/user/user.model";
 import type { TEmployee } from "../employee/employee.interface";
+import { EmployeeModel } from "../employee/employee.model";
 import { durationCalculationInMinutes } from "../employee/utils";
 import { EventOrHolidayModel } from "../eventOrHoliday/eventOrHoliday.model";
 import { LeaveModel } from "../leave-Balance/laveBalace.model";
 import { LeaveRequestModel } from "../leaveRequest/leaveRequest.model";
+import type { CheckLeaveParams, TimeInfoReturnType } from "./attendance.interface";
+import { Attendance, AttendenceStatus } from "./attendance.model";
 import { handleFreeAttendance } from "./services/free-attendance.service";
 import { handleIntensiveAttendance } from "./services/intensive-attendance.service";
 import {
@@ -17,8 +21,6 @@ import {
   splitShiftTimeCalculation,
   splitShiftValidator,
 } from "./services/split-attendance.service";
-import AppError from "../../../errors/AppError";
-import { EmployeeModel } from "../employee/employee.model";
 
 export async function createAttendance({
   employee,
@@ -491,7 +493,7 @@ async function checkAttendance({
 cron.schedule("* * * * *", async () => {
   console.log("This task runs every Second");
   const attendanceChecker = await EmployeeModel.find({});
-  console.log(attendanceChecker);
+  // console.log(attendanceChecker);
 
   // const attendanceChecker =
   // You can replace this with whatever task you need to run.
