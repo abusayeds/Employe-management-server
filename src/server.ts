@@ -1,9 +1,10 @@
-
 import http from "http";
+
 import mongoose from "mongoose";
-import seedSuperAdmin from "./DB";
+
 import app from "./app";
 import { DATABASE_URL, PORT } from "./config";
+import seedSuperAdmin from "./DB";
 import { initSocketIO } from "./utils/socket";
 
 const server = http.createServer(app);
@@ -35,7 +36,7 @@ main().catch((error) => {
 
 // Gracefully handle unhandled rejections
 process.on("unhandledRejection", (err) => {
-  console.error(`😈 unhandledRejection is detected, shutting down ...`, err);
+  console.error("😈 unhandledRejection is detected, shutting down ...", err);
   if (server) {
     server.close(() => {
       process.exit(1);
@@ -47,7 +48,7 @@ process.on("unhandledRejection", (err) => {
 
 // Gracefully handle uncaught exceptions
 process.on("uncaughtException", (error) => {
-  console.error(`😈 uncaughtException is detected, shutting down ...`, error);
+  console.error("😈 uncaughtException is detected, shutting down ...", error);
   if (server) {
     server.close(() => {
       process.exit(1);

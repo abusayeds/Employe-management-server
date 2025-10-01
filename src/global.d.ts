@@ -1,5 +1,5 @@
 // global.d.ts
-import { Server as SocketIo } from "socket.io";
+import type { Server as SocketIo } from "socket.io";
 
 declare global {
   namespace NodeJS {

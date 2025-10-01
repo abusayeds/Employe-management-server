@@ -19,5 +19,6 @@ router.post(
 );
 router.get("/my-employees", authMiddleware(role.company_owner), employeeController.myEmployees);
 router.get("/:id", employeeController.getEmployeeRecordsById);
+router.get("/my-employees", authMiddleware(role.company_owner), employeeController.myEmployees);
 
 export const employeeRoutes = router;

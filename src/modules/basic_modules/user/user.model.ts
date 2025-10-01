@@ -1,12 +1,13 @@
 import bcrypt from "bcrypt";
 import mongoose, { Schema } from "mongoose";
+
+import type { IOTP, IUser } from "./user.interface";
 import { roleValues } from "../../../utils/role";
-import { IOTP, IUser } from "./user.interface";
 const UserSchema = new Schema<IUser>(
   {
-    inspectorName: { type: String, },
-    inspectorTitle: { type: String, },
-    inspectoraddress: { type: String, },
+    inspectorName: { type: String },
+    inspectorTitle: { type: String },
+    inspectoraddress: { type: String },
     email: { type: String, required: [true, "email is required"], unique: true, trim: true },
     phone_number: {
       type: String,
@@ -15,30 +16,28 @@ const UserSchema = new Schema<IUser>(
     image: {
       type: String,
       required: false,
-
     },
     password: {
       type: String,
-      required: [true, "Password is required",],
+      required: [true, "Password is required"],
       minlength: 3,
-      set: (v: string) => bcrypt.hashSync(v, bcrypt.genSaltSync(Number(12))
-      ),
-      select: 0
+      set: (v: string) => bcrypt.hashSync(v, bcrypt.genSaltSync(Number(12))),
+      select: 0,
     },
     is_email_verified: {
       type: Boolean,
-      default: false
+      default: false,
     },
     role: {
       type: String,
       required: [true, "Role is required"],
       enum: roleValues,
     },
-    branch: { type: Schema.Types.ObjectId, ref: "Branch", },
-    company: { type: Schema.Types.ObjectId, ref: "Company", },
-    company_id: { type: Schema.Types.ObjectId, ref: "User", },
-    collaborator: { type: Schema.Types.ObjectId, ref: "Collaborator", },
-    employee: { type: Schema.Types.ObjectId, ref: "Employee", },
+    branch: { type: Schema.Types.ObjectId, ref: "Branch" },
+    company: { type: Schema.Types.ObjectId, ref: "Company" },
+    company_id: { type: Schema.Types.ObjectId, ref: "User" },
+    collaborator: { type: Schema.Types.ObjectId, ref: "Collaborator" },
+    employee: { type: Schema.Types.ObjectId, ref: "Employee" },
     loginAttempts: {
       type: Number,
       default: 0,
@@ -49,10 +48,7 @@ const UserSchema = new Schema<IUser>(
     },
   },
   { timestamps: true },
-
 );
-
-
 
 export const UserModel = mongoose.models.User || mongoose.model<IUser>("User", UserSchema);
 

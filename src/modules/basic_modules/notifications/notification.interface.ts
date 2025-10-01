@@ -1,5 +1,6 @@
-import { Types } from "mongoose";
-import { TRole } from "../../../utils/role";
+import type { Types } from "mongoose";
+
+import type { TRole } from "../../../utils/role";
 
 // Define the INotification type
 export type TNotification = {
@@ -11,4 +12,4 @@ export type TNotification = {
   title: string;
   details?: string;
   is_read?: boolean;
-} 
+};

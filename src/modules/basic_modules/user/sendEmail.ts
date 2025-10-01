@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import nodemailer from "nodemailer";
+
 import { Nodemailer_GMAIL, Nodemailer_GMAIL_PASSWORD } from "../../../config";
 
 export const sendEmail = async (otp: any, email: string) => {
-
   const transporter = nodemailer.createTransport({
     service: "gmail",
     secure: true,
@@ -32,7 +32,6 @@ export const sendEmail = async (otp: any, email: string) => {
   </div>
 `;
 
-
   const receiver = {
     from: "khansourav58@gmail.com",
     to: email,
@@ -41,8 +40,7 @@ export const sendEmail = async (otp: any, email: string) => {
   };
 
   await transporter.sendMail(receiver);
-}
-
+};
 
 export const sendRegistationOtpEmail = async (otp: any, email: string) => {
   const transporter = nodemailer.createTransport({
@@ -101,27 +99,7 @@ export const sendRegistationOtpEmail = async (otp: any, email: string) => {
   };
 
   await transporter.sendMail(receiver);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+};
 
 // export const sendRegistationOtpEmail = async (otp: any, email: string) => {
 //   const transporter = nodemailer.createTransport({
@@ -133,8 +111,6 @@ export const sendRegistationOtpEmail = async (otp: any, email: string) => {
 //     },
 //   });
 
-
-
 //   const receiver = {
 //     from: "khansourav58@gmail.com",
 //     to: email,
@@ -144,6 +120,3 @@ export const sendRegistationOtpEmail = async (otp: any, email: string) => {
 
 //   await transporter.sendMail(receiver);
 // }
-
-
-

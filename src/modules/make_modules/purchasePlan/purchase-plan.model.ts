@@ -1,8 +1,10 @@
-import { model, Schema } from 'mongoose';
-import { SubscriptionName } from '../../basic_modules/subscription/subscription.interface';
-import { TPurchasePlan } from './purchase-plan.interface';
+import { model, Schema } from "mongoose";
 
-const PurchasePlanSchema = new Schema<TPurchasePlan>({
+import type { TPurchasePlan } from "./purchase-plan.interface";
+import { SubscriptionName } from "../../basic_modules/subscription/subscription.interface";
+
+const PurchasePlanSchema = new Schema<TPurchasePlan>(
+  {
     company_id: { type: Schema.Types.ObjectId, required: true },
     name: { type: String, required: true, enum: SubscriptionName },
     price: { type: Number, required: true },
@@ -17,8 +19,10 @@ const PurchasePlanSchema = new Schema<TPurchasePlan>({
     isCustomizationAvailable: { type: Boolean, required: true },
     isBranchAvailable: { type: Boolean, required: true },
     expiredDate: { type: Date, required: true },
-}, {
+  },
+  {
     timestamps: true,
-});
+  },
+);
 
-export const PurchasePlanModel = model<TPurchasePlan>('PurchasePlan', PurchasePlanSchema);
+export const PurchasePlanModel = model<TPurchasePlan>("PurchasePlan", PurchasePlanSchema);

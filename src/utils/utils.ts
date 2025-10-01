@@ -12,8 +12,6 @@ export const checkEmailFormat = (email: string) => {
 };
 
 export const checkUserExists = async (userId: string) => {
-  console.log("  user Id= >>>>   ", userId);
-
   const isExistsUser: IUser | null = await UserModel.findById(userId);
   if (isExistsUser?.isDeleted === true) {
     throw new AppError(httpStatus.BAD_REQUEST, "User alredy deleted ");

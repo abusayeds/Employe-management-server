@@ -4,3 +4,5 @@
 
 echo "🧪 Running Build file before push..."
 npm run build
+your-command-here
+npm run test

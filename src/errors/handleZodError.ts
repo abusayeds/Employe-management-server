@@ -19,9 +19,9 @@
 
 // export default handlerZodError;
 
+import type { ZodError, ZodIssue } from "zod";
 
-import { ZodError, ZodIssue } from "zod";
-import { TErrorSoureces, TGenericErrorResponse } from "../interface/error";
+import type { TErrorSoureces, TGenericErrorResponse } from "../interface/error";
 const hendleZodError = (err: ZodError): TGenericErrorResponse => {
   const errorSoures: TErrorSoureces = err.issues.map((issue: ZodIssue) => {
     return {

@@ -1,5 +1,5 @@
 import { durationCalculationInMinutes } from "../../employee/utils";
-import { FreeAttendanceTypeParams } from "../attendance.interface";
+import type { FreeAttendanceTypeParams } from "../attendance.interface";
 import { AttendenceStatus } from "../attendance.model";
 import { createAttendance } from "../attendance.service";
 

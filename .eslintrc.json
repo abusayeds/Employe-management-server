@@ -47,6 +47,7 @@
     "@typescript-eslint/no-unsafe-argument": "off" /* allow unsafe arguments */,
     "@typescript-eslint/no-base-to-string": "off",
     "@typescript-eslint/await-thenable": "off",
+    "@typescript-eslint/no-floating-promises": "off",
 
     /* ---- Import rules ---- */
     "import/order": [

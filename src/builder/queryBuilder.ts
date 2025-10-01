@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { FilterQuery, Query } from "mongoose";
+import type { FilterQuery, Query } from "mongoose";
 class queryBuilder<T> {
   public modelQuery: Query<T[], T>;
   public query: Record<string, unknown>;
@@ -9,11 +9,8 @@ class queryBuilder<T> {
   }
   search(searchableFields: Array<keyof T>): this {
     const searchTerm = this.query.searchTerm;
-    if (typeof searchTerm === 'string') {
-      const keywords: string[] = searchTerm
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean);
+    if (typeof searchTerm === "string") {
+      const keywords: string[] = searchTerm.trim().split(/\s+/).filter(Boolean);
       if (keywords.length > 0) {
         const andConditions = keywords.map((keyword: string) => ({
           $or: searchableFields.map((field: keyof T) => ({
@@ -37,14 +34,12 @@ class queryBuilder<T> {
   }
 
   sort() {
-    const sort =
-      (this?.query?.sort as string)?.split(",")?.join(" ") || "-createdAt";
-    this.modelQuery = this.modelQuery.sort(sort as string);
+    const sort = (this?.query?.sort as string)?.split(",")?.join(" ") || "-createdAt";
+    this.modelQuery = this.modelQuery.sort(sort);
     return this;
   }
   fields() {
-    const fields =
-      (this?.query?.fields as string)?.split(",")?.join(" ") || "-__v";
+    const fields = (this?.query?.fields as string)?.split(",")?.join(" ") || "-__v";
     this.modelQuery = this.modelQuery.select(fields);
     return this;
   }
@@ -52,7 +47,7 @@ class queryBuilder<T> {
     const searchTerm = this.query?.searchTerm;
     const sort = this.query?.sort;
     const filterKeys = Object.keys(this.query || {}).filter(
-      (key) => !["searchTerm", "sort", "limit", "page", "fields"].includes(key)
+      (key) => !["searchTerm", "sort", "limit", "page", "fields"].includes(key),
     );
     let totalData;
     if (!searchTerm && !sort && filterKeys.length === 0) {
@@ -81,8 +76,8 @@ class queryBuilder<T> {
   }): {
     totalPage: number;
     currentPage: number;
-    prevPage: number
-    nextPage: number
+    prevPage: number;
+    nextPage: number;
     totalData: number;
   } {
     const totalPage = Math.ceil(totalData / limit) || 1;

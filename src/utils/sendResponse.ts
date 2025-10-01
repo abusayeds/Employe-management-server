@@ -1,5 +1,6 @@
-import { Response } from "express";
-import { TResponse } from "../interface/global.interface";
+import type { Response } from "express";
+
+import type { TResponse } from "../interface/global.interface";
 
 const sendResponse = <T>(res: Response, data: TResponse<T>) => {
   res.status(data.statusCode).json({
