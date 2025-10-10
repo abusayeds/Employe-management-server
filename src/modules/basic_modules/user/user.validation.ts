@@ -42,15 +42,18 @@ const registerUserValidation = z.object({
 });
 const updateUserValidation = z.object({
   body: z.object({
-    name: z.string({
-      required_error: "name is required!",
-      invalid_type_error: "name must be a string",
-    }).optional(),
-    image: z.string({
-      required_error: "name is required!",
-      invalid_type_error: "name must be a string",
-    }).optional(),
-
+    name: z
+      .string({
+        required_error: "name is required!",
+        invalid_type_error: "name must be a string",
+      })
+      .optional(),
+    image: z
+      .string({
+        required_error: "name is required!",
+        invalid_type_error: "name must be a string",
+      })
+      .optional(),
   }),
 });
 const resetPassWordValidation = z.object({
@@ -74,6 +77,5 @@ export const userValidation = {
   registerUserValidation,
   loginValidation,
   resetPassWordValidation,
-  updateUserValidation
-
-}
+  updateUserValidation,
+};

@@ -1,7 +1,7 @@
 // import mongoose from "mongoose";
 // import { IErrorResponse } from "../interface/error";
 
-import { TErrorSoureces, TGenericErrorResponse } from "../interface/error";
+import type { TErrorSoureces, TGenericErrorResponse } from "../interface/error";
 
 // const handlerDuplicateError = (
 //   err: mongoose.Error.ValidationError,
@@ -21,15 +21,15 @@ import { TErrorSoureces, TGenericErrorResponse } from "../interface/error";
 
 const handleDuplicateError = (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  err: any): TGenericErrorResponse => {
-
+  err: any,
+): TGenericErrorResponse => {
   const match = err.message.match(/"([^"]*)"/);
   const extractedMessage = match && match[1];
   const errorSoures: TErrorSoureces = [
     {
-      path: '',
+      path: "",
       message: `${extractedMessage} is already exists`,
-    }
+    },
   ];
 
   const statusCode = 400;

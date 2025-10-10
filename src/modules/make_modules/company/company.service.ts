@@ -93,7 +93,7 @@ const companyListDB = async (user_id: string, userRole: string, query: Record<st
     findQuery.collaborator_id = user_id;
   }
   const allCompanyQuery = new queryBuilder(
-    CompanyModel.find(findQuery).select("-isBranch -updatedAt -createdAt -_id").populate("user_id"),
+    CompanyModel.find(findQuery).select("-isBranch -updatedAt -_id").populate("user_id"),
     query,
   )
     .search(compamySearchField)
@@ -126,7 +126,7 @@ const companyListDB = async (user_id: string, userRole: string, query: Record<st
       address: company?.address,
       weekEnd: company?.weekEnd,
       collaborator_id: company?.collaborator_id,
-      createdAt: user.createdAt,
+      createdAt: user?.createdAt,
     };
   });
   return {

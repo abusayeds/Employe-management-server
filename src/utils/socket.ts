@@ -1,7 +1,9 @@
-/* eslint-disable no-console */
-import { Server as HttpServer } from "http";
-import jwt, { JwtPayload } from "jsonwebtoken";
-import { Socket, Server as SocketIOServer } from "socket.io";
+import type { Server as HttpServer } from "http";
+
+import type { JwtPayload } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
+import type { Socket, Server as SocketIOServer } from "socket.io";
+
 import { JWT_SECRET_KEY } from "../config";
 let io: SocketIOServer;
 
@@ -23,8 +25,8 @@ export const initSocketIO = async (server: HttpServer): Promise<void> => {
 
   io.on("connection", (socket: Socket) => {
     const token = socket.handshake.query.token as string;
-    const decoded = jwt.verify(token, JWT_SECRET_KEY as string) as JwtPayload
-    console.log("Socket just connected:", decoded?.user)
+    const decoded = jwt.verify(token, JWT_SECRET_KEY as string) as JwtPayload;
+    console.log("Socket just connected:", decoded?.user);
 
     // Listen for messages from the client
     socket.on("clientMessage", (message: string) => {

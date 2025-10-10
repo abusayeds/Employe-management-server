@@ -1,6 +1,5 @@
 import express from "express";
 
-
 import { managementController } from "./management.controller";
 
 const router = express.Router();

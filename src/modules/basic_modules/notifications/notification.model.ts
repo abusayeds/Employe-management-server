@@ -1,6 +1,7 @@
 import mongoose, { Schema } from "mongoose";
+
+import type { TNotification } from "./notification.interface";
 import { roleValues } from "../../../utils/role";
-import { TNotification } from "./notification.interface";
 const NotificationSchema: Schema = new Schema<TNotification>(
   {
     notify_to: {
@@ -11,7 +12,7 @@ const NotificationSchema: Schema = new Schema<TNotification>(
     company_id: { type: Schema.Types.ObjectId, ref: "User" },
     content: { type: String },
     title: { type: String },
-    details: { type: String, },
+    details: { type: String },
     is_read: { type: Boolean, default: false },
   },
   { timestamps: true },

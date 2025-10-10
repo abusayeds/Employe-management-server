@@ -1,15 +1,7 @@
-
-
-import {
-  blue,
-  green,
-  magenta,
-  red,
-  yellow,
-  yellowBright
-} from "colorette";
-import { NextFunction, Request, Response } from "express";
 import path from "path";
+
+import { blue, green, magenta, red, yellow, yellowBright } from "colorette";
+import type { NextFunction, Request, Response } from "express";
 import { createLogger, format, transports } from "winston";
 import DailyRotateFile from "winston-daily-rotate-file";
 
@@ -19,7 +11,7 @@ export const logger = createLogger({
     format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
     format.errors({ stack: true }),
     format.splat(),
-    format.json()
+    format.json(),
   ),
   transports: [
     // Write all logs with level `error` and below to `error.log`
@@ -58,7 +50,6 @@ export const logHttpRequests = (req: Request, res: Response, next: NextFunction)
       if (method === "GET") {
         return green(method); // Successful responses
       } else if (method === "POST") {
-
         return blue(method); // Client errors
       } else if (method === "PATCH") {
         return yellow(method); // Server errors

@@ -1,7 +1,8 @@
 import express from "express";
+
+import { quotesController } from "./quotes.controller";
 import { authMiddleware } from "../../../middlewares/auth";
 import { role } from "../../../utils/role";
-import { quotesController } from "./quotes.controller";
 
 const router = express.Router();
 router.post("/create", authMiddleware(role.super_admin), quotesController.createQuote);

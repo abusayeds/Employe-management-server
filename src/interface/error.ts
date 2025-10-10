@@ -13,15 +13,14 @@
 //   statusCode: number;
 //   message: string
 //   errorSoures : TErrorSoureces
-  
+
 // }
 export type TErrorSoureces = {
   path: string | number;
   message: string;
 }[];
-export type TGenericErrorResponse ={
+export type TGenericErrorResponse = {
   statusCode: number;
-  message: string
-  errorSoures : TErrorSoureces
-  
-}
+  message: string;
+  errorSoures: TErrorSoureces;
+};

@@ -2,16 +2,17 @@
 // Import the 'express' module
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import express, { Application, NextFunction, Request, Response } from "express";
-import globalErrorHandler from "./middlewares/globalErrorHandler";
-import notFound from "./middlewares/notFound";
+import type { Application, NextFunction, Request, Response } from "express";
+import express from "express";
 
 import { logger, logHttpRequests } from "./logger/logger";
+import globalErrorHandler from "./middlewares/globalErrorHandler";
+import notFound from "./middlewares/notFound";
 import { paymentController } from "./modules/basic_modules/payment/payment.controller";
 import router from "./routes";
 
 const app: Application = express();
-app.use('/stripe/webhook', express.raw({ type: "application/json" }), paymentController.webhook);
+app.use("/stripe/webhook", express.raw({ type: "application/json" }), paymentController.webhook);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -70,7 +71,6 @@ app.get("/payment-cancel", (req: Request, res: Response) => {
 app.all("*", notFound);
 app.use(globalErrorHandler);
 
-
 // Log errors
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   logger.error(`Error occurred: ${err.message}`, { stack: err.stack });
@@ -78,7 +78,3 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
 });
 
 export default app;
-
-
-
-

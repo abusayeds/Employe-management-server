@@ -1,8 +1,7 @@
-import mongoose from "mongoose";
-import { TErrorSoureces, TGenericErrorResponse } from "../interface/error";
-const hendelCastError = (
-  err: mongoose.Error.CastError
-): TGenericErrorResponse => {
+import type mongoose from "mongoose";
+
+import type { TErrorSoureces, TGenericErrorResponse } from "../interface/error";
+const hendelCastError = (err: mongoose.Error.CastError): TGenericErrorResponse => {
   const errorSoures: TErrorSoureces = [
     {
       path: err.path,

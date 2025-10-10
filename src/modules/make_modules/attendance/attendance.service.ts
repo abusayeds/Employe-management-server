@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable no-unused-vars */
 import moment from "moment";
 import type { Types } from "mongoose";
 import cron from "node-cron";
@@ -13,11 +15,13 @@ import type {
   UpdateFirstCheckInParams,
 } from "./attendance.interface";
 import { Attendance, AttendenceStatus } from "./attendance.model";
+import AppError from "../../../errors/AppError";
 import { UserModel } from "../../basic_modules/user/user.model";
 import type { TEmployee, WeekDay } from "../employee/employee.interface";
 import { durationCalculationInMinutes, monthRange, todayFromStartToEnd } from "../employee/utils";
 import { EventOrHolidayModel } from "../eventOrHoliday/eventOrHoliday.model";
 import { LeaveRequestModel } from "../leaveRequest/leaveRequest.model";
+import { checkTodaysLeave } from "../leaveRequest/leaveRequest.service";
 import { handleFreeAttendance } from "./services/free-attendance.service";
 import { handleIntensiveAttendance } from "./services/intensive-attendance.service";
 import {
@@ -25,9 +29,7 @@ import {
   splitShiftTimeCalculation,
   splitShiftValidator,
 } from "./services/split-attendance.service";
-import AppError from "../../../errors/AppError";
 import { EmployeeModel } from "../employee/employee.model";
-import { checkTodaysLeave } from "../leaveRequest/leaveRequest.service";
 
 export async function createAttendance({
   employee,

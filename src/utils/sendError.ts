@@ -1,17 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-
-import { Response } from "express";
+import type { Response } from "express";
 
 type ErrorData = {
   [key: string]: any;
 };
 
-const sendError = (
-  res: Response,
-  statusCode: number,
-  errorData: ErrorData,
-): void => {
+const sendError = (res: Response, statusCode: number, errorData: ErrorData): void => {
   res.status(statusCode).send({
     success: false,
     ...errorData,

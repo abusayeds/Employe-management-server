@@ -1,10 +1,13 @@
 /* eslint-disable no-undef */
 /* eslint-disable no-unused-vars */
-import { Request } from "express";
-import createHttpError from "http-errors";
-import multer, { FileFilterCallback } from "multer";
 import path from "path";
-import { v4 as uuidv4 } from 'uuid';
+
+import type { Request } from "express";
+import createHttpError from "http-errors";
+import type { FileFilterCallback } from "multer";
+import multer from "multer";
+import { v4 as uuidv4 } from "uuid";
+
 import { max_file_size, UPLOAD_FOLDER } from "../config";
 const UPLOAD_PATH = UPLOAD_FOLDER || "public/images";
 const MAX_FILE_SIZE = Number(max_file_size) || 5 * 1024 * 1024;
@@ -39,17 +42,12 @@ const storage = multer.diskStorage({
     file: Express.Multer.File,
     cb: (error: Error | null, filename: string) => void,
   ) {
-
     const fileName = uuidv4() + path.extname(file.originalname);
     cb(null, fileName);
   },
 });
 
-const fileFilter = (
-  req: Request,
-  file: Express.Multer.File,
-  cb: FileFilterCallback,
-) => {
+const fileFilter = (req: Request, file: Express.Multer.File, cb: FileFilterCallback) => {
   const extName = path.extname(file.originalname).toLocaleLowerCase();
   const isAllowedFileType = ALLOWED_FILE_TYPES.includes(extName);
   if (!isAllowedFileType) {
