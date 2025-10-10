@@ -7,7 +7,7 @@ import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
 
-const createAttendance = catchAsync(async (req: any, res: Response) => {
+const createAttendance = catchAsync(async (req: Request, res: Response) => {
   const body = req.body;
 
   const user = req.user;
@@ -21,7 +21,7 @@ const createAttendance = catchAsync(async (req: any, res: Response) => {
     throw new AppError(400, "User Information not provided!");
   }
   const result = await attendanceService.checkAttendance({
-    userId: user._id,
+    userId: user._id.toString(),
     location: body.location,
     remarks: body.remarks,
   });

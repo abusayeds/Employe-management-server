@@ -1,54 +1,44 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { NextFunction, Request, Response } from "express";
+import type { Request, Response, NextFunction } from "express";
 import httpStatus from "http-status";
 import jwt from "jsonwebtoken";
+
 import AppError from "../errors/AppError";
 import { UserModel } from "../modules/basic_modules/user/user.model";
-import { TRole } from "../utils/role";
-
-interface AuthRequest extends Request {
-  user?: jwt.JwtPayload | string;
-}
-
+import type { TRole } from "../utils/role";
 
 export const authMiddleware = (...requiredRoles: TRole[]) => {
-  return (req: AuthRequest, res: Response, next: NextFunction) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      throw new AppError(httpStatus.BAD_REQUEST,
-        "No token provided or invalid format.",
-      );
-    }
-    const token = authHeader.split(" ")[1];
-    try {
-      const decoded: any = jwt.verify(token, process.env.JWT_SECRET_KEY as string);
-      const user = UserModel.findById(decoded.user._id).select("-password -isVerify");
-      if (!user) {
-        throw new AppError(httpStatus.UNAUTHORIZED,
-          "User not found or unauthorized.",
-        );
-      }
-      const role = decoded.user.role
-      if (requiredRoles && !requiredRoles.includes(role)) {
-        throw new AppError(httpStatus.UNAUTHORIZED,
-          `You are not authorized to access this route.`,
-        );
-        // USer Verify --> IF user exist in database --> Request user on decoded token
 
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return next(new AppError(httpStatus.BAD_REQUEST, "No token provided or invalid format."));
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    try {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY as string) as {
+        user: { _id: string; role: TRole };
+      };
+
+      const user = await UserModel.findById(decoded.user._id).select("-password -isVerify");
+
+      if (!user) {
+        return next(new AppError(httpStatus.UNAUTHORIZED, "User not found or unauthorized."));
       }
-      req.user = decoded.user;
+
+      if (requiredRoles.length && !requiredRoles.includes(user.role)) {
+        return next(new AppError(httpStatus.FORBIDDEN, "You are not authorized."));
+      }
+
+      req.user = user; // Now it's typed correctly
+
       next();
-    } catch (error) {
-      throw new AppError(400,
-        `Invalid token!`,
-      );
+    } catch (err) {
+      return next(new AppError(httpStatus.UNAUTHORIZED, "Invalid token!"));
     }
   };
 };
-
-
-
-
 
 // import { Request, Response, NextFunction } from "express";
 // import jwt from "jsonwebtoken";
@@ -90,6 +80,3 @@ export const authMiddleware = (...requiredRoles: TRole[]) => {
 //     }
 //   };
 // };
-
-
-
