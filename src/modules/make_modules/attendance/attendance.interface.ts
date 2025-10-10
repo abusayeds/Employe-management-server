@@ -28,11 +28,12 @@ export type TAttendance = {
   location: string;
   is_accepted: boolean;
   remark: string;
-  created_at: Date;
-  updated_at: Date;
+  createdAt: Date;
+  updatedAt: Date;
 };
 
 export type AttendanceParams = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   employee: any;
   firstCurrentTime?: string;
   secondCurrentTime?: string;

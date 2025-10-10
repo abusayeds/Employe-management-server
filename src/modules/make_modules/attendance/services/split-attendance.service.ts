@@ -120,7 +120,7 @@ export async function createOrUpdateSecondCheckOut({
     attendance.location = location;
     attendance.remark = remarks;
     attendance.is_accepted = true;
-    attendance.updated_at = new Date();
+    attendance.updatedAt = new Date();
 
     await attendance.save();
     return attendance;

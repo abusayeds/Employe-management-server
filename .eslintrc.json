@@ -38,7 +38,7 @@
     "@typescript-eslint/no-empty-function": ["warn"],
 
     /* ---- TypeScript safety (optional, can be disabled if you want `any`) ---- */
-    "@typescript-eslint/no-explicit-any": "off" /* allow any */,
+    // "@typescript-eslint/no-explicit-any": "off" /* allow any */,
     "@typescript-eslint/no-unsafe-member-access": "off" /* allow unsafe property access */,
     "@typescript-eslint/no-unsafe-assignment": "off" /* allow assigning any type */,
     "@typescript-eslint/no-unsafe-call": "off" /* allow calling any */,

@@ -6,6 +6,7 @@ import type {
   AttendanceInformationUpdateParams,
   CheckLeaveParams,
   CreateAttendanceParams,
+  TAttendance,
   TimeCalculationOutput,
   TimeCalculationParams,
   TimeInfoReturnType,
@@ -14,7 +15,7 @@ import type {
 import { Attendance, AttendenceStatus } from "./attendance.model";
 import { UserModel } from "../../basic_modules/user/user.model";
 import type { TEmployee, WeekDay } from "../employee/employee.interface";
-import { durationCalculationInMinutes, todayFromStartToEnd } from "../employee/utils";
+import { durationCalculationInMinutes, monthRange, todayFromStartToEnd } from "../employee/utils";
 import { EventOrHolidayModel } from "../eventOrHoliday/eventOrHoliday.model";
 import { LeaveRequestModel } from "../leaveRequest/leaveRequest.model";
 import { handleFreeAttendance } from "./services/free-attendance.service";
@@ -114,7 +115,7 @@ export function createAutoMaticAbsentAttendanceBatch(
     const shiftName = employee.work_shift?.shiftName || "Regular";
     const isWeekend = employee.weekEnd.includes(currentDay);
 
-    const employeeAttendances: any[] = [];
+    const employeeAttendances: unknown[] = [];
 
     const empId = employee.user_id?.toString();
     // Priority: LEAVE > WEEKEND > SPLIT > ABSENT
@@ -246,7 +247,7 @@ export async function createOrUpdateFirstCheckIn({
     attendance.location = location;
     attendance.remark = remarks;
     attendance.is_accepted = true;
-    attendance.updated_at = new Date();
+    attendance.updatedAt = new Date();
     await attendance.save();
 
     return attendance;
@@ -546,6 +547,52 @@ async function insertAbsentLeaveAndWeekandsRegularly() {
   );
   await Attendance.insertMany(result, { ordered: false });
 }
+
+async function attendanceCharts({
+  companyId,
+  dateRange,
+}: {
+  companyId: Types.ObjectId | string;
+  dateRange: number;
+}) {
+  console.log(dateRange);
+  const month = moment().format("MMMM");
+  // console.log(month);
+  const { startOfMonth, endOfMonth } = monthRange(month);
+  const employeeCount = await EmployeeModel.countDocuments({ company_id: companyId });
+  const attendances = await Attendance.find({
+    company_id: companyId,
+    createdAt: {
+      $gte: startOfMonth,
+      $lte: endOfMonth,
+    },
+  })
+    .sort({ createdAt: -1 })
+    .lean() // Convert to plain JavaScript object for better performance
+    .limit(30);
+  // const percentage = 0;
+  const attendancePercentage: Map<string, { present: number; percentage: number }> = new Map();
+  attendances.forEach((item: TAttendance) => {
+    const attendanceInfo = item.attendance[0]; // first record of the day
+    const dateKey = `${item.createdAt.getDate()?.toString()}-${item.createdAt.getMonth()?.toString()}-${item.createdAt.getFullYear()?.toString()}`;
+    if (!dateKey) {
+      return;
+    }
+    // Get existing record or initialize
+    const current = attendancePercentage.get(dateKey) || { present: 0, percentage: 0 };
+    // Count present
+    if (attendanceInfo?.type === AttendenceStatus.PRESENT) {
+      current.present += 1;
+      current.percentage = (current.present / employeeCount) * 100;
+    }
+
+    attendancePercentage.set(dateKey, current);
+  });
+  return attendancePercentage;
+}
+
+// attendanceCharts({ companyId: "68ba7f98ae88e05439cb89ce", dateRange: 30 });
 export const attendanceService = {
   checkAttendance,
+  attendanceCharts,
 };
