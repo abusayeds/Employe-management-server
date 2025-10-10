@@ -7,7 +7,7 @@ import { role } from "../../../utils/role";
 const router = express.Router();
 router.get(
   "/all-subscriptions",
-  authMiddleware(role.company_owner),
+  authMiddleware(role.company_owner, role.super_admin),
   subscriptionController.allSubscriptions,
 );
 router.put(

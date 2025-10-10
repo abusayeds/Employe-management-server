@@ -3,16 +3,13 @@ import { QuoteModel } from "./quotes.model";
 import AppError from "../../../errors/AppError";
 
 const createQuote = async (payload: TQuote) => {
-  const existingQuote = await QuoteModel.findOne({
-    day: payload.day,
-  });
-
+  const existingQuote = await QuoteModel.findOne({ day: payload.day });
   if (existingQuote) {
     throw new AppError(400, "A quote for this day already exists.");
   }
-  if (!payload.logo || !payload.logo.startsWith("/images/")) {
-    throw new AppError(400, "Logo must start with /images");
-  }
+  // if (!payload.logo || !payload.logo.startsWith("/images/")) {
+  //   throw new AppError(400, "Logo must start with /images");
+  // }
   const created = await QuoteModel.create(payload);
   return created;
 };

@@ -6,10 +6,11 @@ import type { TAttendanceRequest } from "./attendance.interface";
 const AttendanceRequestSchema: Schema = new Schema<TAttendanceRequest>(
   {
     company_id: { type: Schema.Types.ObjectId, required: true, ref: "User" },
-    branch_id: { type: Schema.Types.ObjectId, required: true, ref: "User" },
+    branch_id: { type: Schema.Types.ObjectId, ref: "User" },
     employee_id: { type: Types.ObjectId, required: true, ref: "User" },
     attendance_id: { type: Types.ObjectId, required: true, ref: "Attendance" },
     type: { type: String, enum: Object.values(AttendenceStatus), required: true },
+    which_shift: { type: String },
   },
   {
     timestamps: true,

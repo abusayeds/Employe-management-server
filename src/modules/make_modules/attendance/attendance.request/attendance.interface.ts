@@ -10,5 +10,6 @@ export type TAttendanceRequest = {
   branch_id: Types.ObjectId;
   employee_id: Types.ObjectId | IUser;
   attendance_id: Types.ObjectId | TAttendance;
+  which_shift?: string;
   type: AttendenceStatus;
 };

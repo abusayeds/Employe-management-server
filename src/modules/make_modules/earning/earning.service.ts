@@ -14,18 +14,23 @@ const getEarningHistoryDB = async (
   if (creator_role === role.super_admin) {
     const earningQuery = new queryBuilder(EarningModel.find({ role: creator_role }), query)
       .search(earningSearchField)
-      .sort();
+      .populate(["company_id", "collaborator_id", "purchasePlan_id"])
+      .sort() as any;
+
     const { totalData } = await earningQuery.paginate(EarningModel.find({ role: creator_role }));
+
     const allEarning = await earningQuery.modelQuery.exec();
     const pagination = earningQuery.calculatePagination({
       totalData,
       currentPage,
       limit,
     });
-    const totalAmount = allEarning.reduce((acc, earning) => acc + earning.amount, 0);
+    const totalAmount = allEarning.reduce((acc: any, earning: any) => acc + earning.amount, 0);
     const data = {
       totalAmount,
-      withdrawable_amount: "comming soon !",
+      income: 0,
+      balance: 0,
+      withdrawable_amount: 0,
       allEarning,
     };
     return {
