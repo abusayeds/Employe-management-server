@@ -72,14 +72,9 @@ const allRequest = catchAsync(async (req: any, res) => {
   let result: any;
   if (userRole === role.inspector) {
     const ins: IUser | null = await UserModel.findById(id);
-    // console.log(ins.company_id);
     if (!ins) {
-      throw new AppError(500, "Internal Server Error");
+      throw new AppError(httpStatus.NOT_FOUND, "inspector not found");
     }
-    if (!ins.company_id) {
-      throw new AppError(500, "Internal Server Error");
-    }
-
     result = await leaveRequestService.allRequestDB(ins.company_id, userRole, req.query);
   } else {
     result = await leaveRequestService.allRequestDB(id, userRole, req.query);

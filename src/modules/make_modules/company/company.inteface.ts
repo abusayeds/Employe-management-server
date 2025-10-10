@@ -8,13 +8,14 @@ export type TCompany = {
   collaborator_id?: Types.ObjectId | null;
   admin_id?: Types.ObjectId | null;
   user_id: Types.ObjectId | IUser;
-  description: string;
+  description?: string;
   attachement: string[];
   name: string;
   weekEnd: WeekDay[];
   representative_name: string;
   address: string;
   cif: string;
+  phone_number: string;
   commission_range: number;
   companyLogo: string;
   isDeleted?: boolean;

@@ -20,7 +20,8 @@ const CompanySchema = new Schema<TCompany>(
     companyLogo: {
       type: String,
     },
-    description: { type: String, required: [true, "Description is required"] },
+    // edit by janardhan
+    description: { type: String, required: [false, "Description is required"] },
     weekEnd: {
       type: [String],
       enum: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
@@ -38,6 +39,7 @@ const CompanySchema = new Schema<TCompany>(
     representative_name: { type: String, required: [true, "Representative name is required"] },
     address: { type: String, required: [true, "Address is required"] },
     cif: { type: String, required: [true, "CIF is required"] },
+    phone_number: { type: String, required: [true, "Phone number is required"] },
     commission_range: {
       type: Number,
     },

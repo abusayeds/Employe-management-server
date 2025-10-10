@@ -91,6 +91,19 @@ class queryBuilder<T> {
       totalData,
     };
   }
+  // ✅ New populate method added
+  populate(
+    populateFields: string | string[] | Record<string, unknown> | Record<string, unknown>[],
+  ) {
+    if (Array.isArray(populateFields)) {
+      populateFields.forEach((field) => {
+        this.modelQuery = this.modelQuery.populate(field as string);
+      });
+    } else {
+      this.modelQuery = this.modelQuery.populate(populateFields as string);
+    }
+    return this;
+  }
 }
 
 export default queryBuilder;

@@ -7,6 +7,7 @@ import { NotificationRoutes } from "../modules/basic_modules/notifications/notif
 import { SubscriptionRoutes } from "../modules/basic_modules/subscription/sunscription.route";
 import { UserRoutes } from "../modules/basic_modules/user/user.route";
 import { AnnouncementRoutes } from "../modules/make_modules/announcement/announcement.route";
+import { attendanceRequestRoutes } from "../modules/make_modules/attendance/attendance.request/attendance.request.route";
 import { attendanceRoutes } from "../modules/make_modules/attendance/attendance.route";
 import { BranchRoutes } from "../modules/make_modules/branch/branch.route";
 import { CollaboratorRoutes } from "../modules/make_modules/collaborator/collaborator.route";
@@ -43,6 +44,7 @@ const routeMappings: { path: string; handler: Router }[] = [
   { path: "plan", handler: PurchasePlanRoutes },
   { path: "earning", handler: earningRoutes },
   { path: "", handler: commonRoutes },
+  { path: "attendance-request", handler: attendanceRequestRoutes },
 ];
 
 // Loop and register

@@ -202,16 +202,17 @@ const updateUser = catchAsync(async (req: Request, res: Response) => {
   if (userRole === role.inspector) {
     req.body.inspectorName = req.body.name;
   }
+  console.log(req.body);
   if (req.body.image && !req.body.image.startsWith("/images")) {
     throw new AppError(httpStatus.BAD_REQUEST, "invalid image path");
   }
+  await userService.updateUserDB(req.body, userRole, userId);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: "profile  update successfully.",
     data: null,
   });
-  await userService.updateUserDB(req.body, userRole, userId);
 });
 
 const myProfile = catchAsync(async (req: Request, res: Response) => {

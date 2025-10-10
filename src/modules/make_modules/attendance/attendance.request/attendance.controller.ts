@@ -1,0 +1,50 @@
+import httpStatus from "http-status";
+
+import { attendanceRequestService } from "./attendance.request.service";
+import AppError from "../../../../errors/AppError";
+import catchAsync from "../../../../utils/catchAsync";
+import { role } from "../../../../utils/role";
+import sendResponse from "../../../../utils/sendResponse";
+import type { IUser } from "../../../basic_modules/user/user.interface";
+import { UserModel } from "../../../basic_modules/user/user.model";
+
+const createAttendanceRequest = catchAsync(async (req: any, res) => {
+  const employee_id = req.user._id;
+  const result = await attendanceRequestService.createAttendanceRequestDB(employee_id, req.body);
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Request send !",
+    data: result,
+  });
+});
+
+const allAttendanceRequest = catchAsync(async (req: any, res) => {
+  const id = req.user._id;
+  const userRole = req?.user?.role;
+  let result: any;
+  if (userRole === role.inspector) {
+    const ins: IUser | null = await UserModel.findById(id);
+    if (!ins) {
+      throw new AppError(httpStatus.NOT_FOUND, "inspector not found");
+    }
+    result = await attendanceRequestService.allAttendanceRequestDB(
+      ins.company_id,
+      userRole,
+      req.query,
+    );
+  } else {
+    result = await attendanceRequestService.allAttendanceRequestDB(id, userRole, req.query);
+  }
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Attendance request  list retrieved successfully",
+    pagination: result.pagination,
+    data: result.data,
+  });
+});
+export const attendanceRequestController = {
+  createAttendanceRequest,
+  allAttendanceRequest,
+};

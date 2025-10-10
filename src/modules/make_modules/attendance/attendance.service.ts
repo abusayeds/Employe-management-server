@@ -378,7 +378,7 @@ async function checkAttendance({
     start_date: { $lte: currentDate },
     end_date: { $gte: currentDate },
   });
-
+  console.log(holidays);
   const checkLeaves = await checkEmployeeLeave({
     company_id,
     branch_id,
@@ -404,6 +404,7 @@ async function checkAttendance({
       });
     }
     if (holidays) {
+      console.log(holidays);
       return await createAttendance({
         employee,
         currentTime,

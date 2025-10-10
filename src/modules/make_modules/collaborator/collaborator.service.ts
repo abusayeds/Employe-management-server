@@ -85,7 +85,7 @@ const allCollaboratorsDB = async (query: Record<string, unknown>) => {
     UserModel.find({ isDeleted: false, role: role.collaborator }),
   );
   const allCollaborators: IUser[] = await collaboratorQuery.modelQuery.exec();
-
+  console.log(allCollaborators);
   const collaborators = await Promise.all(
     allCollaborators.map(async (colla: IUser) => {
       // console.log(colla);
@@ -100,6 +100,7 @@ const allCollaboratorsDB = async (query: Record<string, unknown>) => {
         name: collaboratorData.name,
         email: colla.email,
         registeredCompany,
+        commission_range: collaboratorData.commission_range,
         phone: colla.phone_number || "N/A",
         total_balance: collaboratorData.total_balance || 0,
       };

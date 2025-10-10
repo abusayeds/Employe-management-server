@@ -13,4 +13,11 @@ router.post(
   attendanceController.createAttendance,
 );
 
+router.get(
+  "/check",
+  authMiddleware(role.employee),
+  (req, res, next) => chechAttendance(req, next),
+  attendanceController.createAttendance,
+);
+
 export const attendanceRoutes = router;
