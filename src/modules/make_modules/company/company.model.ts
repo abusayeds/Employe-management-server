@@ -55,3 +55,4 @@ const CompanySchema = new Schema<TCompany>(
 );
 
 export const CompanyModel = model<TCompany>("Company", CompanySchema);
+CompanySchema.index({ isDeleted: 1, user_id: 1 });

@@ -7,4 +7,5 @@ export const work_Shift = {
   intensive: "intensive",
   split: "split",
 };
+
 export const employeeSearchField: Array<keyof TEmployee> = ["name", "address", "designation"];

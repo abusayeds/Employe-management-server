@@ -14,6 +14,8 @@ export type TSubscription = {
   name: TSubscriptionName;
   price: number;
   duration: number;
+  tag_line: string;
+  additional_info: string;
   employee_limit: number;
   per_employee_price: number;
   per_branch_price: number;

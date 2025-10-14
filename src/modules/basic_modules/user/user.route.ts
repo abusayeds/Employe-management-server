@@ -6,6 +6,19 @@ import { authMiddleware } from "../../../middlewares/auth";
 import zodValidation from "../../../middlewares/zodValidationHandler";
 import { role } from "../../../utils/role";
 const router = express.Router();
+
+router.put(
+  "/change-password",
+  authMiddleware(
+    role.super_admin,
+    role.inspector,
+    role.employee,
+    role.company_owner,
+    role.collaborator,
+    role.branch,
+  ),
+  userController.changePassword,
+);
 router.post("/create", authMiddleware(role.company_owner), userController.registerUser);
 router.post("/verify-otp", userController.verifyOTP);
 router.post("/login", userController.loginUser);
@@ -17,7 +30,7 @@ router.post(
   zodValidation(userValidation.resetPassWordValidation),
   userController.resetPassword,
 );
-router.post("/change-password", userController.changePassword);
+
 router.post(
   "/update",
   authMiddleware(

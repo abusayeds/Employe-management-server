@@ -20,6 +20,7 @@ import { LeavesRequestRoutes } from "../modules/make_modules/leaveRequest/leaveR
 import { PurchasePlanRoutes } from "../modules/make_modules/purchasePlan/purchase-plan.route";
 import { quotesRoutes } from "../modules/make_modules/quotes/quotes.route";
 import { superAdminRoutes } from "../modules/make_modules/super-admin/super-admin.route";
+import { withdrawRouter } from "../modules/make_modules/withdraw/withdraw.route";
 import { companyRoutes } from "./../modules/make_modules/company/company.route";
 
 const router = express.Router();
@@ -45,6 +46,7 @@ const routeMappings: { path: string; handler: Router }[] = [
   { path: "earning", handler: earningRoutes },
   { path: "", handler: commonRoutes },
   { path: "attendance-request", handler: attendanceRequestRoutes },
+  { path: "withdraws", handler: withdrawRouter },
 ];
 
 // Loop and register

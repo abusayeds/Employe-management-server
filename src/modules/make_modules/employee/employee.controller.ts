@@ -1,5 +1,5 @@
 /* eslint-disable import/order */
-import type { Request, Response } from "express";
+
 import httpStatus from "http-status";
 import moment from "moment";
 import type { Types } from "mongoose";
@@ -20,6 +20,7 @@ import { UserModel } from "../../basic_modules/user/user.model";
 import type { TBranch } from "../branch/branch.interface";
 import type { TCompany } from "../company/company.inteface";
 import { PurchasePlanModel } from "../purchasePlan/purchase-plan.model";
+import type { Request, Response } from "express";
 
 const createEmployee = catchAsync(async (req: any, res) => {
   const creator_id = req.user._id;
@@ -78,12 +79,31 @@ const createEmployee = catchAsync(async (req: any, res) => {
 const myEmployees = catchAsync(async (req: any, res) => {
   const company_id = req.user._id;
   const results = await employeeService.myEmployeesDB(req.query, company_id);
-  sendResponse(res, {
+  res.status(200).json({
     statusCode: httpStatus.OK,
     success: true,
     message: "Employees  list retrieved successfully",
     pagination: results.pagination,
     data: results.employees,
+    totalEmployees: results.totalEmployees,
+  });
+});
+const updateEmployee = catchAsync(async (req: Request, res: Response) => {
+  const employeeId = req.params.id;
+  if (!req.user) {
+    throw new AppError(400, "company id not provided!");
+  }
+  // const company_id = user?._id?.toString();
+  if (!employeeId) {
+    throw new AppError(400, "Employee id not provided!");
+  }
+  const results = await employeeService.updateEmployeeInfo(employeeId, req.body);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Employees  list retrieved successfully",
+    pagination: results.pagination,
+    data: { totalEmployees: results.totalEmployees, employees: results.employees },
   });
 });
 const getEmployeeRecordsById = catchAsync(async (req: Request, res: Response) => {
@@ -109,4 +129,5 @@ export const employeeController = {
   createEmployee,
   myEmployees,
   getEmployeeRecordsById,
+  updateEmployee,
 };

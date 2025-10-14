@@ -16,6 +16,11 @@ const BranchSchema: Schema = new Schema<TBranch>(
       ref: "User",
       required: [true, "Company ID is required"],
     },
+    manager_id: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: [true, "Manager is required"],
+    },
     company_id: {
       type: Schema.Types.ObjectId,
       ref: "User",

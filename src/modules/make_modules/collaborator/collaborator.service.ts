@@ -11,6 +11,7 @@ import { role } from "../../../utils/role";
 import type { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
 import { CompanyModel } from "../company/company.model";
+import { EarningModel } from "../earning/earning.model";
 
 const createColaboratorDB = async (payload: IUser, adminId: string) => {
   const session = await mongoose.startSession();
@@ -76,6 +77,130 @@ const updateColaboratorDB = async (
   };
 };
 
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+const getMonthlyEarningsByCollaborator = async ({
+  collaborator_id,
+  year,
+}: {
+  collaborator_id: string;
+  year: number;
+}) => {
+  const startOfYear = new Date(`${year}-01-01T00:00:00Z`);
+  const endOfYear = new Date(`${year + 1}-01-01T00:00:00Z`);
+
+  const earnings = await EarningModel.aggregate([
+    {
+      $match: {
+        collaborator_id: new mongoose.Types.ObjectId(collaborator_id),
+        createdAt: { $gte: startOfYear, $lt: endOfYear },
+      },
+    },
+    {
+      $group: {
+        _id: { month: { $month: "$createdAt" } },
+        totalEarning: { $sum: "$amount" },
+      },
+    },
+    {
+      $project: {
+        _id: 0,
+        month: "$_id.month",
+        totalEarning: 1,
+      },
+    },
+  ]);
+
+  // Create a map of month => earnings
+  const earningsMap = new Map<number, number>();
+  for (const entry of earnings) {
+    earningsMap.set(entry.month, entry.totalEarning);
+  }
+
+  // Build final result with all 12 months
+  const finalResult = Array.from({ length: 12 }, (_, i) => {
+    const monthIndex = i + 1; // MongoDB months are 1-indexed
+    return {
+      month: MONTH_NAMES[i],
+      totalEarning: earningsMap.get(monthIndex) || 0,
+    };
+  });
+
+  return finalResult;
+};
+const getCollaboratorSummary = async ({
+  collaborator_id,
+  year,
+}: {
+  collaborator_id: string;
+  year: number;
+}) => {
+  const registered_company = await CompanyModel.countDocuments({ collaborator_id });
+  const result = await CompanyModel.aggregate([
+    {
+      $match: {
+        collaborator_id: new mongoose.Types.ObjectId(collaborator_id),
+      },
+    },
+    {
+      $lookup: {
+        from: "purchaseplans", // 👈 must match MongoDB collection name (lowercase, plural by default)
+        localField: "_id",
+        foreignField: "company_id",
+        as: "subscriptions",
+      },
+    },
+    {
+      $unwind: {
+        path: "$subscriptions",
+        preserveNullAndEmptyArrays: true, // if you want to include companies without subscriptions
+      },
+    },
+    {
+      $project: {
+        company_name: "$name",
+        subscription_name: "$subscriptions.name",
+        price: "$subscriptions.price",
+        expiredDate: "$subscriptions.expiredDate",
+        isActive: {
+          $gte: ["$subscriptions.expiredDate", new Date()],
+        },
+      },
+    },
+  ]);
+
+  const collaboration_information = await CollaboratorModel.findOne({ user_id: collaborator_id });
+  console.log(collaboration_information);
+  const earnings = await getMonthlyEarningsByCollaborator({ collaborator_id, year });
+  return {
+    data: {
+      registered_company,
+      active_subscription: result.length,
+      collaboration_information,
+      earnings,
+    },
+    message: "collaborator summary retrived successfully!",
+  };
+};
+
+// const getCollaboratorWalletTransection = async ({collaborator_id}:{collaborator_id:string}){
+
+// }
+
+// getCollaboratorWalletTransection().then(res=>console.log(res))
 const allCollaboratorsDB = async (query: Record<string, unknown>) => {
   const collaboratorQuery = new queryBuilder(
     UserModel.find({ isDeleted: false, role: role.collaborator }).populate("collaborator"),
@@ -85,7 +210,7 @@ const allCollaboratorsDB = async (query: Record<string, unknown>) => {
     UserModel.find({ isDeleted: false, role: role.collaborator }),
   );
   const allCollaborators: IUser[] = await collaboratorQuery.modelQuery.exec();
-  console.log(allCollaborators);
+  // console.log(allCollaborators);
   const collaborators = await Promise.all(
     allCollaborators.map(async (colla: IUser) => {
       // console.log(colla);
@@ -94,10 +219,11 @@ const allCollaboratorsDB = async (query: Record<string, unknown>) => {
         isDeleted: false,
       }).populate("collaborator_id");
 
+      console.log(colla);
       const collaboratorData = colla.collaborator as TCollaborator;
       return {
         _id: colla._id,
-        name: collaboratorData.name,
+        name: collaboratorData?.name || "",
         email: colla.email,
         registeredCompany,
         commission_range: collaboratorData.commission_range,
@@ -126,4 +252,5 @@ export const CollaboratorService = {
   createColaboratorDB,
   allCollaboratorsDB,
   updateColaboratorDB,
+  getCollaboratorSummary,
 };

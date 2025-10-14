@@ -24,7 +24,7 @@ const createBranch = catchAsync(async (req: any, res) => {
   await checkEmailExists(email);
   req.body.role = role.branch;
   req.body.is_email_verified = true;
-  const result = await branchService.creteBranchDB(req.body, companyId);
+  const result = await branchService.createBranchDB(req.body, companyId);
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,

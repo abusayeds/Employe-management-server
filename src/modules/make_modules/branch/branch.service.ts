@@ -16,7 +16,7 @@ import type { TCompany } from "../company/company.inteface";
 import { CompanyModel } from "../company/company.model";
 import { EmployeeModel } from "../employee/employee.model";
 
-const creteBranchDB = async (payload: TBranch, company: string) => {
+const createBranchDB = async (payload: TBranch, company: string) => {
   const user = await UserModel.findById(company);
 
   const session = await mongoose.startSession();
@@ -162,7 +162,7 @@ const updateBranchDB = async (payload: TBranch, user_id: string, branch_id: Type
 // };
 
 export const branchService = {
-  creteBranchDB,
+  createBranchDB,
   singleBranch,
   branchDetailsDB,
   myBranchesDB,

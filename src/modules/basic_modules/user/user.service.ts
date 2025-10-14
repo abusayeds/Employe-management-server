@@ -66,7 +66,9 @@ const verifyOtpDB = async (email: string) => {
 };
 
 const loginDB = async (email: string, password: string) => {
-  const user = await UserModel.findOne({ email }).select("+password +is_email_verified");
+  const user = await UserModel.findOne({ email })
+    .select("+password +is_email_verified")
+    .populate("employee");
   if (!user) {
     throw new AppError(httpStatus.NOT_FOUND, "This account does not exist.");
   }
@@ -86,13 +88,14 @@ const loginDB = async (email: string, password: string) => {
 };
 
 const forgotPasswordDB = async (email: string) => {
-  const user = await UserModel.findOne({ email: email, is_email_verified: true });
+  const user = await UserModel.findOne({ email: email });
   if (!user) {
     throw new AppError(httpStatus.NOT_FOUND, "This account does not exist.");
   }
   const otp = generateOTP();
   await saveOTP(email, otp);
   await sendEmail(otp, email);
+  return otp;
 };
 const verifyForgotPasswordOtpDB = async (otp: string, email: string) => {
   const otpRecord = await OTPModel.findOne({ email });
@@ -135,7 +138,7 @@ const changePasswordDB = async (payload: any, email: string) => {
       "Please provide oldPassword, newPassword, and confirmPassword.",
     );
   }
-  const user = await UserModel.findOne({ email });
+  const user = await UserModel.findOne({ email }).select("+password");
   if (!user) {
     throw new AppError(httpStatus.NOT_FOUND, "User not found.");
   }
@@ -147,10 +150,13 @@ const changePasswordDB = async (payload: any, email: string) => {
   if (newPassword !== confirmPassword) {
     throw new AppError(httpStatus.BAD_REQUEST, "New password and confirm password do not match.");
   }
-  await UserModel.findOneAndUpdate({ email: email }, { password: newPassword }, { new: true });
+  //  const userInfo = await UserModel.findOneAndUpdate({ email: email }, { password: newPassword }, { new: true });
+  user.password = newPassword;
+  console.log(user);
+  await user.save();
 };
 
-const updateUserDB = async (payload: IUser, userRole: string, userId: string) => {
+const updateUserDB = async (payload: any, userRole: string, userId: string) => {
   const userExists: IUser | null = await findUserById(userId);
   if (!userExists) {
     throw new AppError(httpStatus.NOT_FOUND, "User not found.");
@@ -185,9 +191,17 @@ const updateUserDB = async (payload: IUser, userRole: string, userId: string) =>
     update = await BranchModel.findByIdAndUpdate(userExists.branch, { ...payload }, { new: true });
     successMessage = "Branch update successfully.";
   } else {
-    throw new AppError(httpStatus.BAD_REQUEST, "Please provide a valid user ID.");
+    console.log(payload);
+    update = await UserModel.findByIdAndUpdate(
+      userExists._id,
+      { ...payload },
+      { new: true, runValidators: true },
+    );
+    console.log(update);
+    successMessage = "Admin update successfully.";
+    // throw new AppError(httpStatus.BAD_REQUEST, "Please provide a valid user ID.");
   }
-  await UserModel.findByIdAndUpdate(userExists._id, { ...payload }, { new: true });
+  // await UserModel.findByIdAndUpdate(userExists._id, { ...payload }, { new: true });
 
   const { employee, collaborator, company, branch, ...userWithoutCandidateInfo } =
     update.toObject();

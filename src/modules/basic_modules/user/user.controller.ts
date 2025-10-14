@@ -104,7 +104,7 @@ const forgotPassword = catchAsync(async (req: Request, res: Response) => {
   if (!email) {
     throw new AppError(httpStatus.BAD_REQUEST, "Please provide an email.");
   }
-  await userService.forgotPasswordDB(email);
+  const otp = await userService.forgotPasswordDB(email);
   const token = jwt.sign({ email, forgot: "forgot" }, JWT_SECRET_KEY as string, {
     expiresIn: "7d",
   });
@@ -114,6 +114,7 @@ const forgotPassword = catchAsync(async (req: Request, res: Response) => {
     message: "OTP sent to your email. Please check!",
     data: {
       token: token,
+      otp,
     },
   });
 });

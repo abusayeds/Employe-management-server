@@ -1,17 +1,30 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import type { Request, Response } from "express";
 import httpStatus from "http-status";
 
 import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
 import { branchService } from "../branch/branch.service";
+import { CollaboratorService } from "../collaborator/collaborator.service";
 import { companyService } from "../company/company.service";
 import { superAdminService } from "../super-admin/super-admin.service";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const dashboard = catchAsync(async (req, res) => {
+const dashboard = catchAsync(async (req: Request, res: Response) => {
+  // console.log(req.user);
+  console.log(req.user);
+  let result = null;
   const year = Number(req.query.year);
-  const result = await superAdminService.superAdminDashboardDB(year);
+  if (req.user?.role === "collaborator" && req.user._id && year) {
+    console.log("Collaborator");
+    result = await CollaboratorService.getCollaboratorSummary({
+      collaborator_id: req.user._id?.toString(),
+      year,
+    });
+  } else {
+    result = await superAdminService.superAdminDashboardDB(year);
+  }
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,

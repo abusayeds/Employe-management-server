@@ -1,6 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable no-console */
-import type { Types } from "mongoose";
-import mongoose from "mongoose";
+import moment from "moment";
+import mongoose, { Types } from "mongoose";
 
 import { employeeSearchField } from "./employee.constant";
 import { type TEmployee } from "./employee.interface";
@@ -12,7 +13,9 @@ import type { TBranch } from "../branch/branch.interface";
 import type { TCompany } from "../company/company.inteface";
 import { ConversationModel } from "../conversation/conversation.model";
 import type { IUser } from "./../../basic_modules/user/user.interface";
-import { monthRange } from "./utils";
+import type { UpdateEmployeeDTO } from "./dto/updateEmployeeDto";
+import { calculateDuration, monthRange } from "./utils";
+import AppError from "../../../errors/AppError";
 
 const createEmployeeDB = async (payload: TCompany, creator_id: string) => {
   const session = await mongoose.startSession();
@@ -73,6 +76,7 @@ const myEmployeesDB = async (query: Record<string, unknown>, company_id: string)
     EmployeeModel.find({ company_id: company_id }),
   );
   const employees = (await employeeQuery.modelQuery.exec()) as TEmployee[];
+  const totalEmployees = await EmployeeModel.countDocuments({ company_id });
   const currentPage = Number(query?.page) || 1;
   const limit = Number(query.limit) || 10;
   const pagination = employeeQuery.calculatePagination({
@@ -89,16 +93,16 @@ const myEmployeesDB = async (query: Record<string, unknown>, company_id: string)
       name: emp?.name,
       email: user?.email,
       employeId: emp.employeeId,
-      branck: branch?.name || "N/A",
+      branch: branch || "N/A",
       designation: emp?.designation,
-      shift: emp?.work_shift?.shiftName,
+      work_shift: emp?.work_shift,
+      address: emp?.address,
     };
   });
-  return { pagination, employees: emplyee };
+  return { pagination, employees: emplyee, totalEmployees };
 };
 
 // type enum
-
 async function getEmployeesById({
   employeeUserId,
   month,
@@ -107,9 +111,13 @@ async function getEmployeesById({
   month: string;
 }) {
   const { startOfMonth, endOfMonth } = monthRange(month);
-  //  console.log(month,startOfMonth,endOfMonth)
 
-  const employeeInfo = await EmployeeModel.findOne({ user_id: employeeUserId });
+  const employeeInfo = await EmployeeModel.findOne({ user_id: employeeUserId }).lean();
+
+  if (!employeeInfo) {
+    throw new Error("Employee not found.");
+  }
+
   const attendanceInfo = await Attendance.find({
     user_id: employeeUserId,
     createdAt: {
@@ -118,70 +126,176 @@ async function getEmployeesById({
     },
   })
     .sort({ createdAt: -1 })
-    .lean() // Convert to plain JavaScript object for better performance
-    .limit(30);
+    .lean()
+    .limit(31); // One full month max
 
-  // if(employeeInfo.wo)
-  const workShift = employeeInfo?.work_shift;
-  const shiftName = workShift?.shiftName;
-
+  // Counters
   let payableDay = 0;
   let absentCount = 0;
   let lateCount = 0;
   let leaveCount = 0;
   let holiday = 0;
-  function countingAttendanceInfo({
-    actualAttendanceType,
-  }: {
-    actualAttendanceType: AttendenceStatus;
-  }) {
-    if (
-      actualAttendanceType === AttendenceStatus.PRESENT ||
-      actualAttendanceType === AttendenceStatus.MANUAL_PRESENT
-    ) {
-      payableDay++;
-    } else if (
-      actualAttendanceType === AttendenceStatus.ABSENT ||
-      actualAttendanceType === AttendenceStatus.MANUAL_ABSENT
-    ) {
-      absentCount++;
-    } else if (actualAttendanceType === AttendenceStatus.LEAVE) {
-      leaveCount++;
-    } else if (actualAttendanceType === AttendenceStatus.HOLIDAY) {
-      holiday++;
-    } else {
-      lateCount++;
-    }
-  }
-  attendanceInfo.forEach((item) => {
-    const firstAttendance = item.attendance[0].type;
 
-    switch (shiftName) {
-      case "free":
-        countingAttendanceInfo({ actualAttendanceType: firstAttendance });
+  const workShift = employeeInfo?.work_shift;
+  const shiftName = workShift?.shiftName || "free";
 
+  function countAttendance({ actualAttendanceType }: { actualAttendanceType: AttendenceStatus }) {
+    switch (actualAttendanceType) {
+      case AttendenceStatus.PRESENT:
+      case AttendenceStatus.MANUAL_PRESENT:
+        payableDay++;
         break;
-      case "intensive":
-        countingAttendanceInfo({ actualAttendanceType: firstAttendance });
-        // Handle day shift
+      case AttendenceStatus.ABSENT:
+      case AttendenceStatus.MANUAL_ABSENT:
+        absentCount++;
         break;
-      case "split":
-        console.log(firstAttendance);
-        countingAttendanceInfo({ actualAttendanceType: firstAttendance });
-
-        // Handle night shift
+      case AttendenceStatus.LEAVE:
+        leaveCount++;
+        break;
+      case AttendenceStatus.HOLIDAY:
+        holiday++;
         break;
       default:
-        // Handle unknown shift
+        lateCount++;
         break;
     }
+  }
+
+  // Loop through each attendance record
+  const attendanceProcessed = attendanceInfo.map((record) => {
+    const result: any = {
+      ...record,
+      firstAttendance: null,
+      secondAttendance: null,
+    };
+
+    const attendanceArray = record.attendance || [];
+
+    if (attendanceArray.length >= 1) {
+      const first = attendanceArray[0];
+      result.firstAttendance = first;
+      result.day = moment(result.createdAt).format("dddd");
+      delete result.attendance;
+      countAttendance({ actualAttendanceType: first?.type });
+    }
+
+    if (shiftName === "split" && attendanceArray.length >= 2) {
+      const second = attendanceArray[1];
+      const first = attendanceArray[0];
+      result.firstAttendance = first;
+      result.secondAttendance = second;
+      result.day = moment(result.createdAt).format("dddd");
+      countAttendance({ actualAttendanceType: second?.type });
+    }
+
+    return result;
   });
-  // console.log(payableDay, absentCount, lateCount);
+
   return {
-    stats: { leaveCount, holiday, lateCount, absentCount, payableDay },
-    attendanceInfo,
+    stats: {
+      payableDay,
+      absentCount,
+      lateCount,
+      leaveCount,
+      holiday,
+    },
+    attendanceInfo: attendanceProcessed,
     employeeInfo,
   };
+}
+
+export async function updateEmployeeInfo(employeeId: string, data: UpdateEmployeeDTO) {
+  if (!Types.ObjectId.isValid(employeeId)) {
+    throw new Error("Invalid employee ID");
+  }
+
+  const employee = (await EmployeeModel.findOne({ user_id: employeeId })) as unknown as any;
+  if (!employee) {
+    throw new AppError(404, "Employee not found");
+  }
+
+  // ✅ Basic field updates
+  if (data.name) {
+    employee.name = data.name;
+  }
+  if (data.role) {
+    employee.role = data.role;
+  }
+  if (data.designation) {
+    employee.designation = data.designation;
+  }
+  if (data.address) {
+    employee.address = data.address;
+  }
+  if (data.weekEnd) {
+    employee.weekEnd = data.weekEnd;
+  }
+  if (typeof data.is_active === "boolean") {
+    employee.is_active = data.is_active;
+  }
+
+  // ✅ Handle work shift update
+  if (data.work_shift) {
+    const ws = data.work_shift;
+
+    // Ensure work_shift exists (it’s required in your schema)
+    if (!employee.work_shift) {
+      employee.work_shift = {} as any;
+    }
+
+    if (ws.shiftName) {
+      employee.work_shift.shiftName = ws.shiftName;
+    }
+    if (ws.grace_time !== undefined) {
+      employee.work_shift.grace_time = ws.grace_time;
+    }
+
+    const recalcDuration = (slot?: { start_time?: string; end_time?: string }) => {
+      if (slot?.start_time && slot?.end_time) {
+        return calculateDuration(slot.start_time, slot.end_time);
+      }
+      return undefined;
+    };
+
+    if (ws.first_time) {
+      if (!employee.work_shift.first_time) {
+        employee.work_shift.first_time = {} as any;
+      }
+      employee.work_shift.first_time = {
+        ...employee.work_shift.first_time,
+        ...ws.first_time,
+      };
+      employee.work_shift.first_time.duration = recalcDuration(employee.work_shift.first_time);
+    }
+
+    if (ws.second_time) {
+      if (!employee.work_shift.second_time) {
+        employee.work_shift.second_time = {} as any;
+      }
+      employee.work_shift.second_time = {
+        ...employee.work_shift.second_time,
+        ...ws.second_time,
+      };
+      employee.work_shift.second_time.duration = recalcDuration(employee.work_shift.second_time);
+    }
+
+    if (ws.start_time) {
+      employee.work_shift.start_time = ws.start_time;
+    }
+    if (ws.end_time) {
+      employee.work_shift.end_time = ws.end_time;
+    }
+
+    if (employee.work_shift.start_time && employee.work_shift.end_time) {
+      employee.work_shift.duration = calculateDuration(
+        employee.work_shift.start_time,
+        employee.work_shift.end_time,
+      );
+    }
+  }
+
+  await employee.save();
+  return employee;
 }
 // const thisMonth = new Date().getMonth()
 // getEmployeesById({employeeUserId:"68ce4cfbe1b9c3e1d456d1d3",month:Month.September})
@@ -189,4 +303,5 @@ export const employeeService = {
   createEmployeeDB,
   myEmployeesDB,
   getEmployeesById,
+  updateEmployeeInfo,
 };

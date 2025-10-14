@@ -16,6 +16,7 @@ import type {
 } from "./attendance.interface";
 import { Attendance, AttendenceStatus } from "./attendance.model";
 import AppError from "../../../errors/AppError";
+import { logger } from "../../../logger/logger";
 import { UserModel } from "../../basic_modules/user/user.model";
 import type { TEmployee, WeekDay } from "../employee/employee.interface";
 import { durationCalculationInMinutes, monthRange, todayFromStartToEnd } from "../employee/utils";
@@ -449,7 +450,17 @@ async function checkAttendance({
     }
 
     if (shiftName === "free") {
+      if (!todaysRecord) {
+        return await handleFreeAttendance({
+          employee,
+          currentTime,
+          location,
+          firstAttendance,
+          attendanceType: AttendenceStatus.PRESENT,
+        });
+      }
       const attendaceType = firstAttendance?.type as AttendenceStatus | null | undefined;
+
       if (!attendaceType) {
         throw new AppError(400, "Attendance Type Not Found");
       }
@@ -522,17 +533,21 @@ cron.schedule("30 23 * * *", async () => {
 });
 
 async function insertAbsentLeaveAndWeekandsRegularly() {
+  logger.info("📅 Running insertAbsentLeaveAndWeekandsRegularly cron job...");
   const { startOfDay, endOfDay } = todayFromStartToEnd();
+  logger.info(`Start of Day: ${startOfDay.toISOString()} | End of Day: ${endOfDay.toISOString()}`);
+  console.time("Query Takes");
   const employees = await EmployeeModel.find({}).select(
     "employee_id user_id company_id branch_id work_shift weekEnd",
   );
   const attendances = await Attendance.find({
     user_id: { $in: employees.map((emp) => emp.user_id) },
-    created_at: {
+    createdAt: {
       $gte: startOfDay,
       $lte: endOfDay,
     },
-  });
+  }).select("user_id");
+  console.log(attendances);
   const leavesOfEmployees = await LeaveRequestModel.find({
     status: "accepted",
     start_date: { $lte: endOfDay }, // leave starts before or on the end of the day
@@ -548,9 +563,12 @@ async function insertAbsentLeaveAndWeekandsRegularly() {
     startOfDay.toISOString(),
     leaveIds,
   );
+  logger.info(`Total Absent Records to Insert: ${result.length}`);
+  console.timeEnd("Query Takes");
+  // return result;
   await Attendance.insertMany(result, { ordered: false });
 }
-
+// insertAbsentLeaveAndWeekandsRegularly().then((res) => console.log(res));
 async function attendanceCharts({
   companyId,
   dateRange,
@@ -598,4 +616,5 @@ async function attendanceCharts({
 export const attendanceService = {
   checkAttendance,
   attendanceCharts,
+  checkTodayAttendance,
 };

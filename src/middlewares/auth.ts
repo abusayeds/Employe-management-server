@@ -15,13 +15,15 @@ export const authMiddleware = (...requiredRoles: TRole[]) => {
     }
 
     const token = authHeader.split(" ")[1];
-
+    console.log(token);
     try {
       const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY as string) as {
         user: { _id: string; role: TRole };
       };
 
-      const user = await UserModel.findById(decoded.user._id).select("-password -isVerify");
+      const user = await UserModel.findById(decoded.user._id)
+        .select("-password -isVerify")
+        .populate("employee");
 
       if (!user) {
         return next(new AppError(httpStatus.UNAUTHORIZED, "User not found or unauthorized."));

@@ -88,3 +88,5 @@ const attendanceSchema = new Schema<TAttendance>(
 );
 
 export const Attendance = mongoose.model<TAttendance>("Attendance", attendanceSchema);
+
+attendanceSchema.index({ user_id: 1 });

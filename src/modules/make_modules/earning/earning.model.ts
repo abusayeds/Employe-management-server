@@ -22,3 +22,4 @@ const earningSchema = new Schema<TEarning>(
 );
 
 export const EarningModel = model<TEarning>("Earning", earningSchema);
+earningSchema.index({ company_id: 1, collaborator_id: 1 });

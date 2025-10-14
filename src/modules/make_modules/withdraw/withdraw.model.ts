@@ -6,6 +6,7 @@ const withdrawSchema = new Schema<TWithdraw>(
   {
     collaborator_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
     earning_id: { type: Schema.Types.ObjectId, ref: "Earning", required: true },
+    company_id: { type: Schema.Types.ObjectId, ref: "Company", required: true },
     amount: { type: Number, required: true },
     method: {
       type: String,

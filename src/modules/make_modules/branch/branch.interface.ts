@@ -6,6 +6,7 @@ export interface TBranch {
   _id?: Types.ObjectId;
   name: string;
   user_id: Types.ObjectId | IUser;
+  manager_id: Types.ObjectId | IUser;
   company_id: Types.ObjectId | IUser;
   address: string;
   manager: string;

@@ -9,6 +9,7 @@ import type { TEmployee } from "../../make_modules/employee/employee.interface";
 
 export interface IUser {
   _id?: Types.ObjectId | null;
+  name?: string;
   inspectorName?: string;
   inspectoraddress?: string;
   inspectorTitle?: string;

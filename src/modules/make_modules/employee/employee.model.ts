@@ -115,7 +115,7 @@ const employeeSchema = new Schema<TEmployee>(
     role: { type: String, required: true },
     designation: { type: String, required: true },
     employeeId: { type: Number },
-    nid: { type: String, required: true },
+    nid: { type: String, required: false },
     address: { type: String, required: true },
     work_shift: { type: shiftSchema, required: true },
     is_active: { type: Boolean, default: true },

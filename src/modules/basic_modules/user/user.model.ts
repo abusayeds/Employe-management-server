@@ -17,6 +17,10 @@ const UserSchema = new Schema<IUser>(
       type: String,
       required: false,
     },
+    name: {
+      type: String,
+      required: false,
+    },
     password: {
       type: String,
       required: [true, "Password is required"],
