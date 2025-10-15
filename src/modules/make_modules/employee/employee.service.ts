@@ -56,10 +56,14 @@ const createEmployeeDB = async (payload: TCompany, creator_id: string) => {
     throw error;
   }
 };
+
 const myEmployeesDB = async (query: Record<string, unknown>, company_id: string) => {
   const employeeQuery = new queryBuilder(
-    EmployeeModel.find({ company_id: company_id })
-      .populate("user_id")
+    EmployeeModel.find({ company_id })
+      .populate({
+        path: "user_id",
+        match: { isDeleted: false },
+      })
       .populate({
         path: "branch_id",
         select: "branch",
@@ -73,10 +77,13 @@ const myEmployeesDB = async (query: Record<string, unknown>, company_id: string)
     .search(employeeSearchField)
     .sort();
   const { totalData } = await employeeQuery.paginate(
-    EmployeeModel.find({ company_id: company_id }),
+    EmployeeModel.find({ company_id: company_id }).populate({
+      path: "user_id",
+      match: { isDeleted: false },
+    }),
   );
   const employees = (await employeeQuery.modelQuery.exec()) as TEmployee[];
-  const totalEmployees = await EmployeeModel.countDocuments({ company_id });
+  const totalEmployees = await EmployeeModel.countDocuments({ company_id, isDeleted: false });
   const currentPage = Number(query?.page) || 1;
   const limit = Number(query.limit) || 10;
   const pagination = employeeQuery.calculatePagination({

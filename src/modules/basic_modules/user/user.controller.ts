@@ -240,12 +240,22 @@ const myInspectors = catchAsync(async (req: any, res: Response) => {
     inspectorTitle: item.inspectorTitle,
     createdAt: item.createdAt,
   }));
-  sendResponse(res, {
+  // sendResponse(res, {
+  //   statusCode: httpStatus.OK,
+  //   success: true,
+  //   message: "Inspectors list retrieved successfully",
+  //   pagination: results.pagination,
+  //   data: result,
+  // });
+
+  return res.status(200).json({
     statusCode: httpStatus.OK,
     success: true,
+
     message: "Inspectors list retrieved successfully",
     pagination: results.pagination,
     data: result,
+    totalDdata: results.totalData,
   });
 });
 

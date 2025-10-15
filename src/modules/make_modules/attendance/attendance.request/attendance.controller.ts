@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { Request, Response } from "express";
 import httpStatus from "http-status";
 
 import { attendanceRequestService } from "./attendance.request.service";
@@ -8,7 +10,7 @@ import sendResponse from "../../../../utils/sendResponse";
 import type { IUser } from "../../../basic_modules/user/user.interface";
 import { UserModel } from "../../../basic_modules/user/user.model";
 
-const createAttendanceRequest = catchAsync(async (req: any, res) => {
+const createAttendanceRequest = catchAsync(async (req: Request, res: Response) => {
   const employee_id = req.user._id;
   const result = await attendanceRequestService.createAttendanceRequestDB(employee_id, req.body);
   sendResponse(res, {
@@ -19,7 +21,7 @@ const createAttendanceRequest = catchAsync(async (req: any, res) => {
   });
 });
 
-const allAttendanceRequest = catchAsync(async (req: any, res) => {
+const allAttendanceRequest = catchAsync(async (req: Request, res: Response) => {
   const id = req.user._id;
   const userRole = req?.user?.role;
   let result: any;

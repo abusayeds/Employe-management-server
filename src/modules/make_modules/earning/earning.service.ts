@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { earningSearchField } from "./earning.constant";
 import { EarningModel } from "./earning.model";
 import queryBuilder from "../../../builder/queryBuilder";

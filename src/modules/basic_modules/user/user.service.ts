@@ -232,13 +232,14 @@ const updateUserDB = async (payload: any, userRole: string, userId: string) => {
 };
 
 const myProfileDB = async (userId: string) => {
-  const user = await UserModel.findById(userId)
+  const user = await UserModel.findById(userId, { isDeleted: false })
     .select(" -password -is_email_verified -__v -updatedAt -createdAt ")
     .populate({ path: "employee", select: "-__v -user_id -updatedAt -createdAt " })
     .populate({ path: "collaborator", select: "-__v -user_id -updatedAt -createdAt " })
     .populate({ path: "company", select: "-__v -user_id -updatedAt -createdAt " })
     .populate({ path: "branch", select: "-__v -user_id -updatedAt -createdAt " });
 
+  console.log(myInspectorsDB);
   if (!user) {
     throw new AppError(httpStatus.NOT_FOUND, "User not found.");
   }
@@ -266,7 +267,7 @@ const myProfileDB = async (userId: string) => {
 };
 const myInspectorsDB = async (query: Record<string, unknown>, company_id: string) => {
   const userQuery = new queryBuilder(
-    UserModel.find({ role: role.inspector, company_id: company_id }).select(
+    UserModel.find({ role: role.inspector, company_id: company_id, isDeleted: false }).select(
       "-password -is_email_verified",
     ),
     query,
@@ -274,8 +275,16 @@ const myInspectorsDB = async (query: Record<string, unknown>, company_id: string
     .search(inspectorSearchField)
     .sort();
   const { totalData } = await userQuery.paginate(
-    UserModel.find({ role: role.inspector, company_id: company_id }),
+    UserModel.find({ role: role.inspector, company_id: company_id, isDeleted: false }).select(
+      "-password -is_email_verified",
+    ),
   );
+
+  const totalInspactorData = await UserModel.find({
+    role: role.inspector,
+    company_id: company_id,
+    isDeleted: false,
+  }).countDocuments();
   const user = await userQuery.modelQuery.exec();
   const currentPage = Number(query?.page) || 1;
   const limit = Number(query.limit) || 10;
@@ -284,7 +293,8 @@ const myInspectorsDB = async (query: Record<string, unknown>, company_id: string
     currentPage,
     limit,
   });
-  return { pagination, user };
+
+  return { pagination, user, totalData: totalInspactorData };
 };
 
 export const userService = {
