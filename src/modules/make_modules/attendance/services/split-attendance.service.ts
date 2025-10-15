@@ -196,7 +196,7 @@ export async function handleSplitAttendance({
   //     events: "check-in",
   //   });
   // }
-
+  console.log(isBetweenFirstWorkTimes, isBetweenTwoHoursOfFirstCheckIN);
   if (isBetweenFirstWorkTimes) {
     if (!firstCurrentTime) {
       throw new Error("First Current Time is required");
@@ -294,7 +294,6 @@ export async function handleSplitAttendance({
   }
   // console.log("No condition matched for attendance");
   throw new AppError(400, "It's not your work time");
-  return null;
 }
 export function splitShiftTimeCalculation({
   start_time,

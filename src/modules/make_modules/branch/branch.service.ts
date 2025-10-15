@@ -100,13 +100,18 @@ const branchDetailsDB = async (branch_id: string, query: Record<string, unknown>
 
 const myBranchesDB = async (query: Record<string, unknown>, company_id: string) => {
   const branchQuery = new queryBuilder(
-    BranchModel.find({ company_id: company_id }).populate("user_id").select("-password -isVerify"),
+    BranchModel.find({ company_id: company_id })
+      .populate("user_id")
+      .select("-password -isVerify")
+      .populate("manager_id")
+      .select("name email _id"),
     query,
   )
     .search(branchSearchField)
     .sort();
   const { totalData } = await branchQuery.paginate(BranchModel.find({ company_id: company_id }));
   const branches = (await branchQuery.modelQuery.exec()) as TBranch[];
+  console.log(branches);
   const currentPage = Number(query?.page) || 1;
   const limit = Number(query.limit) || 10;
   const pagination = branchQuery.calculatePagination({
@@ -120,7 +125,7 @@ const myBranchesDB = async (query: Record<string, unknown>, company_id: string) 
       _id: user?._id,
       name: bran.name,
       email: user.email,
-      manager: bran.manager || "N/A",
+      manager: bran.manager_id || "N/A",
       address: bran?.address,
       cif: bran?.cif,
     };
