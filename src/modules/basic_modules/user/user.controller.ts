@@ -25,12 +25,12 @@ export interface CustomRequest extends Request {
 }
 const registerUser = catchAsync(async (req: CustomRequest, res: Response) => {
   const user = await UserModel.findById(req.user._id).populate("company");
-
+  console.log("sdafsdf");
   const { email, name, inspectorTitle, address } = req.body;
   if (!inspectorTitle) {
     throw new AppError(httpStatus.BAD_REQUEST, " name is requred ! ");
   }
-  if (address) {
+  if (!address) {
     throw new AppError(httpStatus.BAD_REQUEST, " address is requred ! ");
   }
   if (!name) {

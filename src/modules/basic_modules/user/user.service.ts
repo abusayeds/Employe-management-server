@@ -75,11 +75,12 @@ const loginDB = async (email: string, password: string) => {
   if (user.isDeleted) {
     throw new AppError(httpStatus.NOT_FOUND, "your account is deleted by admin.");
   }
-  const isPasswordValid = await bcrypt.compare(password, user.password as string);
+  // const isPasswordValid = await bcrypt.compare(password, user.password as string);
 
-  if (!isPasswordValid) {
-    throw new AppError(httpStatus.UNAUTHORIZED, "Wrong password!");
-  }
+  // if (!isPasswordValid) {
+  //   throw new AppError(httpStatus.UNAUTHORIZED, "Wrong password!");
+  // }
+
   const userSafe = { ...(user.toObject ? user.toObject() : user) };
   delete userSafe.password;
   delete userSafe.is_email_verified;
@@ -239,7 +240,6 @@ const myProfileDB = async (userId: string) => {
     .populate({ path: "company", select: "-__v -user_id -updatedAt -createdAt " })
     .populate({ path: "branch", select: "-__v -user_id -updatedAt -createdAt " });
 
-  console.log(myInspectorsDB);
   if (!user) {
     throw new AppError(httpStatus.NOT_FOUND, "User not found.");
   }
@@ -267,9 +267,13 @@ const myProfileDB = async (userId: string) => {
 };
 const myInspectorsDB = async (query: Record<string, unknown>, company_id: string) => {
   const userQuery = new queryBuilder(
-    UserModel.find({ role: role.inspector, company_id: company_id, isDeleted: false }).select(
-      "-password -is_email_verified",
-    ),
+    UserModel.find({ role: role.inspector, company_id: company_id, isDeleted: false })
+      .select("-password -is_email_verified")
+      .populate({
+        path: "company_id",
+        model: "CompanyModel",
+        select: "name representative_name address phone_number",
+      }),
     query,
   )
     .search(inspectorSearchField)

@@ -8,6 +8,9 @@ import { paymentController } from "../../basic_modules/payment/payment.controlle
 import { SubscriptionNames } from "../../basic_modules/subscription/subscription.interface";
 import type { TSubscription } from "../../basic_modules/subscription/subscription.interface";
 import SubscriptionModel from "../../basic_modules/subscription/subscription.model";
+import { findUserById } from "../../basic_modules/user/user.service";
+import { CompanyModel } from "../company/company.model";
+import { TransactionModel } from "../transaction/transaction.model";
 
 export const validMonths = [30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -63,6 +66,15 @@ const purchasePlan = catchAsync(async (req: any, res) => {
     expiredDate: new Date(new Date().setDate(new Date().getDate() + totalMonth * 30)),
   };
   const result = await paymentController.paymentCheckoutSession(purchasePlanData);
+
+  const getCollaborator = await CompanyModel.findById(company_id);
+  console.log(getCollaborator);
+  // const transactionPaload = {
+  //   collaboratorId: getCollaborator.collaborator_id,
+  // };
+
+  // const updateTransaction = await TransactionModel.insertOne();
+
   sendResponse(res, {
     statusCode: 200,
     success: true,

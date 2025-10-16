@@ -9,5 +9,6 @@ export type TEarning = {
   collaborator_id: Types.ObjectId;
   company_id: Types.ObjectId;
   companyName: string;
+  payment_status: string;
   createdAt?: string;
 };

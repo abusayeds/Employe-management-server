@@ -119,6 +119,11 @@ async function getEmployeesById({
 }) {
   const { startOfMonth, endOfMonth } = monthRange(month);
 
+  const ifUserDeleted = await UserModel.find({ _id: employeeUserId, isDeleted: true });
+
+  if (ifUserDeleted) {
+    throw new Error("Employee id is deleted");
+  }
   const employeeInfo = await EmployeeModel.findOne({ user_id: employeeUserId }).lean();
 
   if (!employeeInfo) {
