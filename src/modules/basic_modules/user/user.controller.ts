@@ -25,12 +25,10 @@ export interface CustomRequest extends Request {
 }
 const registerUser = catchAsync(async (req: CustomRequest, res: Response) => {
   const user = await UserModel.findById(req.user._id).populate("company");
+  // console.log(req.body);
+  const { email, name, address } = req.body;
 
-  const { email, name, inspectorTitle, address } = req.body;
-  if (!inspectorTitle) {
-    throw new AppError(httpStatus.BAD_REQUEST, " name is requred ! ");
-  }
-  if (address) {
+  if (!address) {
     throw new AppError(httpStatus.BAD_REQUEST, " address is requred ! ");
   }
   if (!name) {
@@ -238,14 +236,16 @@ const myInspectors = catchAsync(async (req: any, res: Response) => {
     role: item.role,
     address: item.inspectoraddress,
     inspectorTitle: item.inspectorTitle,
+    company: item.company_id,
     createdAt: item.createdAt,
   }));
-  sendResponse(res, {
+  res.status(200).json({
     statusCode: httpStatus.OK,
     success: true,
     message: "Inspectors list retrieved successfully",
     pagination: results.pagination,
     data: result,
+    totalInspectors: results.pagination.totalData,
   });
 });
 

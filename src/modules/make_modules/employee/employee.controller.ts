@@ -78,11 +78,13 @@ const createEmployee = catchAsync(async (req: any, res) => {
 });
 const myEmployees = catchAsync(async (req: any, res) => {
   const company_id = req.user._id;
+  const query = req.query;
+  console.log(query);
   const results = await employeeService.myEmployeesDB(req.query, company_id);
   res.status(200).json({
     statusCode: httpStatus.OK,
     success: true,
-    message: "Employees  list retrieved successfully",
+    message: "Employees list retrieved successfully",
     pagination: results.pagination,
     data: results.employees,
     totalEmployees: results.totalEmployees,

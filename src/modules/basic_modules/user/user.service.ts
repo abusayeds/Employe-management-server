@@ -266,9 +266,9 @@ const myProfileDB = async (userId: string) => {
 };
 const myInspectorsDB = async (query: Record<string, unknown>, company_id: string) => {
   const userQuery = new queryBuilder(
-    UserModel.find({ role: role.inspector, company_id: company_id }).select(
-      "-password -is_email_verified",
-    ),
+    UserModel.find({ role: role.inspector, company_id: company_id })
+      .select("-password -is_email_verified")
+      .populate("company_id"),
     query,
   )
     .search(inspectorSearchField)

@@ -17,6 +17,8 @@ const createEventOrHoliday = catchAsync(async (req: any, res) => {
   const creator_id = req.user._id;
   const start_date = req.body.start_date;
   const end_date = req.end_date;
+
+  console.log(req.user);
   if (new Date(start_date) > new Date(end_date)) {
     throw new AppError(httpStatus.BAD_REQUEST, "Start date cannot be after end date.");
   }

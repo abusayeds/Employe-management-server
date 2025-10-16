@@ -374,13 +374,15 @@ async function checkAttendance({
 
   // Find today's attendance for the user
   const todaysRecord = await checkTodayAttendance({ employee });
-
+  logger.info("Employee Info", employee);
+  // console.log)
   const holidays = await EventOrHolidayModel.findOne({
     company_id: employee.company_id,
-    start_date: { $lte: currentDate },
-    end_date: { $gte: currentDate },
+    // start_date: { $lte: currentDate },
+    // end_date: { $gte: currentDate },
   });
-  console.log(holidays);
+  logger.info(`Holidays ${currentDate} && end date : ${currentDate}`, holidays);
+  // console.log("hOLIDAYS", holidays);
   const checkLeaves = await checkEmployeeLeave({
     company_id,
     branch_id,

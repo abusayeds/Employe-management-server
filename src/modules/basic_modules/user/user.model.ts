@@ -12,10 +12,13 @@ const UserSchema = new Schema<IUser>(
     phone_number: {
       type: String,
       trim: true,
+      required: false,
+      default: "",
     },
     image: {
       type: String,
       required: false,
+      default: "dummy.jpg",
     },
     name: {
       type: String,

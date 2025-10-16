@@ -57,8 +57,13 @@ const createEmployeeDB = async (payload: TCompany, creator_id: string) => {
   }
 };
 const myEmployeesDB = async (query: Record<string, unknown>, company_id: string) => {
+  const dbQuery: any = { company_id: company_id };
+  if (query._id) {
+    dbQuery.user_id = new mongoose.Types.ObjectId(query._id as string);
+  }
+  console.log(dbQuery);
   const employeeQuery = new queryBuilder(
-    EmployeeModel.find({ company_id: company_id })
+    EmployeeModel.find(dbQuery)
       .populate("user_id")
       .populate({
         path: "branch_id",
@@ -112,7 +117,9 @@ async function getEmployeesById({
 }) {
   const { startOfMonth, endOfMonth } = monthRange(month);
 
-  const employeeInfo = await EmployeeModel.findOne({ user_id: employeeUserId }).lean();
+  const employeeInfo = await EmployeeModel.findOne({ user_id: employeeUserId })
+    .populate("user_id")
+    .lean();
 
   if (!employeeInfo) {
     throw new Error("Employee not found.");
@@ -131,6 +138,7 @@ async function getEmployeesById({
 
   // Counters
   let payableDay = 0;
+  let presentCount = 0;
   let absentCount = 0;
   let lateCount = 0;
   let leaveCount = 0;
@@ -144,6 +152,7 @@ async function getEmployeesById({
       case AttendenceStatus.PRESENT:
       case AttendenceStatus.MANUAL_PRESENT:
         payableDay++;
+        presentCount++;
         break;
       case AttendenceStatus.ABSENT:
       case AttendenceStatus.MANUAL_ABSENT:
@@ -156,6 +165,7 @@ async function getEmployeesById({
         holiday++;
         break;
       default:
+        payableDay++;
         lateCount++;
         break;
     }
@@ -198,6 +208,7 @@ async function getEmployeesById({
       lateCount,
       leaveCount,
       holiday,
+      presentCount,
     },
     attendanceInfo: attendanceProcessed,
     employeeInfo,

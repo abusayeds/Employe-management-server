@@ -8,6 +8,7 @@ import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
 import { todayFromStartToEnd } from "../employee/utils";
+import { EventOrHolidayModel } from "../eventOrHoliday/eventOrHoliday.model";
 
 const createAttendance = catchAsync(async (req: Request, res: Response) => {
   const body = req.body;
@@ -70,6 +71,7 @@ export const getTodaysAttendance = catchAsync(async (req: Request, res: Response
   // if (typeof user_id !== "string") {
   //   throw new AppError(400, "Employee id should be string");
   // }
+  console.log(req.user);
   const { startOfDay, endOfDay } = todayFromStartToEnd();
   const result = (await Attendance.findOne({
     user_id: employee.user_id,
@@ -79,6 +81,16 @@ export const getTodaysAttendance = catchAsync(async (req: Request, res: Response
       $lte: endOfDay,
     },
   }).lean()) as any;
+
+  const holidays = (await EventOrHolidayModel.findOne({
+    company_id: employee.company_id,
+    start_date: { $lte: startOfDay },
+    end_date: { $gte: endOfDay },
+  })) as unknown as any;
+  console.log(holidays);
+  if (holidays) {
+    throw new AppError(403, "Today is Holiday.");
+  }
   if (!result) {
     throw new AppError(404, "No checks in today .");
   }
