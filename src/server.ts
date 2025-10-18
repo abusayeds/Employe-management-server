@@ -20,8 +20,8 @@ async function main() {
     await seedSuperAdmin();
 
     // Create the HTTP server
-    server.listen(PORT, () => {
-      console.log(`Server is running on ${PORT}`);
+    server.listen(5000, () => {
+      console.log(`Server is running on ${5000}`);
     });
   } catch (error) {
     console.error("Error in main function:", error);

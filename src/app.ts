@@ -8,7 +8,7 @@ import express from "express";
 import { logger, logHttpRequests } from "./logger/logger";
 import globalErrorHandler from "./middlewares/globalErrorHandler";
 import notFound from "./middlewares/notFound";
-import { paymentController } from "./modules/basic_modules/payment/payment.controller";
+import { paymentController, stripe } from "./modules/basic_modules/payment/payment.controller";
 import router from "./routes";
 
 const app: Application = express();

@@ -1,4 +1,6 @@
 import httpStatus from "http-status";
+import type { Types } from "mongoose";
+import { ObjectId } from "mongoose";
 
 import type { TPurchasePlan } from "./purchase-plan.interface";
 import AppError from "../../../errors/AppError";
@@ -8,8 +10,8 @@ import { paymentController } from "../../basic_modules/payment/payment.controlle
 import { SubscriptionNames } from "../../basic_modules/subscription/subscription.interface";
 import type { TSubscription } from "../../basic_modules/subscription/subscription.interface";
 import SubscriptionModel from "../../basic_modules/subscription/subscription.model";
-import { findUserById } from "../../basic_modules/user/user.service";
 import { CompanyModel } from "../company/company.model";
+import type { TTransaction } from "../transaction/transaction.interface";
 import { TransactionModel } from "../transaction/transaction.model";
 
 export const validMonths = [30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360];
@@ -67,13 +69,20 @@ const purchasePlan = catchAsync(async (req: any, res) => {
   };
   const result = await paymentController.paymentCheckoutSession(purchasePlanData);
 
-  const getCollaborator = await CompanyModel.findById(company_id);
-  console.log(getCollaborator);
-  // const transactionPaload = {
-  //   collaboratorId: getCollaborator.collaborator_id,
-  // };
+  console.log(company_id);
+  console.log(req.user);
 
-  // const updateTransaction = await TransactionModel.insertOne();
+  const getCollaborator = await CompanyModel.findOne({ user_id: company_id });
+  console.log(getCollaborator);
+  console.log(getCollaborator?.collaborator_id);
+  const transactionPayload: TTransaction = {
+    collaboratorId: getCollaborator?.collaborator_id as Types.ObjectId,
+    companyId: getCollaborator?._id as Types.ObjectId,
+    subscriptionId: subs_id as Types.ObjectId,
+  };
+  const updateTransaction = await TransactionModel.insertOne(transactionPayload);
+
+  console.log(updateTransaction);
 
   sendResponse(res, {
     statusCode: 200,

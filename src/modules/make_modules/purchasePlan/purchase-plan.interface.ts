@@ -9,6 +9,7 @@ export type TPurchasePlan = {
   price: number;
   duration: number;
   employee_limit: number;
+  transactionId?: string;
   isCheckInAvailable: boolean;
   isNotificationAvailable: boolean;
   isUserManagementAvailable: boolean;

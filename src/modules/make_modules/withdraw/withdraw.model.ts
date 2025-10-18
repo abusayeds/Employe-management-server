@@ -21,6 +21,7 @@ const withdrawSchema = new Schema<TWithdraw>(
     },
     requestedAt: { type: Date, default: Date.now },
     processedAt: { type: Date },
+    transactionId: { type: String },
   },
   {
     timestamps: true,

@@ -16,6 +16,7 @@ const earningSchema = new Schema<TEarning>(
     company_id: { type: Schema.Types.ObjectId, required: true, ref: "User" },
     companyName: { type: String, required: true },
     payment_status: { type: String, required: true, enum: ["pending", "paid"] },
+    transactionId: { type: String, required: true },
   },
   {
     timestamps: true,
