@@ -1,6 +1,5 @@
 import httpStatus from "http-status";
 import type { Types } from "mongoose";
-import { ObjectId } from "mongoose";
 
 import type { TPurchasePlan } from "./purchase-plan.interface";
 import AppError from "../../../errors/AppError";

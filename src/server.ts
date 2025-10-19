@@ -3,7 +3,7 @@ import http from "http";
 import mongoose from "mongoose";
 
 import app from "./app";
-import { DATABASE_URL, PORT } from "./config";
+import { DATABASE_URL } from "./config";
 import seedSuperAdmin from "./DB";
 import { initSocketIO } from "./utils/socket";
 

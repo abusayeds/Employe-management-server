@@ -27,6 +27,7 @@ export interface IUser {
   loginAttempts: number;
   collaborator?: Types.ObjectId | TCollaborator;
   isDeleted: boolean;
+
   createdAt?: any;
 }
 

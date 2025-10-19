@@ -37,7 +37,7 @@ const webhook = async (req: Request, res: Response) => {
   const webhookSecret = STRIPE_WEBHOOK_SECRET as string;
   const event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
   const session: any = event.data.object;
-  console.log(".......................................................", session);
+
   try {
     // const event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
     // const session: any = event.data.object;
@@ -47,8 +47,6 @@ const webhook = async (req: Request, res: Response) => {
 
       // console.log(".............................", transactionId);
       planData.transactionId = session.payment_intent;
-
-      console.log("hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh", planData);
 
       // console.log("notun data", session);
       if (planData) {
