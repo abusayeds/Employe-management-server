@@ -147,6 +147,8 @@ const allRequestDB = async (id: any, userRole: string, query?: Record<string, un
       description: request?.description,
       type: request?.type,
       createdAt: request?.createdAt,
+      updatedAt: request?.updatedAt,
+      _id: request?._id,
     };
   });
   return {
