@@ -22,6 +22,9 @@ const createEmployeeDB = async (payload: TCompany, creator_id: string) => {
   session.startTransaction();
   try {
     const [createdUser] = await UserModel.create([payload], { session });
+    if (payload.branch) {
+      payload.branch_id = payload.branch;
+    }
     const [createdEmployee] = await EmployeeModel.create(
       [{ ...payload, user_id: createdUser._id }],
       { session },
@@ -61,10 +64,12 @@ const myEmployeesDB = async (query: Record<string, unknown>, company_id: string)
   if (query._id) {
     dbQuery.user_id = new mongoose.Types.ObjectId(query._id as string);
   }
-  console.log(dbQuery);
+
+  // console.log(dbQuery);
   const employeeQuery = new queryBuilder(
     EmployeeModel.find(dbQuery)
       .populate("user_id")
+      // .populate("branch_id")
       .populate({
         path: "branch_id",
         select: "branch",
@@ -81,6 +86,7 @@ const myEmployeesDB = async (query: Record<string, unknown>, company_id: string)
     EmployeeModel.find({ company_id: company_id }),
   );
   const employees = (await employeeQuery.modelQuery.exec()) as TEmployee[];
+
   const totalEmployees = await EmployeeModel.countDocuments({ company_id });
   const currentPage = Number(query?.page) || 1;
   const limit = Number(query.limit) || 10;
@@ -93,6 +99,7 @@ const myEmployeesDB = async (query: Record<string, unknown>, company_id: string)
     const user = emp?.user_id as IUser;
     const userBranch = emp?.branch_id as IUser;
     const branch = userBranch?.branch as TBranch;
+    console.log(branch);
     return {
       _id: user?._id,
       name: emp?.name,
@@ -132,7 +139,7 @@ async function getEmployeesById({
       $lte: endOfMonth,
     },
   })
-    .sort({ createdAt: -1 })
+    .sort({ createdAt: 1 })
     .lean()
     .limit(31); // One full month max
 
@@ -184,7 +191,8 @@ async function getEmployeesById({
     if (attendanceArray.length >= 1) {
       const first = attendanceArray[0];
       result.firstAttendance = first;
-      result.day = moment(result.createdAt).format("dddd");
+      result.date = moment(result.createdAt).date();
+
       delete result.attendance;
       countAttendance({ actualAttendanceType: first?.type });
     }
@@ -195,6 +203,8 @@ async function getEmployeesById({
       result.firstAttendance = first;
       result.secondAttendance = second;
       result.day = moment(result.createdAt).format("dddd");
+      result.date = moment(result.createdAt).date();
+
       countAttendance({ actualAttendanceType: second?.type });
     }
 
@@ -216,6 +226,7 @@ async function getEmployeesById({
 }
 
 export async function updateEmployeeInfo(employeeId: string, data: UpdateEmployeeDTO) {
+  console.log(data);
   if (!Types.ObjectId.isValid(employeeId)) {
     throw new Error("Invalid employee ID");
   }
@@ -243,6 +254,9 @@ export async function updateEmployeeInfo(employeeId: string, data: UpdateEmploye
   }
   if (typeof data.is_active === "boolean") {
     employee.is_active = data.is_active;
+  }
+  if (data.branch) {
+    employee.branch_id = data.branch;
   }
 
   // ✅ Handle work shift update
@@ -304,7 +318,7 @@ export async function updateEmployeeInfo(employeeId: string, data: UpdateEmploye
       );
     }
   }
-
+  console.log(employee);
   await employee.save();
   return employee;
 }

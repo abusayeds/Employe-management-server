@@ -1,3 +1,5 @@
+import type { Types } from "mongoose";
+
 import type { WeekDay } from "../employee.interface";
 // import type { work_Shift } from "./../employee.constant";
 
@@ -23,4 +25,5 @@ export interface UpdateEmployeeDTO {
   weekEnd?: WeekDay[];
   is_active?: boolean;
   work_shift?: WorkShiftDTO;
+  branch?: Types.ObjectId;
 }
