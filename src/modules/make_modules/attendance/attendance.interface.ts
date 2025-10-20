@@ -30,6 +30,7 @@ export type TAttendance = {
   ];
   location: string;
   is_accepted: boolean;
+  shiftName: string;
   remark: string;
   createdAt: Date;
   updatedAt: Date;
