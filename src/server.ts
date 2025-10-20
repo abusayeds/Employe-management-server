@@ -3,7 +3,7 @@ import http from "http";
 import mongoose from "mongoose";
 
 import app from "./app";
-import { DATABASE_URL } from "./config";
+import { DATABASE_URL, PORT } from "./config";
 import seedSuperAdmin from "./DB";
 import { initSocketIO } from "./utils/socket";
 
@@ -20,8 +20,8 @@ async function main() {
     await seedSuperAdmin();
 
     // Create the HTTP server
-    server.listen(5000, () => {
-      console.log(`Server is running on ${5000}`);
+    server.listen(PORT, () => {
+      console.log(`Server is running on ${PORT}`);
     });
   } catch (error) {
     console.error("Error in main function:", error);

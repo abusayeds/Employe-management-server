@@ -80,6 +80,8 @@ export async function createOrUpdateSecondCheckOut({
         ],
         location,
         remark: remarks,
+
+        shiftName: employee.work_shift.shiftName,
         is_accepted: true,
         created_at: new Date(),
         updated_at: new Date(),
@@ -121,6 +123,7 @@ export async function createOrUpdateSecondCheckOut({
     attendance.remark = remarks;
     attendance.is_accepted = true;
     attendance.updatedAt = new Date();
+    attendance.shiftName = employee.work_shift.shiftName;
 
     await attendance.save();
     return attendance;

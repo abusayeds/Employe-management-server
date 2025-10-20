@@ -202,6 +202,8 @@ export async function createOrUpdateFirstCheckIn({
         ],
         location,
         remark: remarks,
+
+        shiftName: employee.work_shift.shiftName,
         is_accepted: false,
         created_at: new Date(),
         updated_at: new Date(),
@@ -250,7 +252,8 @@ export async function createOrUpdateFirstCheckIn({
     attendance.location = location;
     attendance.remark = remarks;
     attendance.is_accepted = true;
-    attendance.updatedAt = new Date();
+
+    ((attendance.shiftName = employee.work_shift.shiftName), (attendance.updatedAt = new Date()));
     await attendance.save();
 
     return attendance;
@@ -403,6 +406,7 @@ async function checkAttendance({
           location,
           remark: "",
           is_accepted: false,
+          shiftName: employee.work_shift.shiftName,
         },
         duration: 0,
       });
@@ -417,6 +421,7 @@ async function checkAttendance({
           location,
           remark: "",
           is_accepted: false,
+          shiftName: employee.work_shift.shiftName,
         },
         duration: 0,
       });
@@ -430,6 +435,7 @@ async function checkAttendance({
           location,
           remark: "",
           is_accepted: false,
+          shiftName: employee.work_shift.shiftName,
         },
         duration: 0,
       });
@@ -446,6 +452,7 @@ async function checkAttendance({
           location,
           remark: "",
           is_accepted: false,
+          shiftName: employee.work_shift.shiftName,
         },
         duration: 0,
       });

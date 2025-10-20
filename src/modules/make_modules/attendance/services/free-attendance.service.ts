@@ -25,6 +25,7 @@ export async function handleFreeAttendance({
         location,
         remark: "",
         is_accepted: false,
+        shiftName: employee.work_shift.shiftName,
       },
       duration: baseDuration,
     });
@@ -40,6 +41,8 @@ export async function handleFreeAttendance({
         location,
         remark: "",
         is_accepted: false,
+
+        shiftName: employee.work_shift.shiftName,
       },
       duration: baseDuration,
       events: "check-out",

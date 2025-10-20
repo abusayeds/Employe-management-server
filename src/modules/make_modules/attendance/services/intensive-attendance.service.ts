@@ -37,6 +37,7 @@ export async function handleIntensiveAttendance({
         location,
         remark: "",
         is_accepted: false,
+        shiftName: employee.work_shift.shiftName,
       },
       duration: baseDuration,
     });
@@ -51,6 +52,7 @@ export async function handleIntensiveAttendance({
         location,
         remark: "",
         is_accepted: false,
+        shiftName: employee.work_shift.shiftName,
       },
       duration: baseDuration,
     });
@@ -66,6 +68,8 @@ export async function handleIntensiveAttendance({
         location,
         remark: "",
         is_accepted: true,
+
+        shiftName: employee.work_shift.shiftName,
       },
       duration: baseDuration,
       events: "check-out",
@@ -81,6 +85,8 @@ export async function handleIntensiveAttendance({
       location,
       remark: "",
       is_accepted: true,
+
+      shiftName: employee.work_shift.shiftName,
     },
     duration: baseDuration,
     events: "check-out",

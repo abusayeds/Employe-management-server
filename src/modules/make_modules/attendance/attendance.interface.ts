@@ -30,7 +30,7 @@ export type TAttendance = {
   ];
   location: string;
   is_accepted: boolean;
-  shiftName: string;
+  shiftName?: string;
   remark: string;
   createdAt: Date;
   updatedAt: Date;
@@ -105,6 +105,7 @@ export type OptionalInformationOfAttendanceParams = {
   location: string;
   remark: string;
   is_accepted: boolean;
+  shiftName?: string;
 };
 export type TimeCalculationParams = {
   checkInTime: string;

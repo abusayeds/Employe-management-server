@@ -23,6 +23,7 @@ const createAttendance = catchAsync(async (req: Request, res: Response) => {
   if (!user._id) {
     throw new AppError(400, "User Information not provided!");
   }
+
   const result = await attendanceService.checkAttendance({
     userId: user._id.toString(),
     location: body.location,
