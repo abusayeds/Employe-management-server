@@ -65,4 +65,5 @@ const OTPSchema = new Schema<IOTP>({
   expiresAt: { type: Date, required: true },
 });
 
+OTPSchema.index({ email: 1 });
 export const OTPModel = mongoose.model<IOTP>("OTP", OTPSchema);
