@@ -99,8 +99,13 @@ const branchDetailsDB = async (branch_id: string, query: Record<string, unknown>
 };
 
 const myBranchesDB = async (query: Record<string, unknown>, company_id: string) => {
+  console.log(query);
+  const dbQuery: any = { company_id: company_id };
+  if (query._id) {
+    dbQuery._id = query._id;
+  }
   const branchQuery = new queryBuilder(
-    BranchModel.find({ company_id: company_id })
+    BranchModel.find(dbQuery)
       .populate("user_id")
       .select("-password -isVerify")
       .populate("manager_id")
