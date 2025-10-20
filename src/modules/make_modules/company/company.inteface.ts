@@ -20,4 +20,6 @@ export type TCompany = {
   companyLogo: string;
   isDeleted?: boolean;
   isBranch: boolean;
+  branch?: Types.ObjectId | null;
+  branch_id?: Types.ObjectId | null;
 };
