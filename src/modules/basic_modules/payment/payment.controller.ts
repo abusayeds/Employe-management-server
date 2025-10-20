@@ -9,9 +9,9 @@ import type { TPurchasePlan } from "../../make_modules/purchasePlan/purchase-pla
 import { purchasePlanService } from "../../make_modules/purchasePlan/purchase-plan.service";
 export const stripe = new Stripe(STRIPE_SECRET_KEY as string);
 const paymentCheckoutSession = async (payload: TPurchasePlan) => {
+  console.log("fdsfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggg", payload);
   const session = await stripe.checkout.sessions.create({
     payment_method_types: ["card"],
-    mode: "payment",
     line_items: [
       {
         price_data: {
@@ -22,7 +22,8 @@ const paymentCheckoutSession = async (payload: TPurchasePlan) => {
         quantity: 1,
       },
     ],
-    success_url: "https://sayedsabbir2000.sobhoy.com/paymentSuccess",
+    mode: "payment", // ✅ Required
+    success_url: "https://google.com",
     cancel_url: "https://sayedsabbir2000.sobhoy.com/payment-cancel",
     metadata: {
       planData: JSON.stringify(payload) || null,
@@ -34,13 +35,20 @@ const paymentCheckoutSession = async (payload: TPurchasePlan) => {
 const webhook = async (req: Request, res: Response) => {
   const sig = req.headers["stripe-signature"] as string;
   const webhookSecret = STRIPE_WEBHOOK_SECRET as string;
+  const event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
+  const session: any = event.data.object;
 
   try {
-    const event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
-    const session: any = event.data.object;
+    // const event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
+    // const session: any = event.data.object;
 
     if (event.type === "checkout.session.completed") {
       const planData = JSON.parse(session.metadata.planData);
+
+      // console.log(".............................", transactionId);
+      planData.transactionId = session.payment_intent;
+
+      // console.log("notun data", session);
       if (planData) {
         try {
           await purchasePlanService.purchasePlanDB(planData);

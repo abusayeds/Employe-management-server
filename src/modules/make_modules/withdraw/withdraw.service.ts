@@ -1,4 +1,5 @@
 // withdraw.service.ts
+import type { TWithdraw } from "./withdraw.interface";
 import { WithdrawModel } from "./withdraw.model";
 
 export const getWithdraws = async (
@@ -122,3 +123,7 @@ export const getWithdraws = async (
 };
 
 // getWithdraws(1, 10);
+
+export const addWithdrawToDb = async (payload: TWithdraw) => {
+  await WithdrawModel.create(payload);
+};

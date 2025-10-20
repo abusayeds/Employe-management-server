@@ -11,7 +11,7 @@ const withdrawSchema = new Schema<TWithdraw>(
     method: {
       type: String,
       enum: ["bkash", "nagad", "bank", "paypal"],
-      required: true,
+      required: false,
     },
     accountInfo: { type: String, required: true },
     status: {
@@ -21,6 +21,7 @@ const withdrawSchema = new Schema<TWithdraw>(
     },
     requestedAt: { type: Date, default: Date.now },
     processedAt: { type: Date },
+    transactionId: { type: String },
   },
   {
     timestamps: true,

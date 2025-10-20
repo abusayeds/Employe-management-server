@@ -1,4 +1,5 @@
 import httpStatus from "http-status";
+import type { Types } from "mongoose";
 import mongoose from "mongoose";
 
 import type { TPurchasePlan } from "./purchase-plan.interface";
@@ -9,8 +10,12 @@ import type { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
 import type { TCompany } from "../company/company.inteface";
 import { EarningModel } from "../earning/earning.model";
+import { addToWallet } from "../wallet/wallet.service";
+import type { TWithdraw } from "../withdraw/withdraw.interface";
+import { addWithdrawToDb } from "../withdraw/withdraw.service";
 
 const purchasePlanDB = async (payload: TPurchasePlan) => {
+  console.log("gggggggggggggggggggggggggggggggggggggggggggggtttttttttttttttttttttt", payload);
   const session = await mongoose.startSession();
   try {
     await session.withTransaction(async () => {
@@ -39,7 +44,8 @@ const purchasePlanDB = async (payload: TPurchasePlan) => {
           (result) => result[0],
         );
       }
-
+      const companyCommission = (payload.price * company.commission_range) / 100;
+      const adminEarnings = payload.price - companyCommission;
       // Check if the admin exists and is a super_admin
       if (company.admin_id && findAdmin && findAdmin.role === role.super_admin) {
         await EarningModel.create(
@@ -50,15 +56,14 @@ const purchasePlanDB = async (payload: TPurchasePlan) => {
               amount: payload.price,
               company_id: payload.company_id,
               companyName: company.name,
+              payment_status: "pending",
+              transactionId: payload.transactionId,
             },
           ],
           { session, ordered: true },
         );
       } else {
-        const companyCommission = (payload.price * company.commission_range) / 100;
-        const adminEarnings = payload.price - companyCommission;
-
-        await EarningModel.create(
+        const earning = await EarningModel.create(
           [
             {
               role: role.super_admin,
@@ -66,6 +71,8 @@ const purchasePlanDB = async (payload: TPurchasePlan) => {
               amount: adminEarnings,
               company_id: payload.company_id,
               companyName: company.name,
+              payment_status: "pending",
+              transactionId: payload.transactionId,
             },
             {
               role: role.collaborator,
@@ -74,10 +81,34 @@ const purchasePlanDB = async (payload: TPurchasePlan) => {
               collaborator_id: company.collaborator_id,
               company_id: payload.company_id,
               companyName: company.name,
+              payment_status: "pending",
+              transactionId: payload.transactionId,
             },
           ],
           { session, ordered: true },
         );
+
+        console.log(company.collaborator_id);
+
+        const walletPayload: { userId: Types.ObjectId; balance: number } = {
+          userId: company.collaborator_id as Types.ObjectId,
+          balance: companyCommission,
+        };
+        console.log("swttetcandy", earning);
+        const withdrawPayload: TWithdraw = {
+          collaborator_id: company.collaborator_id as Types.ObjectId,
+          earning_id: earning[1]._id as unknown as Types.ObjectId,
+          company_id: payload.company_id,
+          amount: companyCommission,
+          method: "paypal",
+          accountInfo: "123456",
+          status: "pending",
+          transactionId: "123456",
+        };
+
+        await addToWallet(walletPayload);
+
+        await addWithdrawToDb(withdrawPayload);
       }
     });
   } catch (error) {

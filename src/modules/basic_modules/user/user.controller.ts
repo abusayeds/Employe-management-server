@@ -75,12 +75,14 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
     const expiresIn = remember ? "30d" : "1d";
     return jwt.sign(payload, JWT_SECRET_KEY as string, { expiresIn });
   };
+
   const token = Token(
     {
       user: {
         _id: user._id,
         email: user.email,
         role: user.role,
+
         is_email_verified: user.is_email_verified,
       },
     },
@@ -242,6 +244,7 @@ const myInspectors = catchAsync(async (req: any, res: Response) => {
   res.status(200).json({
     statusCode: httpStatus.OK,
     success: true,
+
     message: "Inspectors list retrieved successfully",
     pagination: results.pagination,
     data: result,

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import httpStatus from "http-status";
 import type { PipelineStage } from "mongoose";
 import { Types } from "mongoose";

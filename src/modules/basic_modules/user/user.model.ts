@@ -42,7 +42,12 @@ const UserSchema = new Schema<IUser>(
     },
     branch: { type: Schema.Types.ObjectId, ref: "Branch" },
     company: { type: Schema.Types.ObjectId, ref: "Company" },
-    company_id: { type: Schema.Types.ObjectId, ref: "User" },
+
+    company_id: {
+      type: Schema.Types.ObjectId,
+      ref: "CompanyModel",
+      required: false,
+    },
     collaborator: { type: Schema.Types.ObjectId, ref: "Collaborator" },
     employee: { type: Schema.Types.ObjectId, ref: "Employee" },
     loginAttempts: {

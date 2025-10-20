@@ -1,4 +1,5 @@
 import httpStatus from "http-status";
+import type { Types } from "mongoose";
 
 import type { TPurchasePlan } from "./purchase-plan.interface";
 import AppError from "../../../errors/AppError";
@@ -8,6 +9,9 @@ import { paymentController } from "../../basic_modules/payment/payment.controlle
 import { SubscriptionNames } from "../../basic_modules/subscription/subscription.interface";
 import type { TSubscription } from "../../basic_modules/subscription/subscription.interface";
 import SubscriptionModel from "../../basic_modules/subscription/subscription.model";
+import { CompanyModel } from "../company/company.model";
+import type { TTransaction } from "../transaction/transaction.interface";
+import { TransactionModel } from "../transaction/transaction.model";
 
 export const validMonths = [30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -63,6 +67,22 @@ const purchasePlan = catchAsync(async (req: any, res) => {
     expiredDate: new Date(new Date().setDate(new Date().getDate() + totalMonth * 30)),
   };
   const result = await paymentController.paymentCheckoutSession(purchasePlanData);
+
+  console.log(company_id);
+  console.log(req.user);
+
+  const getCollaborator = await CompanyModel.findOne({ user_id: company_id });
+  console.log(getCollaborator);
+  console.log(getCollaborator?.collaborator_id);
+  const transactionPayload: TTransaction = {
+    collaboratorId: getCollaborator?.collaborator_id as Types.ObjectId,
+    companyId: getCollaborator?._id as Types.ObjectId,
+    subscriptionId: subs_id as Types.ObjectId,
+  };
+  const updateTransaction = await TransactionModel.insertOne(transactionPayload);
+
+  console.log(updateTransaction);
+
   sendResponse(res, {
     statusCode: 200,
     success: true,

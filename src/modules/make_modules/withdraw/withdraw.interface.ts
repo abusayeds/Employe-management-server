@@ -12,4 +12,5 @@ export interface TWithdraw {
   status: TWithdrawStatus; // current status of withdrawal
   requestedAt?: Date; // when request was made
   processedAt?: Date; // when it was completed or rejected
+  transactionId?: string;
 }

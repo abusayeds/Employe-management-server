@@ -59,6 +59,7 @@ const createEmployeeDB = async (payload: TCompany, creator_id: string) => {
     throw error;
   }
 };
+
 const myEmployeesDB = async (query: Record<string, unknown>, company_id: string) => {
   const dbQuery: any = { company_id: company_id };
   if (query._id) {
@@ -83,7 +84,10 @@ const myEmployeesDB = async (query: Record<string, unknown>, company_id: string)
     .search(employeeSearchField)
     .sort();
   const { totalData } = await employeeQuery.paginate(
-    EmployeeModel.find({ company_id: company_id }),
+    EmployeeModel.find({ company_id: company_id }).populate({
+      path: "user_id",
+      match: { isDeleted: false },
+    }),
   );
   const employees = (await employeeQuery.modelQuery.exec()) as TEmployee[];
 
