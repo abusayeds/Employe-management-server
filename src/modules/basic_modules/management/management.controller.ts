@@ -66,7 +66,7 @@ const getManagement = catchAsync(async (req: Request, res: Response) => {
     );
   }
   const model = type === "terms" ? TermsModel : type === "about" ? AboutModel : PrivacyModel;
-  const result = await model.find();
+  const result = await model.findOne(); // faisal
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
