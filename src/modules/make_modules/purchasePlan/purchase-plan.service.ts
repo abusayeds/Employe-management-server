@@ -9,14 +9,15 @@ import { role } from "../../../utils/role";
 import type { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
 import type { TCompany } from "../company/company.inteface";
+import { CompanyModel } from "../company/company.model";
 import { EarningModel } from "../earning/earning.model";
 import { addToWallet } from "../wallet/wallet.service";
 import type { TWithdraw } from "../withdraw/withdraw.interface";
 import { addWithdrawToDb } from "../withdraw/withdraw.service";
 
 const purchasePlanDB = async (payload: TPurchasePlan) => {
-  console.log("gggggggggggggggggggggggggggggggggggggggggggggtttttttttttttttttttttt", payload);
   const session = await mongoose.startSession();
+  console.log("sdsdgdfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
   try {
     await session.withTransaction(async () => {
       const findUser: IUser | null = await UserModel.findById(payload.company_id)
@@ -44,6 +45,9 @@ const purchasePlanDB = async (payload: TPurchasePlan) => {
           (result) => result[0],
         );
       }
+
+      const getCompany = await CompanyModel.findOne({ user_id: payload.company_id });
+      console.log("dfasdfgfdsgppppppppppppppppppppppppppppppppppppp", getCompany);
       const companyCommission = (payload.price * company.commission_range) / 100;
       const adminEarnings = payload.price - companyCommission;
       // Check if the admin exists and is a super_admin
@@ -54,7 +58,8 @@ const purchasePlanDB = async (payload: TPurchasePlan) => {
               role: role.super_admin,
               purchasePlan_id: createPlan?._id,
               amount: payload.price,
-              company_id: payload.company_id,
+              company_id: getCompany?._id, //payload.company_id,
+              user_id: getCompany?.user_id,
               companyName: company.name,
               payment_status: "pending",
               transactionId: payload.transactionId,
@@ -69,7 +74,9 @@ const purchasePlanDB = async (payload: TPurchasePlan) => {
               role: role.super_admin,
               purchasePlan_id: createPlan?._id,
               amount: adminEarnings,
-              company_id: payload.company_id,
+              company_id: getCompany?._id, //payload.company_id,
+              user_id: getCompany?.user_id,
+
               companyName: company.name,
               payment_status: "pending",
               transactionId: payload.transactionId,
@@ -79,7 +86,8 @@ const purchasePlanDB = async (payload: TPurchasePlan) => {
               purchasePlan_id: createPlan?._id,
               amount: companyCommission,
               collaborator_id: company.collaborator_id,
-              company_id: payload.company_id,
+              company_id: getCompany?._id, //payload.company_id,
+              user_id: getCompany?.user_id,
               companyName: company.name,
               payment_status: "pending",
               transactionId: payload.transactionId,
