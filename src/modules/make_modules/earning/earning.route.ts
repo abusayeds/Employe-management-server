@@ -17,4 +17,5 @@ router.get(
   authMiddleware(role.collaborator),
   earniongController.getCollaboratorTransaction,
 );
+router.get("/my-balance", authMiddleware(role.collaborator), earniongController.mybalance);
 export const earningRoutes = router;
