@@ -32,7 +32,11 @@ router.post(
   eventOrHolidayController.createEventOrHoliday,
 );
 
-router.get("/all", authMiddleware(role.company_owner), eventOrHolidayController.allEventOrHoliday);
+router.get(
+  "/all",
+  authMiddleware(role.company_owner, role.employee),
+  eventOrHolidayController.allEventOrHoliday,
+);
 router.put(
   "/update/:id",
   authMiddleware(role.company_owner),

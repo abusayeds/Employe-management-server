@@ -1,11 +1,13 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { Request } from "express";
 import httpStatus from "http-status";
+
+import { role } from "./../../../utils/role";
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 import type { TEventOrHoliday } from "./eventOrHoliday.interface";
 import { holidayService } from "./eventOrHoliday.service";
 import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
-import { role } from "../../../utils/role";
 import sendResponse from "../../../utils/sendResponse";
 import type { TNotification } from "../../basic_modules/notifications/notification.interface";
 import { notifucationService } from "../../basic_modules/notifications/notification.service";
@@ -18,7 +20,6 @@ const createEventOrHoliday = catchAsync(async (req: any, res) => {
   const start_date = req.body.start_date;
   const end_date = req.end_date;
 
-  console.log(req.user);
   if (new Date(start_date) > new Date(end_date)) {
     throw new AppError(httpStatus.BAD_REQUEST, "Start date cannot be after end date.");
   }
@@ -39,16 +40,43 @@ const createEventOrHoliday = catchAsync(async (req: any, res) => {
   };
   await notifucationService.createNotificationDB(notificationPayload);
 });
-const allEventOrHoliday = catchAsync(async (req: any, res) => {
-  const company_id = req.user._id;
+const allEventOrHoliday = catchAsync(async (req: Request, res) => {
+  let company_id = req.user._id;
+  // console.log(req.user);
+  const { type, term, page, limit } = req.query;
+  if (type !== "event" && type !== "holiday" && type !== undefined) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Type must be either 'event' or 'holiday'");
+  }
+  if (term && typeof term !== "string") {
+    throw new AppError(httpStatus.BAD_REQUEST, "Term must be a string");
+  }
+  if (page && isNaN(Number(page))) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Page must be a number");
+  }
+  if (limit && isNaN(Number(limit))) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Limit must be a number");
+  }
+  if (req.user.role !== role.company_owner && req.user.role !== role.employee) {
+    throw new AppError(httpStatus.FORBIDDEN, "You are not authorized to access this resource.");
+  }
+  if (req.user.role === role.employee) {
+    company_id = req.user.company_id;
+  }
   const result = await holidayService.allEventOrHolidayDB(company_id, req.query);
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,
     message: " get  all,s  ",
     pagination: result.pagination,
-    data: result.all,
+    data: result.holiday,
   });
+  // return res.status(200).json({
+  //   success: true,
+  //   statusCode: httpStatus.OK,
+  //   message: "Event or Holiday fetched successfully.",
+  //   pagination: result.pagination,
+  //   data: result.all,
+  // });
 });
 
 const updateEventOrHoliday = catchAsync(async (req: any, res) => {
