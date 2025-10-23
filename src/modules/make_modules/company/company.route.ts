@@ -10,6 +10,11 @@ router.post(
   authMiddleware(role.collaborator, role.super_admin),
   companyController.createCompany,
 );
+router.get(
+  "/:company_user_id",
+  authMiddleware(role.collaborator, role.super_admin),
+  companyController.getSingleCompany,
+);
 router.post("/gobal-calander", authMiddleware(role.company_owner), companyController.gobalCalander);
 
 export const companyRoutes = router;

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { Request, Response } from "express";
 import httpStatus from "http-status";
 import moment from "moment";
 
@@ -58,7 +59,33 @@ const gobalCalander = catchAsync(async (req: any, res) => {
   });
 });
 
+const getSingleCompany = catchAsync(async (req: Request, res: Response) => {
+  const company_id = req.params.company_user_id;
+  if (!company_id) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Company id is required");
+  }
+  const result = await companyService.singleCompany(company_id);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Company fetched successfully.",
+    data: result,
+  });
+});
+
+// const getCompanyDashboardOverview = catchAsync(async (req: any, res: Response) => {
+//   const company_id = req.user._id;
+
+//   const result = await companyService.companyDashboardOverview(company_id);
+//   sendResponse(res, {
+//     statusCode: httpStatus.OK,
+//     success: true,
+//     message: "Company dashboard overview fetched successfully.",
+//     data: result,
+//   });
+// });
 export const companyController = {
   createCompany,
   gobalCalander,
+  getSingleCompany,
 };
