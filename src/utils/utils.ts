@@ -31,3 +31,30 @@ export const checkEmailExists = async (email: string) => {
   }
   return isExistsUser;
 };
+
+export function calculatePagination({
+  totalData,
+  currentPage,
+  limit,
+}: {
+  totalData: number;
+  currentPage: number;
+  limit: number;
+}): {
+  totalPage: number;
+  currentPage: number;
+  prevPage: number;
+  nextPage: number;
+  totalData: number;
+} {
+  const totalPage = Math.ceil(totalData / limit) || 1;
+  const prevPage = currentPage - 1 > 0 ? currentPage - 1 : 1;
+  const nextPage = currentPage + 1 <= totalPage ? currentPage + 1 : 1;
+  return {
+    totalPage,
+    currentPage,
+    prevPage,
+    nextPage,
+    totalData,
+  };
+}
