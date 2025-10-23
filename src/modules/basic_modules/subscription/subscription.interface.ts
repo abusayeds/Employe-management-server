@@ -19,6 +19,7 @@ export type TSubscription = {
   employee_limit: number;
   per_employee_price: number;
   per_branch_price: number;
+  min_expiration: number;
   isCheckInAvailable: boolean;
   isNotificationAvailable: boolean;
   isUserManagementAvailable: boolean;

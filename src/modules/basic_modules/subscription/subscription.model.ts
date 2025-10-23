@@ -16,6 +16,7 @@ const subscriptionSchema = new Schema<TSubscription>({
   additional_info: { type: String, required: true },
   per_employee_price: { type: Number, required: true, default: 0 },
   per_branch_price: { type: Number },
+  min_expiration: { type: Number, required: true, default: 30 },
   isCheckInAvailable: { type: Boolean, required: true, default: true },
   isNotificationAvailable: { type: Boolean, required: true, default: true },
   isUserManagementAvailable: { type: Boolean, required: true, default: true },
