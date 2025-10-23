@@ -132,7 +132,7 @@ const hendleRequest = catchAsync(async (req: any, res) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: "Leave request  list retrieved successfully",
+    message: "Leave request sent successfully",
     data: result,
   });
 });

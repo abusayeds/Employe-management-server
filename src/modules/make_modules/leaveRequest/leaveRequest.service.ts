@@ -170,8 +170,62 @@ export async function checkTodaysLeave(employee: TEmployee) {
     end_date: { $gte: startOfDay },
   });
 }
+const myLeaves = async ({
+  user_id,
+  year,
+  company_id,
+}: {
+  user_id: string;
+  company_id?: string;
+  year: number;
+}) => {
+  const startOfYear = new Date(year, 0, 1);
+  const endOfYear = new Date(year + 1, 0, 1);
+  let dbQuery: any = {
+    user_id: new Types.ObjectId(user_id),
+    company_id: new Types.ObjectId(company_id),
+    createdAt: { $gte: startOfYear, $lt: endOfYear },
+    is_accepted: true,
+    status: "accepted",
+  };
+  if (!company_id) {
+    dbQuery = {
+      user_id: new Types.ObjectId(user_id),
+      createdAt: { $gte: startOfYear, $lt: endOfYear },
+      is_accepted: true,
+      status: "accepted",
+    };
+  }
+  const checkMyLeaves = await LeaveRequestModel.find(dbQuery);
+  // company_id
+  const companies_leave = await LeaveModel.find({ company_id: new Types.ObjectId(company_id) });
+  const leaveSummary = companies_leave.map((leave) => {
+    const leave_id = leave._id;
+    if (!leave_id) {
+      return null;
+    }
+    const takenLeaves = checkMyLeaves.filter(
+      (myLeave) => String(myLeave.leave_id) === String(leave_id),
+    );
+    const totalTaken = takenLeaves.reduce((sum, leave) => sum + leave.daysCount, 0);
+    return {
+      leaveType: leave.leaveType,
+      totalAllocated: leave.leaves_balance,
+      totalTaken: totalTaken,
+      remainingLeaves: leave.leaves_balance - totalTaken,
+    };
+  });
+  return leaveSummary;
+};
+
+// myLeaves({
+//   user_id: "68e9f591b03d6536f51e4c34",
+//   company_id: "68e9e1c800e238917eb6badc",
+//   year: 2025,
+// }).then((res) => console.log(res));
 export const leaveRequestService = {
   createLeaveRequestDB,
   allRequestDB,
   checkTodaysLeave,
+  myLeaves,
 };

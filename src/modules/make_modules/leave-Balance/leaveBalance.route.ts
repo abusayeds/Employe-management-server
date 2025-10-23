@@ -1,6 +1,6 @@
 import express from "express";
 
-import { leavesController } from "./leravesBalance.controller";
+import { leavesController } from "./leavesBalance.controller";
 import { authMiddleware } from "../../../middlewares/auth";
 import { role } from "../../../utils/role";
 
@@ -9,5 +9,8 @@ router.post("/create-leaves", authMiddleware(role.company_owner), leavesControll
 router.get("/company-leaves", authMiddleware(role.company_owner), leavesController.companyLeaves);
 router.put("/update/:id", authMiddleware(role.company_owner), leavesController.updateLeave);
 router.delete("/delete/:id", authMiddleware(role.company_owner), leavesController.deleteLeave);
+router
+  .route("/")
+  .get(authMiddleware(role.company_owner, role.employee), leavesController.individualLeaveSummary);
 
 export const LeavesRoutes = router;

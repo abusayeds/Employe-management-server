@@ -1,9 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { Request, Response } from "express";
 import httpStatus from "http-status";
 
 import { LeaveModel } from "./laveBalace.model";
+import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
+// import { LeaveRequestModel } from "../leaveRequest/leaveRequest.model";
+import { leaveRequestService } from "../leaveRequest/leaveRequest.service";
 
 const createLeaves = catchAsync(async (req: any, res) => {
   const creator_id = req.user._id;
@@ -17,8 +21,6 @@ const createLeaves = catchAsync(async (req: any, res) => {
 });
 const companyLeaves = catchAsync(async (req: any, res) => {
   const creator_id = req.user._id;
-  console.log(req.user);
-
   const result = await LeaveModel.find({ company_id: creator_id });
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
@@ -56,10 +58,40 @@ const deleteLeave = catchAsync(async (req: any, res) => {
     data: result,
   });
 });
+const individualLeaveSummary = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+  let user_id = req.user._id;
+  let company_id = req.user.company_id;
+  if (user.role === "company_owner") {
+    user_id = req.query.user_id as unknown as string;
+    if (!user_id) {
+      throw new AppError(httpStatus.BAD_REQUEST, "User ID is required");
+    }
+
+    company_id = req.user._id as unknown as string;
+  }
+  let year = Number(req.query.year);
+  if (typeof year !== "number" || isNaN(year)) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Year must be a valid number");
+  }
+  if (!year) {
+    year = Number(new Date().getFullYear()) as unknown as number;
+  }
+  // year = Number(year) || new Date().getFullYear() as unk;
+  console.log(user_id, company_id, year);
+  const leaveSummary = await leaveRequestService.myLeaves({ user_id, company_id, year });
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Leave summary fetched successfully.",
+    data: leaveSummary,
+  });
+});
 
 export const leavesController = {
   createLeaves,
   companyLeaves,
   updateLeave,
   deleteLeave,
+  individualLeaveSummary,
 };
