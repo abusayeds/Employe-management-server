@@ -23,8 +23,18 @@ export const authMiddleware = (...requiredRoles: TRole[]) => {
 
       const user = await UserModel.findById(decoded.user._id)
         .select("-password -isVerify")
-        .populate("employee");
-
+        .populate([
+          {
+            path: "company",
+          },
+          {
+            path: "employee",
+          },
+          {
+            path: "collaborator",
+          },
+        ]);
+      // console.log(user);
       if (!user) {
         return next(new AppError(httpStatus.UNAUTHORIZED, "User not found or unauthorized."));
       }
@@ -32,11 +42,12 @@ export const authMiddleware = (...requiredRoles: TRole[]) => {
       if (requiredRoles.length && !requiredRoles.includes(user.role)) {
         return next(new AppError(httpStatus.FORBIDDEN, "You are not authorized."));
       }
-
       req.user = user; // Now it's typed correctly
-
+      console.log("issue");
+      // console.log("user", user);
       next();
     } catch (err) {
+      console.log(err);
       return next(new AppError(httpStatus.UNAUTHORIZED, "Invalid token!"));
     }
   };
