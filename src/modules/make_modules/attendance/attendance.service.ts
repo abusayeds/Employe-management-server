@@ -588,7 +588,7 @@ async function attendanceCharts({
   console.log(dateRange);
   const month = moment().format("MMMM");
   // console.log(month);
-  const { startOfMonth, endOfMonth } = monthRange(month);
+  const { startOfMonth, endOfMonth } = monthRange(month, new Date().getFullYear());
   const employeeCount = await EmployeeModel.countDocuments({ company_id: companyId });
   const attendances = await Attendance.find({
     company_id: companyId,

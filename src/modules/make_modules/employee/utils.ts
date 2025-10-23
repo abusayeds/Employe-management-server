@@ -97,9 +97,12 @@ export function todayFromStartToEnd() {
   endOfDay.setHours(23, 59, 59, 999);
   return { startOfDay, endOfDay };
 }
-export function monthRange(monthName: string): { startOfMonth: Date; endOfMonth: Date } {
+export function monthRange(
+  monthName: string,
+  year: number,
+): { startOfMonth: Date; endOfMonth: Date } {
   // console.log(offsetMonths)
-  const base = moment().month(monthName);
+  const base = moment().year(year).month(monthName);
 
   const startOfMonth = base.clone().startOf("month").toDate();
   const endOfMonth = base.clone().endOf("month").toDate();

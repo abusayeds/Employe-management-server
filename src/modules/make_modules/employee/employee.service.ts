@@ -122,11 +122,14 @@ const myEmployeesDB = async (query: Record<string, unknown>, company_id: string)
 async function getEmployeesById({
   employeeUserId,
   month,
+  year,
 }: {
   employeeUserId: Types.ObjectId | string;
   month: string;
+  year: number;
 }) {
-  const { startOfMonth, endOfMonth } = monthRange(month);
+  const monthName = moment().month(Number(month)).format("MMMM");
+  const { startOfMonth, endOfMonth } = monthRange(monthName, year);
 
   const employeeInfo = await EmployeeModel.findOne({ user_id: employeeUserId })
     .populate("user_id")

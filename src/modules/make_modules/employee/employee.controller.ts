@@ -1,7 +1,6 @@
 /* eslint-disable import/order */
 
 import httpStatus from "http-status";
-import moment from "moment";
 import type { Types } from "mongoose";
 
 import type { TEmployee } from "./employee.interface";
@@ -112,11 +111,16 @@ const getEmployeeRecordsById = catchAsync(async (req: Request, res: Response) =>
   if (!employeeUserId) {
     throw new AppError(400, "Employee not found!");
   }
-  const month = moment().format("MMMM");
-  if (query.month) {
+  const monthInfo = query.month as string;
+  const year = query.year;
+  if (!query.month) {
     throw new AppError(400, "Employee not found!");
   }
-  const results = await employeeService.getEmployeesById({ employeeUserId, month });
+  const results = await employeeService.getEmployeesById({
+    employeeUserId,
+    month: monthInfo,
+    year: Number(year),
+  });
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
