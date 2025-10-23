@@ -11,7 +11,7 @@ router.post(
   attendanceRequestController.createAttendanceRequest,
 );
 router.get(
-  "/all",
+  "/",
   authMiddleware(role.company_owner, role.branch, role.inspector),
   attendanceRequestController.allAttendanceRequest,
 );

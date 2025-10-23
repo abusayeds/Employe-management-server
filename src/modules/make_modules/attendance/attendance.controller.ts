@@ -3,10 +3,11 @@ import type { Request, Response } from "express";
 import httpStatus from "http-status";
 
 import { Attendance, AttendenceStatus } from "./attendance.model";
-import { attendanceService } from "./attendance.service";
+import { attendanceService, checkEmployeeLeave, timeInfo } from "./attendance.service";
 import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
+import type { TEmployee } from "../employee/employee.interface";
 import { todayFromStartToEnd } from "../employee/utils";
 import { EventOrHolidayModel } from "../eventOrHoliday/eventOrHoliday.model";
 
@@ -29,7 +30,6 @@ const createAttendance = catchAsync(async (req: Request, res: Response) => {
     location: body.location,
     remarks: body.remarks,
   });
-  console.log(result);
 
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
@@ -74,6 +74,17 @@ export const getTodaysAttendance = catchAsync(async (req: Request, res: Response
   // }
   console.log(req.user);
   const { startOfDay, endOfDay } = todayFromStartToEnd();
+
+  const {
+    currentDate,
+    currentDay,
+    shiftName,
+    company_id,
+    branch_id,
+    user_id,
+    currentTime,
+    employeeWorkshift,
+  } = timeInfo(req.user.employee as TEmployee);
   const result = (await Attendance.findOne({
     user_id: employee.user_id,
     company_id: employee.company_id,
@@ -88,7 +99,20 @@ export const getTodaysAttendance = catchAsync(async (req: Request, res: Response
     start_date: { $lte: startOfDay },
     end_date: { $gte: endOfDay },
   })) as unknown as any;
-  console.log(holidays);
+  // console.log(holidays);
+
+  const checkLeaves = await checkEmployeeLeave({
+    company_id,
+    branch_id,
+    user_id,
+    employee_id: employee._id,
+    currentDate,
+  });
+
+  if (checkLeaves) {
+    throw new AppError(403, "You are on Leave today.");
+  }
+  // const leave = await l
   if (holidays) {
     throw new AppError(403, "Today is Holiday.");
   }

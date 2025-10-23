@@ -381,8 +381,8 @@ async function checkAttendance({
   // console.log)
   const holidays = await EventOrHolidayModel.findOne({
     company_id: employee.company_id,
-    // start_date: { $lte: currentDate },
-    // end_date: { $gte: currentDate },
+    start_date: { $lte: currentDate },
+    end_date: { $gte: currentDate },
   });
   logger.info(`Holidays ${currentDate} && end date : ${currentDate}`, holidays);
   // console.log("hOLIDAYS", holidays);
@@ -412,7 +412,7 @@ async function checkAttendance({
       });
     }
     if (holidays) {
-      console.log(holidays);
+      // console.log(holidays);
       return await createAttendance({
         employee,
         currentTime,
