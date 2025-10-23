@@ -19,4 +19,6 @@ export type TPurchasePlan = {
   isCustomizationAvailable: boolean;
   isBranchAvailable: boolean;
   expiredDate: Date;
+  successUrl?: string;
+  cancelUrl?: string;
 };
