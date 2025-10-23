@@ -7,6 +7,7 @@ import zodValidation from "../../../middlewares/zodValidationHandler";
 import { role } from "../../../utils/role";
 const router = express.Router();
 
+router.get("/my-inspectors", authMiddleware(role.company_owner), userController.myInspectors);
 router.put(
   "/change-password",
   authMiddleware(
@@ -55,7 +56,7 @@ router.get(
   ),
   userController.myProfile,
 );
-router.get("/my-inspectors", authMiddleware(role.company_owner), userController.myInspectors);
+
 router.post(
   "/delete/:user_id",
   authMiddleware(role.super_admin, role.company_owner),

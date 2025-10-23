@@ -229,9 +229,10 @@ const myProfile = catchAsync(async (req: Request, res: Response) => {
 });
 
 const myInspectors = catchAsync(async (req: any, res: Response) => {
+  console.log("Inspector");
   const company_id = req.user._id;
   const results = await userService.myInspectorsDB(req.query, company_id);
-  const result = results.user.map((item: IUser) => ({
+  const result = results.totalInspactorData.map((item: IUser) => ({
     _id: item._id,
     name: item.inspectorName,
     email: item.email,
@@ -241,6 +242,7 @@ const myInspectors = catchAsync(async (req: any, res: Response) => {
     company: item.company_id,
     createdAt: item.createdAt,
   }));
+  console.log("ins");
   res.status(200).json({
     statusCode: httpStatus.OK,
     success: true,

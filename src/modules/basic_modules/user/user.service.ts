@@ -10,6 +10,7 @@ import { OTPModel, UserModel } from "./user.model";
 import queryBuilder from "../../../builder/queryBuilder";
 import { JWT_SECRET_KEY } from "../../../config";
 import AppError from "../../../errors/AppError";
+import { calculatePagination } from "../../../utils/utils";
 import BranchModel from "../../make_modules/branch/branch.model";
 import { CollaboratorModel } from "../../make_modules/collaborator/collaborator.model";
 import { CompanyModel } from "../../make_modules/company/company.model";
@@ -168,6 +169,7 @@ const updateUserDB = async (payload: any, userRole: string, userId: string) => {
     update = await UserModel.findByIdAndUpdate(userExists._id, { ...payload }, { new: true });
     successMessage = "Inspector update successfully.";
   } else if (userRole === role.collaborator) {
+    await UserModel.findByIdAndUpdate(userExists._id, { ...payload }, { new: true });
     update = await CollaboratorModel.findByIdAndUpdate(
       userExists.collaborator,
       { ...payload },
@@ -175,6 +177,7 @@ const updateUserDB = async (payload: any, userRole: string, userId: string) => {
     );
     successMessage = "Collaborator update successfully.";
   } else if (userRole === role.employee) {
+    await UserModel.findByIdAndUpdate(userExists._id, { ...payload }, { new: true });
     update = await EmployeeModel.findByIdAndUpdate(
       userExists.employee,
       { ...payload },
@@ -182,6 +185,7 @@ const updateUserDB = async (payload: any, userRole: string, userId: string) => {
     );
     successMessage = "Employee update successfully.";
   } else if (userRole === role.company_owner) {
+    await UserModel.findByIdAndUpdate(userExists._id, { ...payload }, { new: true });
     update = await CompanyModel.findByIdAndUpdate(
       userExists.company,
       { ...payload },
@@ -189,6 +193,7 @@ const updateUserDB = async (payload: any, userRole: string, userId: string) => {
     );
     successMessage = "Company update successfully.";
   } else if (userRole === role.branch) {
+    await UserModel.findByIdAndUpdate(userExists._id, { ...payload }, { new: true });
     update = await BranchModel.findByIdAndUpdate(userExists.branch, { ...payload }, { new: true });
     successMessage = "Branch update successfully.";
   } else {
@@ -198,7 +203,6 @@ const updateUserDB = async (payload: any, userRole: string, userId: string) => {
       { ...payload },
       { new: true, runValidators: true },
     );
-    console.log(update);
     successMessage = "Admin update successfully.";
     // throw new AppError(httpStatus.BAD_REQUEST, "Please provide a valid user ID.");
   }
@@ -243,7 +247,7 @@ const myProfileDB = async (userId: string) => {
   if (!user) {
     throw new AppError(httpStatus.NOT_FOUND, "User not found.");
   }
-
+  // console.log(user)
   const { employee, collaborator, company, branch, ...userWithoutCandidateInfo } = user.toObject();
   const flattenedUser = {
     ...userWithoutCandidateInfo,
@@ -266,35 +270,43 @@ const myProfileDB = async (userId: string) => {
   }
 };
 const myInspectorsDB = async (query: Record<string, unknown>, company_id: string) => {
-  const userQuery = new queryBuilder(
-    UserModel.find({ role: role.inspector, company_id: company_id })
-      .select("-password -is_email_verified")
-      .populate("company_id"),
-    query,
-  )
-    .search(inspectorSearchField)
-    .sort();
-  const { totalData } = await userQuery.paginate(
-    UserModel.find({ role: role.inspector, company_id: company_id, isDeleted: false }).select(
-      "-password -is_email_verified",
-    ),
-  );
+  console.log("company id in service:", company_id);
+  // const userQuery = new queryBuilder(
+  //   UserModel.find({ role: role.inspector, company_id: company_id })
+  //     .select("-password -is_email_verified")
+  //     .populate("company_id"),
+  //   query,
+  // )
+  //   .search(inspectorSearchField)
+  //   .sort();
+  // const { totalData } = await userQuery.paginate(
+  //   UserModel.find({ role: role.inspector, company_id: company_id, isDeleted: false }).select(
+  //     "-password -is_email_verified",
+  //   ),
+  // );
 
   const totalInspactorData = await UserModel.find({
     role: role.inspector,
     company_id: company_id,
     isDeleted: false,
-  }).countDocuments();
-  const user = await userQuery.modelQuery.exec();
+  })
+    .skip(((Number(query.page) || 1) - 1) * (Number(query.limit) || 10))
+    .limit(Number(query.limit) || 10)
+    .sort({ createdAt: -1 });
+  const documents = await UserModel.countDocuments({
+    role: role.inspector,
+    company_id: company_id,
+    isDeleted: false,
+  });
   const currentPage = Number(query?.page) || 1;
   const limit = Number(query.limit) || 10;
-  const pagination = userQuery.calculatePagination({
-    totalData,
+  const pagination = calculatePagination({
+    totalData: documents,
     currentPage,
     limit,
   });
 
-  return { pagination, user, totalData: totalInspactorData };
+  return { pagination, totalInspactorData, totalData: documents };
 };
 
 export const userService = {
