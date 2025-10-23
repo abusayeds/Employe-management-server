@@ -149,6 +149,7 @@ const getCollaboratorSummary = async ({
   year: number;
 }) => {
   const registered_company = await CompanyModel.countDocuments({ collaborator_id });
+
   const result = await CompanyModel.aggregate([
     {
       $match: {
@@ -157,7 +158,7 @@ const getCollaboratorSummary = async ({
     },
     {
       $lookup: {
-        from: "purchaseplans", // 👈 must match MongoDB collection name (lowercase, plural by default)
+        from: "purchaseplans", // 👈 must match MongoDB collection name
         localField: "_id",
         foreignField: "company_id",
         as: "subscriptions",
@@ -166,7 +167,7 @@ const getCollaboratorSummary = async ({
     {
       $unwind: {
         path: "$subscriptions",
-        preserveNullAndEmptyArrays: true, // if you want to include companies without subscriptions
+        preserveNullAndEmptyArrays: true,
       },
     },
     {
@@ -183,16 +184,44 @@ const getCollaboratorSummary = async ({
   ]);
 
   const collaboration_information = await CollaboratorModel.findOne({ user_id: collaborator_id });
-  console.log(collaboration_information);
-  const earnings = await getMonthlyEarningsByCollaborator({ collaborator_id, year });
+
+  const monthlyEarnings = await getMonthlyEarningsByCollaborator({ collaborator_id, year });
+
+  // Convert to the same month-name-based format
+  const monthNames = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+
+  const incomeRatio = monthNames.reduce((acc: any, month: any) => {
+    acc[month] = 0;
+    return acc;
+  }, {});
+
+  monthlyEarnings.forEach((item: any) => {
+    const monthName = monthNames[item.month - 1];
+    incomeRatio[monthName] = item.totalEarning;
+  });
+
   return {
     data: {
+      totalEarnings: monthlyEarnings.reduce((acc, curr) => acc + curr.totalEarning, 0),
       registered_company,
       active_subscription: result.length,
       collaboration_information,
-      earnings,
+      earnings: incomeRatio, // 👈 same format as superAdminDashboardDB
     },
-    message: "collaborator summary retrived successfully!",
+    message: "Collaborator summary retrieved successfully!",
   };
 };
 

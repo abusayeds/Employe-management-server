@@ -23,8 +23,8 @@ const paymentCheckoutSession = async (payload: TPurchasePlan) => {
       },
     ],
     mode: "payment", // ✅ Required
-    success_url: "https://google.com",
-    cancel_url: "https://sayedsabbir2000.sobhoy.com/payment-cancel",
+    success_url: payload.successUrl,
+    cancel_url: payload.cancelUrl,
     metadata: {
       planData: JSON.stringify(payload) || null,
     },

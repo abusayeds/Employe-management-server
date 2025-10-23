@@ -15,8 +15,8 @@ const dashboard = catchAsync(async (req: Request, res: Response) => {
   // console.log(req.user);
   console.log(req.user);
   let result = null;
-  const year = Number(req.query.year);
-  if (req.user?.role === "collaborator" && req.user._id && year) {
+  const year = Number(req.query.year) || new Date().getFullYear();
+  if (req.user.role === "collaborator" && req.user._id) {
     console.log("Collaborator");
     result = await CollaboratorService.getCollaboratorSummary({
       collaborator_id: req.user._id?.toString(),
