@@ -73,11 +73,11 @@ const superAdminDashboardDB = async (year: any) => {
 
   return {
     data: {
-      totalEarning: totalAmount,
+      totalEarnings: totalAmount,
       totalCompany,
       totalCollaborator,
       totalEmployee,
-      monthlyEarning: incomeRatio,
+      earnings: incomeRatio,
     },
     message: "Get super admin dashboard data ! ",
   };
