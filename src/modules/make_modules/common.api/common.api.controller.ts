@@ -69,6 +69,7 @@ const branchDetails = catchAsync(async (req, res) => {
 
 export const commonController = {
   dashboard,
+
   companyList,
   companyDetails,
   branchDetails,

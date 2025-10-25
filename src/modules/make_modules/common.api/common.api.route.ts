@@ -3,6 +3,7 @@ import express from "express";
 import { commonController } from "./common.api.controller";
 import { authMiddleware } from "../../../middlewares/auth";
 import { role } from "../../../utils/role";
+import { dashboardCompany } from "../company/company.controller";
 
 const router = express.Router();
 
@@ -17,6 +18,9 @@ router.get(
   ),
   commonController.dashboard,
 );
+
+router.get("/dashboard-company", authMiddleware(role.company_owner), dashboardCompany);
+
 router.get(
   "/company-list",
   authMiddleware(role.super_admin, role.collaborator),

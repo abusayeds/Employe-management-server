@@ -13,6 +13,9 @@ import { notifucationService } from "../../basic_modules/notifications/notificat
 import type { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
 import type { TCollaborator } from "../collaborator/collaborator.interface";
+import { Request, Response } from "express";
+import { EmployeeModel } from "../employee/employee.model";
+import { Attendance } from "../attendance/attendance.model";
 
 const createCompany = catchAsync(async (req: any, res) => {
   const creator_id = req.user._id;
@@ -55,6 +58,53 @@ const gobalCalander = catchAsync(async (req: any, res) => {
     success: true,
     message: "Gobal calander get successfully.",
     data: result,
+  });
+});
+
+export const dashboardCompany = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  console.log("companyId", userId);
+  // total inspector
+  const totalInspector = await UserModel.find({
+    role: "inspector",
+    company_id: userId,
+  }).countDocuments();
+
+  // total employee
+  const totalEmployee = await EmployeeModel.find({
+    role: "employee",
+    company_id: userId,
+  }).countDocuments();
+
+  // Todays total attendance
+
+  const now = new Date();
+  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+
+  const totalPresent = await Attendance.countDocuments({
+    company_id: userId,
+    createdAt: { $gte: startOfDay, $lt: endOfDay },
+    "attendance.actual_attendance": { $in: ["PRESENT", "MANUAL_PRESENT"] },
+  });
+
+  // total absent
+  const totalAbsent = await Attendance.countDocuments({
+    company_id: userId,
+    createdAt: { $gte: startOfDay, $lt: endOfDay },
+    "attendance.actual_attendance": { $in: ["ABSENT", "MANUAL_ABSENT"] },
+  });
+
+  return sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Company statistic reterive successfully",
+    data: {
+      totalInspector,
+      totalEmployee,
+      totalPresent,
+      totalAbsent,
+    },
   });
 });
 
