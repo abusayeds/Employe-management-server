@@ -14,4 +14,5 @@ export type TAttendanceRequest = {
   type: AttendenceStatus;
   date?: string;
   remarks?: string;
+  status: string;
 };

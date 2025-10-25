@@ -13,6 +13,11 @@ const AttendanceRequestSchema: Schema = new Schema<TAttendanceRequest>(
 
     // ✅ Newly added fields
     remarks: { type: String, trim: true }, // optional comments or explanation
+    status: {
+      type: String,
+      enum: ["pending", "accepted", "rejected"],
+      default: "pending",
+    },
   },
   {
     timestamps: true,

@@ -1,8 +1,5 @@
 // import { Types, mongoose } from "mongoose";
 
-import { get } from "http";
-
-import { an } from "@faker-js/faker/dist/airline-CHFQMWko";
 import moment from "moment";
 
 import type { TEventOrHoliday } from "./eventOrHoliday.interface";

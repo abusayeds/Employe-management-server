@@ -13,7 +13,12 @@ import type { TNotification } from "../../basic_modules/notifications/notificati
 import { notifucationService } from "../../basic_modules/notifications/notification.service";
 import type { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
+import { attendanceController } from "../attendance/attendance.controller";
+import { Attendance } from "../attendance/attendance.model";
+import { attendanceService } from "../attendance/attendance.service";
 import type { TCollaborator } from "../collaborator/collaborator.interface";
+import { EmployeeModel } from "../employee/employee.model";
+import { monthRange } from "../employee/utils";
 
 const createCompany = catchAsync(async (req: any, res) => {
   const creator_id = req.user._id;
@@ -59,6 +64,56 @@ const gobalCalander = catchAsync(async (req: any, res) => {
   });
 });
 
+const dashboardCompany = async (userId: string, dateRange: number) => {
+  // const userId = req.user.id;
+  // total inspector
+  const totalInspector = await UserModel.find({
+    role: "inspector",
+    company_id: userId,
+  }).countDocuments();
+
+  // total employee
+  const totalEmployee = await EmployeeModel.find({
+    role: "employee",
+    company_id: userId,
+  }).countDocuments();
+
+  // Todays total attendance
+
+  const now = new Date();
+  const monthName = moment(now).format("MMMM");
+  const { startOfMonth, endOfMonth } = monthRange(monthName, now.getFullYear());
+  const startOfDay = moment(now).startOf("day").toDate();
+  const endOfDay = moment(now).endOf("day").toDate();
+  const totalPresent = await Attendance.countDocuments({
+    company_id: userId,
+    createdAt: { $gte: startOfDay, $lt: endOfDay },
+    "attendance.type": { $in: ["PRESENT", "MANUAL_PRESENT"] },
+  });
+
+  // total absent
+  const totalAbsent = await Attendance.countDocuments({
+    company_id: userId,
+    createdAt: { $gte: startOfDay, $lt: endOfDay },
+    "attendance.actual_attendance": { $in: ["ABSENT", "MANUAL_ABSENT"] },
+  });
+  const dashboardOverview = await attendanceService.attendanceCharts({
+    companyId: userId,
+    dateRange,
+  });
+  console.log("From dashboard overview", dashboardOverview);
+  return {
+    message: "Company statistic reterive successfully",
+    data: {
+      totalInspector,
+      totalEmployee,
+      totalPresent,
+      totalAbsent,
+      charts: Object.fromEntries(dashboardOverview),
+    },
+  };
+};
+
 const getSingleCompany = catchAsync(async (req: Request, res: Response) => {
   const company_id = req.params.company_user_id;
   if (!company_id) {
@@ -88,4 +143,5 @@ export const companyController = {
   createCompany,
   gobalCalander,
   getSingleCompany,
+  dashboardCompany,
 };

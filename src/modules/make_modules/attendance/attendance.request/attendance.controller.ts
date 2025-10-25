@@ -22,11 +22,19 @@ const createAttendanceRequest = catchAsync(async (req: Request, res: Response) =
 });
 
 const updateAttendance = catchAsync(async (req: Request, res: Response) => {
-  const employee_id = req.params.employeeId;
-  if (!employee_id) {
-    throw new AppError(httpStatus.BAD_REQUEST, "Employee id is required");
+  const attendance_id = req.params.attendance_id;
+  console.log(req.params);
+  const params = req.query.action;
+  const reason = req.query.reason || "";
+  if (!attendance_id) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Attendance Information is required");
   }
-  const result = await attendanceRequestService.acceptAttendanceRequest(employee_id);
+  let result;
+  if (params === "accepted") {
+    result = await attendanceRequestService.acceptAttendanceRequest(attendance_id);
+  } else {
+    result = await attendanceRequestService.rejectAttendanceRequest(attendance_id);
+  }
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,

@@ -16,7 +16,7 @@ router
   .post(authMiddleware(role.employee), attendanceRequestController.createAttendanceRequest);
 
 router
-  .route("/:employeeId")
+  .route("/:attendance_id")
   .patch(
     authMiddleware(role.company_owner, role.branch, role.inspector),
     attendanceRequestController.updateAttendance,

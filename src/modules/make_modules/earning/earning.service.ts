@@ -81,12 +81,20 @@ export const getCollaboratorEarningHistoryDB = async (
       earningQuery = new queryBuilder(EarningModel.find({ role: creator_role }), query)
         .search(earningSearchField)
         .populate([
-          { path: "company_id", model: "Company" },
-          { path: "collaborator_id", model: "User" },
+          {
+            path: "user_id",
+            model: "User",
+            // populate: {
+            //   path: "user_id",
+            //   model: "User",
+            // },
+          },
+          { path: "collaborator_id", model: "Collaborator" },
           { path: "purchasePlan_id", model: "PurchasePlan" },
+          { path: "company_id", model: "Company" },
         ])
         .sort() as any;
-
+      console.log(earningQuery);
       const result = await earningQuery.paginate(EarningModel.find({ role: creator_role }));
       totalData = result.totalData;
 

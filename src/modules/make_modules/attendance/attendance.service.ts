@@ -586,20 +586,24 @@ async function attendanceCharts({
   dateRange: number;
 }) {
   const month = moment().format("MMMM");
-  console.log(month);
   const { startOfMonth, endOfMonth } = monthRange(month, new Date().getFullYear());
+  let start = startOfMonth;
+  let end = endOfMonth;
+  if (dateRange === 7 || dateRange === 15) {
+    end = moment().endOf("day").toDate();
+    start = moment().subtract(dateRange, "days").startOf("day").toDate();
+  }
   const employeeCount = await EmployeeModel.countDocuments({ company_id: companyId });
   const attendances = await Attendance.find({
     company_id: new Types.ObjectId(companyId),
     createdAt: {
-      $gte: startOfMonth,
-      $lte: endOfMonth,
+      $gte: start,
+      $lte: end,
     },
   })
     .sort({ createdAt: -1 })
     .lean(); // Convert to plain JavaScript object for better performance
   // .limit(30);
-  console.log(attendances);
   // const percentage = 0;
   const attendancePercentage: Map<string, { present: number; percentage: number }> = new Map();
   attendances.forEach((item: TAttendance) => {
@@ -618,11 +622,11 @@ async function attendanceCharts({
 
     attendancePercentage.set(dateKey, current);
   });
-  console.log(attendancePercentage);
+  // console.log(attendancePercentage);
   return attendancePercentage;
 }
 
-attendanceCharts({ companyId: "68e9e1c800e238917eb6badc", dateRange: 30 });
+// attendanceCharts({ companyId: "68e9e1c800e238917eb6badc", dateRange: 30 });
 export const attendanceService = {
   checkAttendance,
   attendanceCharts,

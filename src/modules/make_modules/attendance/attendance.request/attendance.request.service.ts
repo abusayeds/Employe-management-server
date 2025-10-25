@@ -52,6 +52,7 @@ const allAttendanceRequestDB = async (
   if (userRole === role.branch) {
     match.branch_id = new ObjectId(id);
   }
+  match.status = "pending";
   let search = {};
   if (query?.name) {
     search = { "employee.name": { $regex: query?.name, $options: "i" } };
@@ -119,7 +120,6 @@ const allAttendanceRequestDB = async (
   pipeline.push({ $skip: skip }, { $limit: limit });
   const totalPages = Math.ceil(totalData / limit);
   const modifyUser = res.map((request: any) => {
-    console.log(request);
     const user = request.user as IUser;
     const employee = request.employee as TEmployee;
     const attendance = request.attendance as TAttendance;
@@ -131,13 +131,15 @@ const allAttendanceRequestDB = async (
           : attendance.attendance[0];
     return {
       _id: request._id,
-      date: request.date,
+      date: attendance.createdAt,
       name: employee?.name,
       attendance_id: request.attendance._id,
       request_attendance: request.type,
       employeeId: employee.employeeId,
       email: user?.email,
       attendance: attendanceForShift,
+      // date: attendance?.createdAt,
+      remarks: request.remarks,
     };
   });
   return {
@@ -214,8 +216,43 @@ const acceptAttendanceRequest = async (requestId: string) => {
     updatedAttendance: attendance,
   };
 };
+
+const rejectAttendanceRequest = async (requestId: string, reason?: string) => {
+  // Step 1️⃣: Find the request
+  const request = await AttendanceRequestModel.findById(requestId);
+  if (!request) {
+    throw new AppError(400, "Attendance request not found");
+  }
+
+  // Step 2️⃣: Ensure not already accepted/rejected
+  if (request.status === "accepted") {
+    throw new AppError(400, "Request already accepted");
+  }
+  if (request.status === "rejected") {
+    throw new AppError(400, "Request already rejected");
+  }
+
+  // Step 3️⃣: Update the request status
+  request.status = "rejected";
+
+  // Step 4️⃣: Optionally store rejection reason
+  if (reason) {
+    request.remarks = reason;
+  }
+
+  await request.save();
+
+  // ✅ Step 5️⃣: Do NOT modify the attendance record
+  // (we keep attendance data as-is)
+
+  return {
+    message: "Attendance request rejected successfully",
+    rejectedRequest: request,
+  };
+};
 export const attendanceRequestService = {
   createAttendanceRequestDB,
   allAttendanceRequestDB,
   acceptAttendanceRequest,
+  rejectAttendanceRequest,
 };
