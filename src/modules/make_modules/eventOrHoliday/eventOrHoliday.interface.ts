@@ -10,4 +10,5 @@ export type TEventOrHoliday = {
   end_date: Date;
   isDeleted?: boolean;
   type: "holiday" | "event";
+  isNotificationAvailable?: boolean;
 };

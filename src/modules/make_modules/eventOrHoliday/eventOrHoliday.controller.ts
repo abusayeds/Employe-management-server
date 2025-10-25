@@ -20,6 +20,7 @@ const createEventOrHoliday = catchAsync(async (req: any, res) => {
   const start_date = req.body.start_date;
   const end_date = req.end_date;
 
+  console.log(req.user);
   if (new Date(start_date) > new Date(end_date)) {
     throw new AppError(httpStatus.BAD_REQUEST, "Start date cannot be after end date.");
   }
@@ -66,9 +67,9 @@ const allEventOrHoliday = catchAsync(async (req: Request, res) => {
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,
-    message: " get  all,s  ",
+    message: "Event or Holiday fetched successfully.",
     pagination: result.pagination,
-    data: result.holiday,
+    data: result.info,
   });
   // return res.status(200).json({
   //   success: true,

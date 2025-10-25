@@ -289,15 +289,15 @@ const gobalCalanderDB = async (company_id: string, year: number, month: number) 
   };
 };
 
-const companyOverview = async (company_id: string, year: number) => {
-  // To be implemented
-  const company = await CompanyModel.findById(company_id);
-  if (!company) {
-    console.log(company);
-    // throw new AppError(httpStatus.NOT_FOUND, "Company not found");
-  }
-};
-companyOverview("68b97053bfab6d802edd5e34", 2025).then((res) => console.log(res));
+// const companyOverview = async (company_id: string, year: number) => {
+//   // To be implemented
+//   const company = await CompanyModel.findById(company_id);
+//   if (!company) {
+//     console.log(company);
+//     // throw new AppError(httpStatus.NOT_FOUND, "Company not found");
+//   }
+// };
+// companyOverview("68b97053bfab6d802edd5e34", 2025).then((res) => console.log(res));
 export const companyService = {
   createCompanyDB,
   singleCompany,

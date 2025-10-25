@@ -1,22 +1,50 @@
 // import { Types, mongoose } from "mongoose";
 
+import { get } from "http";
+
+import { an } from "@faker-js/faker/dist/airline-CHFQMWko";
+import moment from "moment";
+
 import type { TEventOrHoliday } from "./eventOrHoliday.interface";
 import { EventOrHolidayModel } from "./eventOrHoliday.model";
 // import queryBuilder from "../../../builder/queryBuilder";
 import { calculatePagination } from "../../../utils/utils";
+import { monthRange } from "../employee/utils";
 
+function getDatesBetween(startDate: any, endDate: any, data: any): any[] {
+  const dates = [];
+  const currentDate = moment(startDate);
+
+  while (currentDate.isSameOrBefore(endDate, "day")) {
+    dates.push({ date: currentDate.format("YYYY-MM-DD"), data });
+    currentDate.add(1, "day");
+  }
+
+  return dates;
+}
 const createEventOrHolidayDB = async (payload: TEventOrHoliday, company_id: string) => {
   const createEvent = await EventOrHolidayModel.create({ ...payload, company_id });
   return createEvent;
 };
 const allEventOrHolidayDB = async (company_id: string, query: Record<string, unknown>) => {
   console.log(query);
+  const monthInfo = (query.month as string) || new Date().getMonth().toString();
+  const year = Number(query.year as string) || new Date().getFullYear();
+
+  const monthName = moment()
+    .month(Number(monthInfo) - 1)
+    .format("MMMM");
+  console.log(monthName);
+  const { startOfMonth, endOfMonth } = monthRange(monthName, year);
   const dbQuery: Record<string, unknown> = {};
   if (query.type) {
     dbQuery.type = query.type;
   }
   if (query.term) {
     dbQuery.title = new RegExp(query.term as string, "i");
+  }
+  if (monthInfo || year) {
+    dbQuery["createdAt"] = { $gte: startOfMonth, $lte: endOfMonth };
   }
   // const holidayQuery = new queryBuilder(
   //   EventOrHolidayModel.find({ company_id: company_id }),
@@ -26,6 +54,7 @@ const allEventOrHolidayDB = async (company_id: string, query: Record<string, unk
   const holiday = await EventOrHolidayModel.find({
     company_id: company_id,
     ...dbQuery,
+    createdAt: { $gte: startOfMonth, $lte: endOfMonth },
   })
     .skip(((Number(query.page) || 1) - 1) * (Number(query.limit) || 10))
     .limit(Number(query.limit) || 10)
@@ -34,6 +63,24 @@ const allEventOrHolidayDB = async (company_id: string, query: Record<string, unk
     company_id: company_id,
     ...dbQuery,
   });
+  const everyDay = getDatesBetween(startOfMonth, endOfMonth, null);
+  // console.log(getDatesBetween(startOfMonth, endOfMonth));
+  const allEventDates = holiday.flatMap((item) =>
+    item.start_date && item.end_date ? getDatesBetween(item.start_date, item.end_date, item) : [],
+  );
+
+  const everyDays = everyDay.map((date) => {
+    const eventMatch = allEventDates.find((event) => event.date === date.date);
+
+    if (eventMatch) {
+      return { date: date.date, data: eventMatch.data, type: eventMatch.data.type };
+    }
+
+    const isWeekend = ["Saturday", "Sunday"].includes(moment(date.date).format("dddd"));
+
+    return { date: date.date, data: null, type: isWeekend ? "weekends" : "weekdays" };
+  });
+  // console.log(everyDays);
   // const holidayQuery = new queryBuilder(holiday, query);
   // console.log(holidayQuery);
   // const { totalData } = await holidayQuery.paginate(
@@ -44,7 +91,10 @@ const allEventOrHolidayDB = async (company_id: string, query: Record<string, unk
   const limit = Number(query.limit) || 10;
   const pagination = calculatePagination({ totalData: totalDocuments, currentPage, limit });
   return {
-    holiday,
+    info: {
+      list: holiday,
+      calender: everyDays,
+    },
     pagination,
   };
 };

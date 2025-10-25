@@ -15,6 +15,7 @@ const eventOrHolidaySchema = new Schema<TEventOrHoliday>(
       enum: ["holiday", "event"],
       required: true,
     },
+    isNotificationAvailable: { type: Boolean, required: true, default: true },
   },
   {
     timestamps: true,
