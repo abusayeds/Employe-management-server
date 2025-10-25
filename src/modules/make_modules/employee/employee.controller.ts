@@ -109,12 +109,12 @@ const getEmployeeRecordsById = catchAsync(async (req: Request, res: Response) =>
   const employeeUserId = req.params.id;
   const query = req.query;
   if (!employeeUserId) {
-    throw new AppError(400, "Employee not found!");
+    throw new AppError(400, "Employee is required!");
   }
-  const monthInfo = query.month as string;
-  const year = query.year;
-  if (!query.month) {
-    throw new AppError(400, "Employee not found!");
+  const monthInfo = (query.month as string) || new Date().getMonth().toString();
+  const year = (query.year as string) || new Date().getFullYear().toString();
+  if (!monthInfo) {
+    throw new AppError(400, "Month is required!");
   }
   const results = await employeeService.getEmployeesById({
     employeeUserId,

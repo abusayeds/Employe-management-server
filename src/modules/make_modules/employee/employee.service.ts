@@ -134,7 +134,7 @@ async function getEmployeesById({
   const employeeInfo = await EmployeeModel.findOne({ user_id: employeeUserId })
     .populate("user_id")
     .lean();
-
+  console.log(employeeInfo, employeeUserId);
   if (!employeeInfo) {
     throw new Error("Employee not found.");
   }

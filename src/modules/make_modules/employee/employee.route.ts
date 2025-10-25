@@ -26,6 +26,9 @@ router
     (req, res, next) => EmployeeCreationValidation(req.body, next),
     employeeController.updateEmployee,
   )
-  .get(authMiddleware(role.company_owner, role.branch), employeeController.getEmployeeRecordsById);
+  .get(
+    authMiddleware(role.company_owner, role.branch, role.employee),
+    employeeController.getEmployeeRecordsById,
+  );
 
 export const employeeRoutes = router;
