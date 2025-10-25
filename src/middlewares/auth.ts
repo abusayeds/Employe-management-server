@@ -38,7 +38,6 @@ export const authMiddleware = (...requiredRoles: TRole[]) => {
       if (!user) {
         return next(new AppError(httpStatus.UNAUTHORIZED, "User not found or unauthorized."));
       }
-
       if (requiredRoles.length && !requiredRoles.includes(user.role)) {
         return next(new AppError(httpStatus.FORBIDDEN, "You are not authorized."));
       }

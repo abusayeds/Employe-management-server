@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-unused-vars */
 import moment from "moment";
-import type { Types } from "mongoose";
+import { Types } from "mongoose";
 import cron from "node-cron";
 
 import type {
@@ -585,21 +585,21 @@ async function attendanceCharts({
   companyId: Types.ObjectId | string;
   dateRange: number;
 }) {
-  console.log(dateRange);
   const month = moment().format("MMMM");
-  // console.log(month);
+  console.log(month);
   const { startOfMonth, endOfMonth } = monthRange(month, new Date().getFullYear());
   const employeeCount = await EmployeeModel.countDocuments({ company_id: companyId });
   const attendances = await Attendance.find({
-    company_id: companyId,
+    company_id: new Types.ObjectId(companyId),
     createdAt: {
       $gte: startOfMonth,
       $lte: endOfMonth,
     },
   })
     .sort({ createdAt: -1 })
-    .lean() // Convert to plain JavaScript object for better performance
-    .limit(30);
+    .lean(); // Convert to plain JavaScript object for better performance
+  // .limit(30);
+  console.log(attendances);
   // const percentage = 0;
   const attendancePercentage: Map<string, { present: number; percentage: number }> = new Map();
   attendances.forEach((item: TAttendance) => {
@@ -618,10 +618,11 @@ async function attendanceCharts({
 
     attendancePercentage.set(dateKey, current);
   });
+  console.log(attendancePercentage);
   return attendancePercentage;
 }
 
-// attendanceCharts({ companyId: "68ba7f98ae88e05439cb89ce", dateRange: 30 });
+attendanceCharts({ companyId: "68e9e1c800e238917eb6badc", dateRange: 30 });
 export const attendanceService = {
   checkAttendance,
   attendanceCharts,
