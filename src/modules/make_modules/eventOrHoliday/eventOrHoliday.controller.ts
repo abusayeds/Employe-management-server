@@ -43,7 +43,8 @@ const createEventOrHoliday = catchAsync(async (req: any, res) => {
 });
 const allEventOrHoliday = catchAsync(async (req: Request, res) => {
   let company_id = req.user._id;
-  // console.log(req.user);
+  const user = req.user;
+  console.log(user);
   const { type, term, page, limit } = req.query;
   if (type !== "event" && type !== "holiday" && type !== undefined) {
     throw new AppError(httpStatus.BAD_REQUEST, "Type must be either 'event' or 'holiday'");
@@ -63,7 +64,7 @@ const allEventOrHoliday = catchAsync(async (req: Request, res) => {
   if (req.user.role === role.employee) {
     company_id = req.user.company_id;
   }
-  const result = await holidayService.allEventOrHolidayDB(company_id, req.query);
+  const result = await holidayService.allEventOrHolidayDB(company_id, req.query, req.user);
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,

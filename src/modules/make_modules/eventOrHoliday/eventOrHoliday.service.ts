@@ -9,6 +9,7 @@ import type { TEventOrHoliday } from "./eventOrHoliday.interface";
 import { EventOrHolidayModel } from "./eventOrHoliday.model";
 // import queryBuilder from "../../../builder/queryBuilder";
 import { calculatePagination } from "../../../utils/utils";
+import type { IUser } from "../../basic_modules/user/user.interface";
 import { monthRange } from "../employee/utils";
 
 function getDatesBetween(startDate: any, endDate: any, data: any): any[] {
@@ -26,15 +27,15 @@ const createEventOrHolidayDB = async (payload: TEventOrHoliday, company_id: stri
   const createEvent = await EventOrHolidayModel.create({ ...payload, company_id });
   return createEvent;
 };
-const allEventOrHolidayDB = async (company_id: string, query: Record<string, unknown>) => {
-  console.log(query);
+const allEventOrHolidayDB = async (
+  company_id: string,
+  query: Record<string, unknown>,
+  user: IUser,
+) => {
   const monthInfo = (query.month as string) || new Date().getMonth().toString();
   const year = Number(query.year as string) || new Date().getFullYear();
 
-  const monthName = moment()
-    .month(Number(monthInfo) - 1)
-    .format("MMMM");
-  console.log(monthName);
+  const monthName = moment().month(Number(monthInfo)).format("MMMM");
   const { startOfMonth, endOfMonth } = monthRange(monthName, year);
   const dbQuery: Record<string, unknown> = {};
   if (query.type) {
@@ -46,6 +47,7 @@ const allEventOrHolidayDB = async (company_id: string, query: Record<string, unk
   if (monthInfo || year) {
     dbQuery["createdAt"] = { $gte: startOfMonth, $lte: endOfMonth };
   }
+  console.log(dbQuery);
   // const holidayQuery = new queryBuilder(
   //   EventOrHolidayModel.find({ company_id: company_id }),
   //   query,
@@ -90,11 +92,14 @@ const allEventOrHolidayDB = async (company_id: string, query: Record<string, unk
   const currentPage = Number(query?.page) || 1;
   const limit = Number(query.limit) || 10;
   const pagination = calculatePagination({ totalData: totalDocuments, currentPage, limit });
+  let responseObject;
+  if (user.role === "employee") {
+    responseObject = holiday;
+  } else {
+    responseObject = { list: holiday, calender: everyDays };
+  }
   return {
-    info: {
-      list: holiday,
-      calender: everyDays,
-    },
+    info: responseObject,
     pagination,
   };
 };
