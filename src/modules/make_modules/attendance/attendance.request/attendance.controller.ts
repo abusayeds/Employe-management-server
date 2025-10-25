@@ -21,6 +21,20 @@ const createAttendanceRequest = catchAsync(async (req: Request, res: Response) =
   });
 });
 
+const updateAttendance = catchAsync(async (req: Request, res: Response) => {
+  const employee_id = req.params.employeeId;
+  if (!employee_id) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Employee id is required");
+  }
+  const result = await attendanceRequestService.acceptAttendanceRequest(employee_id);
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Request send !",
+    data: result,
+  });
+});
+
 const allAttendanceRequest = catchAsync(async (req: Request, res: Response) => {
   const id = req.user._id;
   const userRole = req?.user?.role;
@@ -49,4 +63,5 @@ const allAttendanceRequest = catchAsync(async (req: Request, res: Response) => {
 export const attendanceRequestController = {
   createAttendanceRequest,
   allAttendanceRequest,
+  updateAttendance,
 };

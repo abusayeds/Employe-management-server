@@ -12,4 +12,6 @@ export type TAttendanceRequest = {
   attendance_id: Types.ObjectId | TAttendance;
   which_shift?: string;
   type: AttendenceStatus;
+  date?: string;
+  remarks?: string;
 };

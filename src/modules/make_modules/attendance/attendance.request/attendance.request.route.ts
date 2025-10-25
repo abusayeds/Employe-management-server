@@ -1,19 +1,24 @@
 import express from "express";
 
+// import { attendanceRequestController } from "./attendance.controller";
 import { attendanceRequestController } from "./attendance.controller";
 import { authMiddleware } from "../../../../middlewares/auth";
 import { role } from "../../../../utils/role";
 
 const router = express.Router();
-router.post(
-  "/create",
-  authMiddleware(role.employee),
-  attendanceRequestController.createAttendanceRequest,
-);
-router.get(
-  "/",
-  authMiddleware(role.company_owner, role.branch, role.inspector),
-  attendanceRequestController.allAttendanceRequest,
-);
 
+router
+  .route("/")
+  .get(
+    authMiddleware(role.company_owner, role.branch, role.inspector),
+    attendanceRequestController.allAttendanceRequest,
+  )
+  .post(authMiddleware(role.employee), attendanceRequestController.createAttendanceRequest);
+
+router
+  .route("/:employeeId")
+  .patch(
+    authMiddleware(role.company_owner, role.branch, role.inspector),
+    attendanceRequestController.updateAttendance,
+  );
 export const attendanceRequestRoutes = router;

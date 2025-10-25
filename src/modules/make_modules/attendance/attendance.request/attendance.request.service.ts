@@ -11,6 +11,7 @@ import type { TAttendance } from "../attendance.interface";
 import { Attendance } from "../attendance.model";
 import type { TAttendanceRequest } from "./attendance.interface";
 import AttendanceRequestModel from "./attendance.request.model";
+import { UserModel } from "../../../basic_modules/user/user.model";
 const { ObjectId } = Types;
 const createAttendanceRequestDB = async (
   employee_id: Types.ObjectId,
@@ -23,21 +24,6 @@ const createAttendanceRequestDB = async (
   if (!attendenceReq) {
     throw new AppError(httpStatus.NOT_FOUND, " Attendance request not found ! ");
   }
-  if (attendenceReq.attendance.length === 2) {
-    if (
-      !payload.which_shift ||
-      (payload.which_shift !== "first" && payload.which_shift !== "second")
-    ) {
-      throw new AppError(
-        httpStatus.BAD_REQUEST,
-        "Please provide a valid which_shift value: 'first' or 'second'.",
-      );
-    }
-  } else {
-    if (payload.which_shift) {
-      throw new AppError(httpStatus.BAD_REQUEST, "The 'which_shift' field is not applicable.");
-    }
-  }
 
   const data: TAttendanceRequest = {
     ...payload,
@@ -45,6 +31,8 @@ const createAttendanceRequestDB = async (
     company_id: attendenceReq.company_id,
     branch_id: attendenceReq.branch_id || null,
     attendance_id: payload.attendance_id,
+    date: payload.date,
+    remarks: payload.remarks,
   };
 
   const result = await AttendanceRequestModel.create(data);
@@ -131,6 +119,7 @@ const allAttendanceRequestDB = async (
   pipeline.push({ $skip: skip }, { $limit: limit });
   const totalPages = Math.ceil(totalData / limit);
   const modifyUser = res.map((request: any) => {
+    console.log(request);
     const user = request.user as IUser;
     const employee = request.employee as TEmployee;
     const attendance = request.attendance as TAttendance;
@@ -141,8 +130,11 @@ const allAttendanceRequestDB = async (
           ? attendance.attendance[1]
           : attendance.attendance[0];
     return {
+      _id: request._id,
+      date: request.date,
       name: employee?.name,
-      Request_attendance: request.type,
+      attendance_id: request.attendance._id,
+      request_attendance: request.type,
       employeeId: employee.employeeId,
       email: user?.email,
       attendance: attendanceForShift,
@@ -159,7 +151,71 @@ const allAttendanceRequestDB = async (
     },
   };
 };
+const acceptAttendanceRequest = async (requestId: string) => {
+  // Step 1️⃣: Find the request
+  const request = await AttendanceRequestModel.findById(requestId);
+  if (!request) {
+    throw new AppError(400, "Attendance request not found");
+  }
+
+  // Step 2️⃣: Find related employee
+  const employee = await UserModel.findById(request.employee_id).populate("employee");
+  if (!employee) {
+    throw new AppError(404, "Employee not found");
+  }
+
+  // Step 3️⃣: Find related attendance record
+  const attendance = (await Attendance.findById(request.attendance_id)) as any;
+  if (!attendance) {
+    throw new AppError(404, "Attendance record not found");
+  }
+
+  // Step 4️⃣: Determine shift behavior
+  const employeeType = employee.employee_type; // "split" | "intensive" | "free"
+  const attendanceType = request.type; // e.g., "present", "absent", etc.
+  const remarks = request.remarks || "";
+  const employeeInformation = employee.employee as TEmployee;
+
+  if (!attendance.attendance || attendance.attendance.length === 0) {
+    throw new AppError(404, "No attendance slots found");
+  }
+  console.log(employeeInformation);
+  const employeeWorkShift = employeeInformation?.work_shift;
+  // Step 5️⃣: Update based on employee type
+  if (employeeWorkShift.shiftName === "split") {
+    // Split shift: update both slots (morning & evening)
+    attendance.attendance = attendance.attendance.map((slot: any) => ({
+      ...slot,
+      first_check_in: employee.shift_start_time,
+      last_check_out: employee.shift_end_time,
+      type: attendanceType,
+    }));
+  } else {
+    // Single shift (intensive/free): update only the first slot
+    if (attendance.attendance[0]) {
+      attendance.attendance[0].first_check_in = employeeWorkShift.first_time?.start_time;
+      attendance.attendance[0].first_check_out = employeeWorkShift.first_time?.end_time;
+      attendance.attendance[0].type = attendanceType;
+    }
+  }
+
+  // Step 6️⃣: Apply remarks and mark as accepted
+  attendance.remark = remarks;
+  attendance.is_accepted = true;
+
+  // Step 7️⃣: Save updates
+  await attendance.save();
+
+  // Step 8️⃣: Optionally mark request as resolved or delete it
+  await AttendanceRequestModel.findByIdAndDelete(requestId);
+
+  return {
+    message: "Attendance request accepted successfully",
+    updatedAttendance: attendance,
+  };
+};
 export const attendanceRequestService = {
   createAttendanceRequestDB,
   allAttendanceRequestDB,
+  acceptAttendanceRequest,
 };
