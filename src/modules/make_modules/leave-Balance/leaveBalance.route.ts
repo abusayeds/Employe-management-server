@@ -6,7 +6,11 @@ import { role } from "../../../utils/role";
 
 const router = express.Router();
 router.post("/create-leaves", authMiddleware(role.company_owner), leavesController.createLeaves);
-router.get("/company-leaves", authMiddleware(role.company_owner), leavesController.companyLeaves);
+router.get(
+  "/company-leaves",
+  authMiddleware(role.company_owner, role.employee),
+  leavesController.companyLeaves,
+);
 router.put("/update/:id", authMiddleware(role.company_owner), leavesController.updateLeave);
 router.delete("/delete/:id", authMiddleware(role.company_owner), leavesController.deleteLeave);
 router
