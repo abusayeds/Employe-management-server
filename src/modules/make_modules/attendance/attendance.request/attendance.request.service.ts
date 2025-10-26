@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import httpStatus from "http-status";
+import moment from "moment";
 import type { PipelineStage } from "mongoose";
 import { Types } from "mongoose";
 
@@ -250,9 +251,120 @@ const rejectAttendanceRequest = async (requestId: string, reason?: string) => {
     rejectedRequest: request,
   };
 };
+
+const getAttendanceRequestById = async (requestId: string) => {
+  if (!Types.ObjectId.isValid(requestId)) {
+    throw new Error("Invalid attendance request ID");
+  }
+
+  // ✅ Step 1: Fetch the attendance request
+  const request = await AttendanceRequestModel.findById(requestId)
+    .populate("company_id", "name email") // populate company info
+    .populate("branch_id", "name") // optional: branch name
+    .populate("employee_id", "name email employee_type") // employee info
+    .lean();
+
+  if (!request) {
+    throw new Error("Attendance request not found");
+  }
+
+  // ✅ Step 2: Fetch the related attendance record
+  const attendance = await Attendance.findById(request.attendance_id)
+    .populate("user_id", "name email")
+    .lean();
+
+  if (!attendance) {
+    throw new Error("Associated attendance record not found");
+  }
+
+  // ✅ Step 3: Combine and return both
+  return {
+    request,
+    attendance,
+  };
+};
+
+const getAttendanceRequestByAttendanceId = async (attendanceId: string, employee: any) => {
+  if (!Types.ObjectId.isValid(attendanceId)) {
+    throw new Error("Invalid attendance ID");
+  }
+  if (!employee) {
+    throw new AppError(400, "employee not found");
+  }
+  // if()
+  // if (!employee.has(work_shift)) {
+  //   throw new AppError(400, "employee not found");
+  // }
+  // console.log(employee.work_shift);
+  // console.log(employee);
+  const work_shift = employee.employee.work_shift;
+  // ✅ Step 1: Find attendance request using attendance_id
+  let request = (await AttendanceRequestModel.findOne({ attendance_id: attendanceId })
+    .populate("employee_id")
+    .populate("attendance_id", "attendance")
+    .lean()) as unknown as any;
+  if (!request) {
+    request = await Attendance.findById(attendanceId);
+    // throw new Error("Attendance request not found for this attendance ID");
+  }
+
+  // ✅ Step 2: Get the related attendance document
+  // const attendance = await Attendance.findById(attendanceId)
+  //   .populate("user_id", "name email")
+  //   .lean();
+
+  // if (!attendance) {
+  //   throw new Error("Attendance record not found");
+  // }
+
+  if (!request) {
+    throw new AppError(400, "No attendance request found!");
+  }
+  if (!request.attendance_id) {
+    throw new AppError(400, "No attendance request found!");
+  }
+  if (!request.attendance_id?.attendance.length) {
+    throw new AppError(400, "No attendance request found!");
+  }
+
+  const result: any = {
+    firstAttendance: null,
+    secondAttendance: null,
+  };
+
+  const attendanceArray = request.attendance_id.attendance || [];
+
+  if (attendanceArray.length >= 1) {
+    const first = attendanceArray[0];
+    result.firstAttendance = first;
+    result.date = moment(result.createdAt).date();
+
+    delete result.attendance;
+  }
+
+  if (work_shift.shiftName === "split" && attendanceArray.length >= 2) {
+    const second = attendanceArray[1];
+    const first = attendanceArray[0];
+    result.firstAttendance = first;
+    result.secondAttendance = second;
+    result.day = moment(result.createdAt).format("dddd");
+    result.date = moment(result.createdAt).date();
+  }
+  result.requested_type = request.type || "N/A";
+  result.remarks = request.remarks || "N/A";
+  result.status = request.status || "N/A";
+  result.createdAt = request.createdAt;
+  result.updatedAt = request.updatedAt;
+  // ✅ Step 3: Combine both
+  return {
+    result,
+    // attendance,
+  };
+};
 export const attendanceRequestService = {
   createAttendanceRequestDB,
   allAttendanceRequestDB,
   acceptAttendanceRequest,
   rejectAttendanceRequest,
+  getAttendanceRequestByAttendanceId,
 };

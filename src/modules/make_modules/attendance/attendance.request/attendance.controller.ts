@@ -23,7 +23,6 @@ const createAttendanceRequest = catchAsync(async (req: Request, res: Response) =
 
 const updateAttendance = catchAsync(async (req: Request, res: Response) => {
   const attendance_id = req.params.attendance_id;
-  console.log(req.params);
   const params = req.query.action;
   const reason = req.query.reason || "";
   if (!attendance_id) {
@@ -68,8 +67,31 @@ const allAttendanceRequest = catchAsync(async (req: Request, res: Response) => {
     data: result.data,
   });
 });
+
+const getAttendanceRequestByAttendanceIdController = async (req: Request, res: Response) => {
+  try {
+    const { attendance_id } = req.params;
+
+    const data = await attendanceRequestService.getAttendanceRequestByAttendanceId(
+      attendance_id,
+      req.user,
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Attendance request fetched successfully",
+      data,
+    });
+  } catch (error: any) {
+    res.status(400).json({
+      success: false,
+      message: error.message || "Failed to fetch attendance request",
+    });
+  }
+};
 export const attendanceRequestController = {
   createAttendanceRequest,
   allAttendanceRequest,
   updateAttendance,
+  getAttendanceRequestByAttendanceIdController,
 };

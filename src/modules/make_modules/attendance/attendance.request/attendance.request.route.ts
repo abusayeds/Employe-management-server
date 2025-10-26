@@ -20,5 +20,9 @@ router
   .patch(
     authMiddleware(role.company_owner, role.branch, role.inspector),
     attendanceRequestController.updateAttendance,
+  )
+  .get(
+    authMiddleware(role.company_owner, role.branch, role.inspector, role.employee),
+    attendanceRequestController.getAttendanceRequestByAttendanceIdController,
   );
 export const attendanceRequestRoutes = router;
