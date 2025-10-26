@@ -24,11 +24,6 @@ const leaveRequestSchema = new Schema<TLeaveRequest>(
       required: true,
       ref: "Employee",
     },
-    leave_id: {
-      type: mongoose.Schema.Types.ObjectId,
-      required: true,
-      ref: "Leave",
-    },
     type: {
       type: String,
       required: true,
@@ -38,8 +33,8 @@ const leaveRequestSchema = new Schema<TLeaveRequest>(
       required: true,
     },
     attachment: {
-      type: [String],
-      default: [],
+      type: String,
+      default: "",
     },
     start_date: {
       type: Date,

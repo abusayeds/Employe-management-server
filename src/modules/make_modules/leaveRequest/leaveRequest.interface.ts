@@ -12,11 +12,12 @@ export type TLeaveRequest = {
   leave_id: Types.ObjectId;
   type: string;
   description: string;
-  attachment: string[];
+  attachment: string;
   start_date: Date;
   end_date: Date;
   daysCount: number;
   status: "accepted" | "rejected" | "pending";
   is_accepted: boolean;
   accepted_at: Date | null;
+  title?: string;
 };

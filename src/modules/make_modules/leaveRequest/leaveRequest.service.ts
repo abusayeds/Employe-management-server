@@ -18,16 +18,22 @@ const { ObjectId } = Types;
 
 const createLeaveRequestDB = async (
   payload: TLeaveRequest,
+  companyId: string,
   user_id: string,
-  leave_id: string,
   daysCount: number,
 ) => {
-  const leave: TLeaveInfo | null = await LeaveModel.findById(leave_id);
+  console.log(payload);
+  const leave: TLeaveInfo | null = await LeaveModel.findOne({
+    // company_id: companyId,
+    leaveType: payload.title,
+  });
+  console.log(leave);
   if (!leave) {
     throw new AppError(httpStatus.BAD_REQUEST, "Leave not found ");
   }
   const user: IUser | null = await UserModel.findById(user_id).populate({ path: "employee" });
   const employee = user?.employee as TEmployee;
+  console.log(user, leave);
   if (String(employee?.company_id) !== String(leave?.company_id)) {
     throw new AppError(httpStatus.NOT_FOUND, "You are not a valid employee in this company");
   }
@@ -36,7 +42,7 @@ const createLeaveRequestDB = async (
   const endOfYear = new Date(year + 1, 0, 1);
   const findExistingLeave = await LeaveRequestModel.find({
     employee_id: user?.employee?._id,
-    leave_id: leave_id,
+    title: payload.type,
     createdAt: { $gte: startOfYear, $lt: endOfYear },
     is_accepted: true,
   });
@@ -56,7 +62,6 @@ const createLeaveRequestDB = async (
   const leavesData = {
     ...payload,
     type: leave.leaveType,
-    leave_id: leave_id,
     branch_id: employee.branch_id,
     employee_id: user?.employee?._id,
     user_id: user_id,
@@ -218,6 +223,27 @@ const myLeaves = async ({
   return leaveSummary;
 };
 
+const getLeaveRequestsByEmployee = async (employeeId: string) => {
+  console.log(employeeId);
+  if (!Types.ObjectId.isValid(employeeId)) {
+    throw new Error("Invalid employee ID");
+  }
+
+  const leaveRequests = await LeaveRequestModel.find({ user_id: employeeId })
+    .populate("company_id", "name")
+    .populate("branch_id", "name")
+    .populate("user_id", "name email")
+    // .populate("leave_id", "type total_days")
+    .sort({ createdAt: -1 })
+    .lean();
+
+  console.log(leaveRequests);
+  if (!leaveRequests || leaveRequests.length === 0) {
+    throw new Error("No leave requests found for this employee");
+  }
+
+  return leaveRequests;
+};
 // myLeaves({
 //   user_id: "68e9f591b03d6536f51e4c34",
 //   company_id: "68e9e1c800e238917eb6badc",
@@ -228,4 +254,5 @@ export const leaveRequestService = {
   allRequestDB,
   checkTodaysLeave,
   myLeaves,
+  getLeaveRequestsByEmployee,
 };

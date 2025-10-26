@@ -6,7 +6,7 @@ import { role } from "../../../utils/role";
 
 const router = express.Router();
 router.post(
-  "/create-leaves-request/:leave_id",
+  "/create-leaves-request",
   authMiddleware(role.employee),
   leavesRequestController.createLeavesRequest,
 );
@@ -24,6 +24,12 @@ router.get(
   "/whos-on-leave",
   authMiddleware(role.company_owner, role.branch),
   leavesRequestController.whosOnLeave,
+);
+
+router.get(
+  "/",
+  authMiddleware(role.company_owner, role.branch, role.employee),
+  leavesRequestController.getLeaveRequestsByEmployeeController,
 );
 
 export const LeavesRequestRoutes = router;

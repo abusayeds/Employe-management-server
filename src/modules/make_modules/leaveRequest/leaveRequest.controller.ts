@@ -1,5 +1,6 @@
 /* eslint-disable no-console */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { Request, Response } from "express";
 import httpStatus from "http-status";
 import moment from "moment";
 
@@ -25,7 +26,7 @@ const calculateDaysBetween = (startDate: Date, endDate: Date): number => {
 
 const createLeavesRequest = catchAsync(async (req: any, res) => {
   const creator_id = req.user._id;
-  const leave_id = req.params.leave_id;
+  const companyId = req.user.employee.company_id;
   const payload: TLeaveRequest = req.body;
   if (!payload.start_date || !payload.end_date) {
     throw new AppError(httpStatus.BAD_REQUEST, "Please provide both start_date and end_date.");
@@ -43,8 +44,8 @@ const createLeavesRequest = catchAsync(async (req: any, res) => {
   const daysCount = calculateDaysBetween(startDate, endDate);
   const result: TLeaveRequest = await leaveRequestService.createLeaveRequestDB(
     req.body,
+    companyId,
     creator_id,
-    leave_id,
     daysCount,
   );
   sendResponse(res, {
@@ -137,9 +138,31 @@ const hendleRequest = catchAsync(async (req: any, res) => {
   });
 });
 
+const getLeaveRequestsByEmployeeController = async (req: Request, res: Response) => {
+  try {
+    const employee_id = req.user._id;
+    // console.log(first)
+    if (!employee_id) {
+      throw new AppError(400, "employee id requred");
+    }
+    const data = await leaveRequestService.getLeaveRequestsByEmployee(employee_id);
+
+    res.status(200).json({
+      success: true,
+      message: "Leave requests fetched successfully",
+      data,
+    });
+  } catch (error: any) {
+    res.status(400).json({
+      success: false,
+      message: error.message || "Failed to fetch leave requests",
+    });
+  }
+};
 export const leavesRequestController = {
   createLeavesRequest,
   allRequest,
   hendleRequest,
   whosOnLeave,
+  getLeaveRequestsByEmployeeController,
 };
