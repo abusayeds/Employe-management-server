@@ -44,6 +44,9 @@ const CompanySchema = new Schema<TCompany>(
       type: Number,
     },
     isBranch: { type: Boolean, default: false },
+    is_checkIn_available: { type: Boolean, default: true },
+    is_quote_available: { type: Boolean, default: true },
+    has_branch: { type: Boolean, default: false },
     isDeleted: {
       type: Boolean,
       default: false,

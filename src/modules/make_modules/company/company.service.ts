@@ -2,7 +2,7 @@
 /* eslint-disable no-console */
 import httpStatus from "http-status";
 import moment from "moment";
-import mongoose from "mongoose";
+import mongoose, { Types } from "mongoose";
 
 import queryBuilder from "../../../builder/queryBuilder";
 import AppError from "../../../errors/AppError";
@@ -174,6 +174,11 @@ const companyDetailsDB = async (company_id: string, query: Record<string, unknow
   const { totalData: branchAllData } = await branchQuery.paginate(
     BranchModel.find({ company_id: user?._id }),
   );
+
+  const totalBranch = await BranchModel.countDocuments({ company_id: user?._id });
+  const totalEmployee = await EmployeeModel.countDocuments({ company_id: user._id });
+  // const totalInspectors = await UserModel.countDocuments({})
+
   const allBranch = replaceIdWithUserId(await branchQuery.modelQuery.exec());
   const branchPagination = branchQuery.calculatePagination({
     totalData: branchAllData,
@@ -204,8 +209,12 @@ const companyDetailsDB = async (company_id: string, query: Record<string, unknow
   const company = {
     name: getCompanyDetails?.name,
     email: user?.email,
-    image: user?.image,
+    companyLogo: getCompanyDetails.companyLogo,
+    phone: user.phone_number,
     description: getCompanyDetails?.description,
+    totalBranch,
+    totalInspectors: inspectorTotalData,
+    totalEmployee,
     address: getCompanyDetails?.address,
     attachement: getCompanyDetails.attachement,
     cif: getCompanyDetails.cif,
@@ -289,6 +298,43 @@ const gobalCalanderDB = async (company_id: string, year: number, month: number) 
   };
 };
 
+const updateCheckInAvailability = async (companyId: string, isAvailable: boolean) => {
+  if (!Types.ObjectId.isValid(companyId)) {
+    throw new Error("Invalid company ID");
+  }
+
+  const company = await CompanyModel.findById(companyId);
+  if (!company) {
+    throw new Error("Company not found");
+  }
+
+  company.is_checkIn_available = isAvailable;
+  await company.save();
+
+  return {
+    message: `Check-in availability updated to ${isAvailable}`,
+    company,
+  };
+};
+
+const updateQuoteManagement = async (companyId: string, isAvailable: boolean) => {
+  if (!Types.ObjectId.isValid(companyId)) {
+    throw new Error("Invalid company ID");
+  }
+
+  const company = await CompanyModel.findById(companyId);
+  if (!company) {
+    throw new Error("Company not found");
+  }
+
+  company.is_quote_available = isAvailable;
+  await company.save();
+
+  return {
+    message: `Quote visiabality updated to ${isAvailable}`,
+    company,
+  };
+};
 // const companyOverview = async (company_id: string, year: number) => {
 //   // To be implemented
 //   const company = await CompanyModel.findById(company_id);
@@ -304,6 +350,8 @@ export const companyService = {
   companyListDB,
   companyDetailsDB,
   gobalCalanderDB,
+  updateCheckInAvailability,
+  updateQuoteManagement,
 };
 
 // const calnader = [

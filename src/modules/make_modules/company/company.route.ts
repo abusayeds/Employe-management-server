@@ -16,5 +16,14 @@ router.get(
   companyController.getSingleCompany,
 );
 router.post("/gobal-calander", authMiddleware(role.company_owner), companyController.gobalCalander);
-
+router.patch(
+  "/quote-visibality",
+  authMiddleware(role.company_owner),
+  companyController.updateQuoteEnableDisableController,
+);
+router.patch(
+  "/checkin-availability",
+  authMiddleware(role.company_owner),
+  companyController.updateCheckInAvailabilityController,
+);
 export const companyRoutes = router;

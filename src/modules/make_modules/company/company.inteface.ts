@@ -22,4 +22,7 @@ export type TCompany = {
   isBranch: boolean;
   branch?: Types.ObjectId | null;
   branch_id?: Types.ObjectId | null;
+  is_checkIn_available?: boolean;
+  is_quote_available?: boolean;
+  has_branch?: boolean;
 };

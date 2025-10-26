@@ -13,12 +13,10 @@ import type { TNotification } from "../../basic_modules/notifications/notificati
 import { notifucationService } from "../../basic_modules/notifications/notification.service";
 import type { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
-import { attendanceController } from "../attendance/attendance.controller";
 import { Attendance } from "../attendance/attendance.model";
 import { attendanceService } from "../attendance/attendance.service";
 import type { TCollaborator } from "../collaborator/collaborator.interface";
 import { EmployeeModel } from "../employee/employee.model";
-import { monthRange } from "../employee/utils";
 
 const createCompany = catchAsync(async (req: any, res) => {
   const creator_id = req.user._id;
@@ -81,8 +79,6 @@ const dashboardCompany = async (userId: string, dateRange: number) => {
   // Todays total attendance
 
   const now = new Date();
-  const monthName = moment(now).format("MMMM");
-  const { startOfMonth, endOfMonth } = monthRange(monthName, now.getFullYear());
   const startOfDay = moment(now).startOf("day").toDate();
   const endOfDay = moment(now).endOf("day").toDate();
   const totalPresent = await Attendance.countDocuments({
@@ -101,7 +97,6 @@ const dashboardCompany = async (userId: string, dateRange: number) => {
     companyId: userId,
     dateRange,
   });
-  console.log("From dashboard overview", dashboardOverview);
   return {
     message: "Company statistic reterive successfully",
     data: {
@@ -128,6 +123,66 @@ const getSingleCompany = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const updateCheckInAvailabilityController = async (req: Request, res: Response) => {
+  try {
+    // const { company_id } = req.params;
+    const company_id = req.user.company._id;
+    if (!company_id) {
+      throw new AppError(400, "Your check in service is not available now .");
+    }
+    const { is_checkIn_available } = req.body;
+
+    if (typeof is_checkIn_available !== "boolean") {
+      return res.status(400).json({
+        success: false,
+        message: "is_checkIn_available must be a boolean (true or false)",
+      });
+    }
+
+    const result = await companyService.updateCheckInAvailability(company_id, is_checkIn_available);
+
+    res.status(200).json({
+      success: true,
+      message: result.message,
+      data: result.company,
+    });
+  } catch (error: any) {
+    res.status(400).json({
+      success: false,
+      message: error.message || "Failed to update check-in availability",
+    });
+  }
+};
+const updateQuoteEnableDisableController = async (req: Request, res: Response) => {
+  try {
+    // const { company_id } = req.params;
+    const company_id = req.user.company._id;
+    if (!company_id) {
+      throw new AppError(400, "Your check in service is not available now .");
+    }
+    const { is_quote_available } = req.body;
+
+    if (typeof is_quote_available !== "boolean") {
+      return res.status(400).json({
+        success: false,
+        message: "is_quote_available must be a boolean (true or false)",
+      });
+    }
+
+    const result = await companyService.updateQuoteManagement(company_id, is_quote_available);
+
+    res.status(200).json({
+      success: true,
+      message: result.message,
+      data: result.company,
+    });
+  } catch (error: any) {
+    res.status(400).json({
+      success: false,
+      message: error.message || "Failed to update check-in availability",
+    });
+  }
+};
 // const getCompanyDashboardOverview = catchAsync(async (req: any, res: Response) => {
 //   const company_id = req.user._id;
 
@@ -144,4 +199,6 @@ export const companyController = {
   gobalCalander,
   getSingleCompany,
   dashboardCompany,
+  updateCheckInAvailabilityController,
+  updateQuoteEnableDisableController,
 };
