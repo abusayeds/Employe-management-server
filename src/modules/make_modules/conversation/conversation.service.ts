@@ -1,6 +1,9 @@
 import type { Types } from "mongoose";
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+import type { TChatUser, TConversation } from "./conversation.interface";
 import { ConversationModel } from "./conversation.model";
+import AppError from "../../../errors/AppError";
 import type { IUser } from "../../basic_modules/user/user.interface";
 
 export const ensureConversationsForEmployee = async (
@@ -60,7 +63,7 @@ export const ensureConversationsForEmployee = async (
 
 export const getEmployeeConversations = async (
   employee_id: Types.ObjectId | IUser,
-  company_id: Types.ObjectId | IUser,
+  company_id: Types.ObjectId,
   branch_id: Types.ObjectId | null,
   search: string,
   page: number,
@@ -70,13 +73,14 @@ export const getEmployeeConversations = async (
     const skip = (page - 1) * limit;
 
     const query: {
-      company_id: Types.ObjectId | IUser;
+      company_id: Types.ObjectId;
       participants: Types.ObjectId | IUser;
-      branch_id?: Types.ObjectId | null;
+      branch_id?: Types.ObjectId;
     } = {
       company_id,
       participants: employee_id,
     };
+
     if (branch_id) {
       query.branch_id = branch_id;
     }
@@ -84,7 +88,7 @@ export const getEmployeeConversations = async (
     const total = await ConversationModel.countDocuments(query);
 
     const conversations = await ConversationModel.find(query)
-      .populate({
+      .populate<{ participants: IUser[] }>({
         path: "participants",
         model: "User",
         select: "name email phone image",
@@ -92,11 +96,13 @@ export const getEmployeeConversations = async (
       .sort({ updatedAt: -1 })
       .skip(skip)
       .limit(limit)
-      .lean();
+      .lean<TConversation[]>();
 
     const filteredConversations = conversations
       .map((conv) => {
-        const otherUser = conv.participants.find((p) => String(p._id) !== String(employee_id));
+        const otherUser = conv.participants.find(
+          (p) => String(p._id) !== String(employee_id),
+        ) as unknown as TChatUser;
 
         return {
           _id: conv._id,
@@ -108,12 +114,21 @@ export const getEmployeeConversations = async (
           updated_at: conv.updated_at,
         };
       })
-      .filter((conv: any) => {
+      .filter((conv) => {
         if (!search) {
           return true;
         }
-        const name = conv.chatWith?.name?.toLowerCase() || "";
-        return name.includes(search.toLowerCase());
+        if (!conv.chatWith) {
+          throw new AppError(400, "chat with not present");
+        }
+        // if (!typeofconv.chatWith.name) {
+        //   throw new AppError(400, "chat with not present");
+        // }
+        const chatWith = conv.chatWith;
+        if (!chatWith) {
+          throw new AppError(400, "chat with not present");
+        }
+        return chatWith.name.includes(search.toLowerCase());
       });
 
     return {

@@ -17,4 +17,12 @@ export type TConversation = {
   is_mute_by: string[];
   is_deleted_by: string[];
   updated_at: Date;
+  chatWith?: TChatUser;
+};
+
+export type TChatUser = {
+  _id: Types.ObjectId;
+  name: string;
+  email: string;
+  image?: string;
 };
