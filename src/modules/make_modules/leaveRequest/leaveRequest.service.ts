@@ -22,18 +22,15 @@ const createLeaveRequestDB = async (
   user_id: string,
   daysCount: number,
 ) => {
-  console.log(payload);
   const leave: TLeaveInfo | null = await LeaveModel.findOne({
     // company_id: companyId,
     leaveType: payload.title,
   });
-  console.log(leave);
   if (!leave) {
     throw new AppError(httpStatus.BAD_REQUEST, "Leave not found ");
   }
   const user: IUser | null = await UserModel.findById(user_id).populate({ path: "employee" });
   const employee = user?.employee as TEmployee;
-  console.log(user, leave);
   if (String(employee?.company_id) !== String(leave?.company_id)) {
     throw new AppError(httpStatus.NOT_FOUND, "You are not a valid employee in this company");
   }
@@ -224,7 +221,6 @@ const myLeaves = async ({
 };
 
 const getLeaveRequestsByEmployee = async (employeeId: string) => {
-  console.log(employeeId);
   if (!Types.ObjectId.isValid(employeeId)) {
     throw new Error("Invalid employee ID");
   }
@@ -233,6 +229,7 @@ const getLeaveRequestsByEmployee = async (employeeId: string) => {
     .populate("company_id", "name")
     .populate("branch_id", "name")
     .populate("user_id", "name email")
+    .populate("accepted_by", "name email")
     // .populate("leave_id", "type total_days")
     .sort({ createdAt: -1 })
     .lean();

@@ -127,6 +127,7 @@ const hendleRequest = catchAsync(async (req: any, res) => {
   }
   if (req.body.status === "accepted") {
     req.body.is_accepted = true;
+    req.body.accepted_by = req.user._id;
     req.body.accepted_at = new Date();
   }
   const result = await LeaveRequestModel.findByIdAndUpdate(id, { ...req.body }, { new: true });

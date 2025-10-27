@@ -20,4 +20,5 @@ export type TLeaveRequest = {
   is_accepted: boolean;
   accepted_at: Date | null;
   title?: string;
+  accepted_by?: Types.ObjectId;
 };
