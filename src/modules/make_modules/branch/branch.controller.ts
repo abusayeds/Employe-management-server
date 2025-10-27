@@ -47,8 +47,14 @@ const createBranch = catchAsync(async (req: any, res) => {
 });
 
 const myBranches = catchAsync(async (req: any, res) => {
-  const company_id = req.user._id;
-  const results = await branchService.myBranchesDB(req.query, company_id);
+  let company_id = req.user._id;
+  let results;
+  if (req.params.id) {
+    company_id = req.params.id;
+    results = await branchService.myBranchesDB(req.query, company_id);
+  } else {
+    results = await branchService.myBranchesDB(req.query, company_id);
+  }
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
