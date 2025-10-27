@@ -75,9 +75,15 @@ const createEmployee = catchAsync(async (req: any, res) => {
     await notifucationService.createNotificationDB(payload);
   }
 });
-const myEmployees = catchAsync(async (req: any, res) => {
-  const company_id = req.user._id;
-  const results = await employeeService.myEmployeesDB(req.query, company_id);
+const myEmployees = catchAsync(async (req: Request, res: Response) => {
+  let company_id = req.user._id;
+  let results;
+  if (req.params.id) {
+    company_id = req.params.id;
+    results = await employeeService.myEmployeesDB(req.query, company_id);
+  } else {
+    results = await employeeService.myEmployeesDB(req.query, company_id);
+  }
   res.status(200).json({
     statusCode: httpStatus.OK,
     success: true,

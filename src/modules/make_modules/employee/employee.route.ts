@@ -20,6 +20,7 @@ router.post(
 router.get("/my-employees", authMiddleware(role.company_owner), employeeController.myEmployees);
 router
   .route("/:id")
+  .get(authMiddleware(role.super_admin), employeeController.myEmployees)
   .put(
     authMiddleware(role.company_owner, role.branch),
     (req, res, next) => subscriptionBenefitCheck(req, subscriptionBenefit.creating_employee, next),
