@@ -11,7 +11,6 @@ import { UserModel } from "../../basic_modules/user/user.model";
 import { Attendance, AttendenceStatus } from "../attendance/attendance.model";
 import type { TBranch } from "../branch/branch.interface";
 import type { TCompany } from "../company/company.inteface";
-import { ConversationModel } from "../conversation/conversation.model";
 import type { IUser } from "./../../basic_modules/user/user.interface";
 import type { UpdateEmployeeDTO } from "./dto/updateEmployeeDto";
 import { calculateDuration, monthRange } from "./utils";
@@ -19,6 +18,7 @@ import AppError from "../../../errors/AppError";
 
 const createEmployeeDB = async (payload: TCompany, creator_id: string) => {
   const session = await mongoose.startSession();
+  console.log(creator_id);
   session.startTransaction();
   try {
     const [createdUser] = await UserModel.create([payload], { session });
@@ -31,21 +31,21 @@ const createEmployeeDB = async (payload: TCompany, creator_id: string) => {
       { $set: { employee: createdEmployee._id } },
       { new: true, session },
     );
-    await ConversationModel.create(
-      [
-        {
-          participants: [
-            {
-              user_id: createdUser._id,
-              company_id: creator_id,
-            },
-          ],
-          user_id: createdUser._id,
-          company_id: creator_id,
-        },
-      ],
-      { session },
-    );
+    // await ConversationModel.create(
+    //   [
+    //     {
+    //       participants: [
+    //         {
+    //           user_id: createdUser._id,
+    //           company_id: creator_id,
+    //         },
+    //       ],
+    //       user_id: createdUser._id,
+    //       company_id: creator_id,
+    //     },
+    //   ],
+    //   { session },
+    // );
     await session.commitTransaction();
     await session.endSession();
     return createdEmployee;

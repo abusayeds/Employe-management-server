@@ -8,7 +8,7 @@ export type TConversationParticipant = {
 
 export type TConversation = {
   _id?: Types.ObjectId;
-  participants: TConversationParticipant[];
+  participants: Types.ObjectId[];
   company_id: Types.ObjectId;
   user_id: Types.ObjectId;
   branch_id: Types.ObjectId;

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { Request, Response } from "express";
 import httpStatus from "http-status";
 import moment from "moment";
 
@@ -12,10 +13,9 @@ import type { TNotification } from "../../basic_modules/notifications/notificati
 import { notifucationService } from "../../basic_modules/notifications/notification.service";
 import type { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
-import type { TCollaborator } from "../collaborator/collaborator.interface";
-import { Request, Response } from "express";
-import { EmployeeModel } from "../employee/employee.model";
 import { Attendance } from "../attendance/attendance.model";
+import type { TCollaborator } from "../collaborator/collaborator.interface";
+import { EmployeeModel } from "../employee/employee.model";
 
 const createCompany = catchAsync(async (req: any, res) => {
   const creator_id = req.user._id;

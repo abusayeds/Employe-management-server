@@ -12,11 +12,13 @@ import { attendanceRoutes } from "../modules/make_modules/attendance/attendance.
 import { BranchRoutes } from "../modules/make_modules/branch/branch.route";
 import { CollaboratorRoutes } from "../modules/make_modules/collaborator/collaborator.route";
 import { commonRoutes } from "../modules/make_modules/common.api/common.api.route";
+import { conversationRoutes } from "../modules/make_modules/conversation/conversation.route";
 import { earningRoutes } from "../modules/make_modules/earning/earning.route";
 import { employeeRoutes } from "../modules/make_modules/employee/employee.route";
 import { EventOrHolidayRoutes } from "../modules/make_modules/eventOrHoliday/eventOrHoliday.route";
 import { LeavesRoutes } from "../modules/make_modules/leave-Balance/leaveBalance.route";
 import { LeavesRequestRoutes } from "../modules/make_modules/leaveRequest/leaveRequest.route";
+import { messageRoutes } from "../modules/make_modules/message/message.route";
 import { PurchasePlanRoutes } from "../modules/make_modules/purchasePlan/purchase-plan.route";
 import { quotesRoutes } from "../modules/make_modules/quotes/quotes.route";
 import { superAdminRoutes } from "../modules/make_modules/super-admin/super-admin.route";
@@ -49,6 +51,8 @@ const routeMappings: { path: string; handler: Router }[] = [
   { path: "attendance-request", handler: attendanceRequestRoutes },
   { path: "withdraws", handler: withdrawRouter },
   { path: "transaction", handler: transactionRouter },
+  { path: "conversation", handler: conversationRoutes },
+  { path: "message", handler: messageRoutes },
 ];
 
 // Loop and register

@@ -22,6 +22,8 @@ import type { TCompany } from "../company/company.inteface";
 import { PurchasePlanModel } from "../purchasePlan/purchase-plan.model";
 import type { Request, Response } from "express";
 
+import { ensureConversationsForEmployee } from "../conversation/conversation.service";
+
 const createEmployee = catchAsync(async (req: any, res) => {
   const creator_id = req.user._id;
   const creator_role = req.user.role;
@@ -37,6 +39,7 @@ const createEmployee = catchAsync(async (req: any, res) => {
     const findBranch = user.branch as TBranch;
     req.body.branch_id = creator_id;
     req.body.company_id = findBranch.company_id;
+    console.log(user);
   } else {
     req.body.company_id = creator_id;
   }
@@ -76,6 +79,87 @@ const createEmployee = catchAsync(async (req: any, res) => {
     await notifucationService.createNotificationDB(payload);
   }
 });
+
+//  create employee with coversation
+
+const createEmployeeWithConversation = catchAsync(async (req: any, res) => {
+  const creator_id = req.user._id;
+  const creator_role = req.user.role;
+  const findCompanyOrBranch = await UserModel.findById(creator_id);
+  if (!findCompanyOrBranch) {
+    throw new AppError(
+      httpStatus.NOT_FOUND,
+      `${creator_role === role.branch ? "Branch not found" : "Company not found"} `,
+    );
+  }
+  if (creator_role === role.branch) {
+    const user: IUser = await UserModel.findById(creator_id).populate("branch");
+    const findBranch = user.branch as TBranch;
+    req.body.branch_id = creator_id;
+    req.body.company_id = findBranch.company_id;
+    console.log(user);
+  } else {
+    req.body.company_id = creator_id;
+  }
+  req.body.role = role?.employee;
+  req.body.is_email_verified = true;
+  const result: TEmployee = await employeeService.createEmployeeDB(req.body, creator_id);
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Employee created successfully.",
+    data: result,
+  });
+
+  await PurchasePlanModel.findOneAndUpdate(
+    { company_id: result.company_id },
+    { $inc: { employee_limit: -1 } },
+    { new: true },
+  );
+
+  const totalEmployee = await EmployeeModel.countDocuments({ company_id: result.company_id });
+  await EmployeeModel.findByIdAndUpdate(
+    result._id,
+    { employeeId: totalEmployee + 1 },
+    { new: true },
+  );
+
+  const findCompany: IUser = await UserModel.findById(result.company_id).populate("company");
+  if (findCompany?.company && result) {
+    const company = findCompany.company as TCompany;
+    const payload: TNotification = {
+      notify_to: role.super_admin,
+      sender_id: [creator_id],
+      title: "New Employee Created",
+      target_id: [company.collaborator_id as Types.ObjectId, result.branch_id as Types.ObjectId],
+      details: `A new employee, ${result.name} , has been added to  ${company.name}.`,
+    };
+    await notifucationService.createNotificationDB(payload);
+  }
+
+  const getCompaniesUser = await UserModel.find({ company: findCompanyOrBranch.company });
+
+  const companyOwnerIds = getCompaniesUser.map((owner) => owner._id.toString());
+
+  console.log(companyOwnerIds);
+  console.log(result.user_id);
+  console.log(typeof result.user_id);
+
+  await ensureConversationsForEmployee(
+    result.user_id,
+    result.company_id,
+    result.branch_id,
+    getCompaniesUser,
+  );
+
+  // const conversations = await ensureConversationsForEmployee(
+  //   employee_id,
+  //   company_id,
+  //   branch_id,
+  //   userIds
+  // );
+});
+
 const myEmployees = catchAsync(async (req: any, res) => {
   const company_id = req.user._id;
   const results = await employeeService.myEmployeesDB(req.query, company_id);
@@ -131,4 +215,5 @@ export const employeeController = {
   myEmployees,
   getEmployeeRecordsById,
   updateEmployee,
+  createEmployeeWithConversation,
 };

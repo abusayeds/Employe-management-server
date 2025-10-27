@@ -1,19 +1,19 @@
 import { Schema, model } from "mongoose";
 
-import type { TConversation, TConversationParticipant } from "./conversation.interface";
+import type { TConversation } from "./conversation.interface";
 
-const ConversationParticipantSchema = new Schema<TConversationParticipant>(
-  {
-    user_id: { type: Schema.Types.ObjectId, required: true },
-    company_id: { type: Schema.Types.ObjectId, required: true },
-    branch_id: { type: Schema.Types.ObjectId, default: null },
-  },
-  { _id: false },
-);
+// const ConversationParticipantSchema = new Schema<TConversationParticipant>(
+//   {
+//     user_id: { type: Schema.Types.ObjectId, required: true },
+//     company_id: { type: Schema.Types.ObjectId, required: true },
+//     branch_id: { type: Schema.Types.ObjectId, default: null },
+//   },
+//   { _id: false },
+// );
 
 const ConversationSchema = new Schema<TConversation>(
   {
-    participants: { type: [ConversationParticipantSchema], required: true },
+    participants: { type: [Schema.Types.ObjectId], required: true },
     user_id: { type: Schema.Types.ObjectId, required: true },
     company_id: { type: Schema.Types.ObjectId, required: true },
     branch_id: { type: Schema.Types.ObjectId, default: null },
@@ -21,7 +21,7 @@ const ConversationSchema = new Schema<TConversation>(
     last_message_id: { type: Schema.Types.ObjectId, default: null },
     is_mute_by: { type: [String], default: [] },
     is_deleted_by: { type: [String], default: [] },
-    // updated_at: { type: Date, default: Date.now },
+    updated_at: { type: Date, default: Date.now },
   },
   {
     timestamps: false,

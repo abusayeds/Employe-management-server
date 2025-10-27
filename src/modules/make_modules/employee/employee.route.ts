@@ -11,7 +11,14 @@ router.post(
   authMiddleware(role.company_owner, role.branch),
   // (req, res, next) => subscriptionBenefitCheck(req, subscriptionBenefit.creating_employee, next),
   (req, res, next) => EmployeeCreationValidation(req.body, next),
-  employeeController.createEmployee,
+  employeeController.createEmployeeWithConversation,
+);
+router.post(
+  "/create-employee-with-conversation",
+  authMiddleware(role.company_owner, role.branch),
+  // (req, res, next) => subscriptionBenefitCheck(req, subscriptionBenefit.creating_employee, next),
+  (req, res, next) => EmployeeCreationValidation(req.body, next),
+  employeeController.createEmployeeWithConversation,
 );
 router.put(
   "/:id",
