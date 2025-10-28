@@ -137,7 +137,7 @@ async function getEmployeesById({
   year,
 }: {
   employeeUserId: Types.ObjectId | string;
-  month: string;
+  month: string | number;
   year: number;
 }) {
   const monthName = moment()

@@ -6,7 +6,11 @@ import { role } from "../../../utils/role";
 
 const router = express.Router();
 
-router.get("/my-conversation", authMiddleware(role.employee), getEmployAllConversation);
+router.get(
+  "/my-conversation",
+  authMiddleware(role.employee, role.company_owner),
+  getEmployAllConversation,
+);
 // router.get(
 //   "/convarsation-between/:employee_id",
 //   authMiddleware(role.employee),

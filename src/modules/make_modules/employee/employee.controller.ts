@@ -204,7 +204,7 @@ const getEmployeeRecordsById = catchAsync(async (req: Request, res: Response) =>
   if (!employeeUserId) {
     throw new AppError(400, "Employee is required!");
   }
-  const monthInfo = (query.month as string) || new Date().getMonth().toString();
+  const monthInfo = (query.month as string) || Number(new Date().getMonth().toString()) + 1;
   const year = (query.year as string) || new Date().getFullYear().toString();
   if (!monthInfo) {
     throw new AppError(400, "Month is required!");

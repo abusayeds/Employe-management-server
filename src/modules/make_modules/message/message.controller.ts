@@ -73,21 +73,21 @@ export const getMyMessage = async (req: Request, res: Response) => {
 
     const totalMessages = await MessageModel.countDocuments({ conversation_id });
 
-    const conversation = await ConversationModel.findById(conversation_id).populate(
-      "participants",
-      "_id",
-    );
+    // const conversation = await ConversationModel.findById(conversation_id).populate(
+    //   "participants",
+    //   "_id",
+    // );
 
-    const otherParticipantId = conversation?.participants.find(
-      (p) => p._id.toString() !== sender_id,
-    );
+    // const otherParticipantId = conversation?.participants.find(
+    //   (p) => p._id.toString() !== sender_id,
+    // );
 
-    let otherParticipant = null;
-    if (otherParticipantId) {
-      otherParticipant = await UserModel.findById(otherParticipantId._id).select(
-        "name email image",
-      );
-    }
+    // let otherParticipant = null;
+    // if (otherParticipantId) {
+    //   otherParticipant = await UserModel.findById(otherParticipantId._id).select(
+    //     "name email image",
+    //   );
+    // }
 
     // return sendResponse(res, {
     //   statusCode: 200,
@@ -111,10 +111,8 @@ export const getMyMessage = async (req: Request, res: Response) => {
       statusCode: 200,
       success: true,
       message: "Messages retrieved successfully",
-      data: {
-        otherParticipant,
-        messages: getMessages,
-      },
+      data: getMessages,
+
       pagination: {
         total: totalMessages,
         page,
