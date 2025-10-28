@@ -243,7 +243,6 @@ const myProfileDB = async (userId: string) => {
     .populate({ path: "collaborator", select: "-__v -user_id -updatedAt -createdAt " })
     .populate({ path: "company", select: "-__v -user_id -updatedAt -createdAt " })
     .populate({ path: "branch", select: "-__v -user_id -updatedAt -createdAt " });
-
   if (!user) {
     throw new AppError(httpStatus.NOT_FOUND, "User not found.");
   }
@@ -254,18 +253,20 @@ const myProfileDB = async (userId: string) => {
     ...employee,
     ...collaborator,
     ...company,
-    _id: user._id,
     ...branch,
   };
 
+  console.log(flattenedUser);
   if (flattenedUser.role === role.inspector) {
     const transformedData = {
       ...flattenedUser,
       name: flattenedUser.inspectorName,
     };
+    flattenedUser._id = user._id;
     delete transformedData.inspectorName;
     return transformedData;
   } else {
+    flattenedUser._id = user._id;
     return flattenedUser;
   }
 };
