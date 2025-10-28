@@ -581,10 +581,18 @@ async function insertAbsentLeaveAndWeekandsRegularly() {
 async function attendanceCharts({
   companyId,
   dateRange,
+  branchId,
 }: {
   companyId: Types.ObjectId | string;
   dateRange: number;
+  branchId?: Types.ObjectId | string;
 }) {
+  const dbQuery: any = {};
+  if (companyId) {
+    dbQuery.company_id = new Types.ObjectId(companyId);
+  } else {
+    dbQuery.branch_id = new Types.ObjectId(branchId);
+  }
   const month = moment().format("MMMM");
   const { startOfMonth, endOfMonth } = monthRange(month, new Date().getFullYear());
   let start = startOfMonth;
@@ -593,9 +601,9 @@ async function attendanceCharts({
     end = moment().endOf("day").toDate();
     start = moment().subtract(dateRange, "days").startOf("day").toDate();
   }
-  const employeeCount = await EmployeeModel.countDocuments({ company_id: companyId });
+  const employeeCount = await EmployeeModel.countDocuments(dbQuery);
   const attendances = await Attendance.find({
-    company_id: new Types.ObjectId(companyId),
+    ...dbQuery,
     createdAt: {
       $gte: start,
       $lte: end,
