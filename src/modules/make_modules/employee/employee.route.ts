@@ -24,7 +24,11 @@ router.post(
   (req, res, next) => EmployeeCreationValidation(req.body, next),
   employeeController.createEmployeeWithConversation,
 );
-router.get("/my-employees", authMiddleware(role.company_owner), employeeController.myEmployees);
+router.get(
+  "/my-employees",
+  authMiddleware(role.company_owner, role.branch),
+  employeeController.myEmployees,
+);
 router.get(
   "/list/:id",
   authMiddleware(role.super_admin, role.branch, role.company_owner),

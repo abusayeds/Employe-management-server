@@ -161,6 +161,7 @@ const createEmployeeWithConversation = catchAsync(async (req: any, res) => {
 
 const myEmployees = catchAsync(async (req: Request, res: Response) => {
   let company_id = req.user._id;
+  const user = req.user;
   const query = req.query;
   // let branch_id =''
 
@@ -169,6 +170,9 @@ const myEmployees = catchAsync(async (req: Request, res: Response) => {
     company_id = req.params.id;
     results = await employeeService.myEmployeesDB(req.query, company_id);
   } else {
+    results = await employeeService.myEmployeesDB(req.query, company_id);
+  }
+  if (user.role === "branch") {
     results = await employeeService.myEmployeesDB(req.query, company_id);
   }
   res.status(200).json({
