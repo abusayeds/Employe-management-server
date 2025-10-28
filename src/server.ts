@@ -20,7 +20,7 @@ async function main() {
     await seedSuperAdmin();
 
     // Create the HTTP server
-    server.listen(5000, () => {
+    server.listen(7000, () => {
       console.log(`Server is running on ${5000}`);
     });
   } catch (error) {
