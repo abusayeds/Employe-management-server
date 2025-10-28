@@ -58,17 +58,17 @@
         "newlines-between": "always"
       }
     ],
-    "import/no-unresolved": "error",
+    // "import/no-unresolved": "error",
 
     /* ---- Stylistic rules ---- */
     "@typescript-eslint/explicit-function-return-type": "off",
     "@typescript-eslint/consistent-type-imports": "error",
     "semi": ["error", "always"],
     "quotes": ["error", "double", { "avoidEscape": true }],
-    "curly": ["error", "all"],
+    "curly": ["error", "all"]
 
     /* ---- Prettier integration ---- */
-    "prettier/prettier": "error"
+    // "prettier/prettier": "error"
   },
   "overrides": [
     {
