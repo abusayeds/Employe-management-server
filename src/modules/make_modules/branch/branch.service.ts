@@ -92,6 +92,7 @@ const branchDetailsDB = async (branch_id: string, query: Record<string, unknown>
     address: getBranchDetails.address,
     totalemployee: employeeAllData,
     company: {
+      _id: company._id,
       name: company.name,
     },
     employees: { allEmployee, pagination: employeePagination },

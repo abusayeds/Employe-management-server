@@ -13,22 +13,26 @@ const router = express.Router();
 router.post(
   "/create-employee",
   authMiddleware(role.company_owner, role.branch),
-  (req, res, next) => subscriptionBenefitCheck(req, subscriptionBenefit.creating_employee, next),
+  // (req, res, next) => subscriptionBenefitCheck(req, subscriptionBenefit.creating_employee, next),
   (req, res, next) => EmployeeCreationValidation(req.body, next),
   employeeController.createEmployee,
 );
 router.get("/my-employees", authMiddleware(role.company_owner), employeeController.myEmployees);
-router.get("/list/:id", authMiddleware(role.super_admin), employeeController.myEmployees);
+router.get(
+  "/list/:id",
+  authMiddleware(role.super_admin, role.branch, role.company_owner),
+  employeeController.myEmployees,
+);
 router
   .route("/:id")
   .put(
     authMiddleware(role.company_owner, role.branch),
-    (req, res, next) => subscriptionBenefitCheck(req, subscriptionBenefit.creating_employee, next),
+    // (req, res, next) => subscriptionBenefitCheck(req, subscriptionBenefit.creating_employee, next),
     (req, res, next) => EmployeeCreationValidation(req.body, next),
     employeeController.updateEmployee,
   )
   .get(
-    authMiddleware(role.company_owner, role.branch, role.employee),
+    authMiddleware(role.company_owner, role.branch, role.employee, role.super_admin),
     employeeController.getEmployeeRecordsById,
   );
 

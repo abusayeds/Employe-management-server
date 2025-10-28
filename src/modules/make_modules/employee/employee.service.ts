@@ -2,6 +2,7 @@
 /* eslint-disable no-console */
 import moment from "moment";
 import mongoose, { Types } from "mongoose";
+import { string } from "zod";
 
 import { employeeSearchField } from "./employee.constant";
 import { type TEmployee } from "./employee.interface";
@@ -61,11 +62,21 @@ const createEmployeeDB = async (payload: TCompany, creator_id: string) => {
 };
 
 const myEmployeesDB = async (query: Record<string, unknown>, company_id: string) => {
-  const dbQuery: any = { company_id: company_id };
+  const dbQuery: {
+    company_id?: string;
+    user_id?: Types.ObjectId | string;
+    branch_id?: Types.ObjectId | string;
+  } = {
+    company_id: company_id,
+  };
   if (query._id) {
     dbQuery.user_id = new mongoose.Types.ObjectId(query._id as string);
   }
-
+  if (query.branch) {
+    delete dbQuery.company_id;
+    dbQuery.branch_id = new mongoose.Types.ObjectId(query.branch as string);
+  }
+  console.log(dbQuery);
   // console.log(dbQuery);
   const employeeQuery = new queryBuilder(
     EmployeeModel.find(dbQuery)
@@ -84,14 +95,15 @@ const myEmployeesDB = async (query: Record<string, unknown>, company_id: string)
     .search(employeeSearchField)
     .sort();
   const { totalData } = await employeeQuery.paginate(
-    EmployeeModel.find({ company_id: company_id }).populate({
+    EmployeeModel.find(dbQuery).populate({
       path: "user_id",
       match: { isDeleted: false },
     }),
   );
   const employees = (await employeeQuery.modelQuery.exec()) as TEmployee[];
 
-  const totalEmployees = await EmployeeModel.countDocuments({ company_id });
+  const totalEmployees = await EmployeeModel.countDocuments(dbQuery);
+  console.log(employees);
   const currentPage = Number(query?.page) || 1;
   const limit = Number(query.limit) || 10;
   const pagination = employeeQuery.calculatePagination({
@@ -103,10 +115,9 @@ const myEmployeesDB = async (query: Record<string, unknown>, company_id: string)
     const user = emp?.user_id as IUser;
     const userBranch = emp?.branch_id as IUser;
     const branch = userBranch?.branch as TBranch;
-    console.log(branch);
     return {
-      _id: user?._id,
-      name: emp?.name,
+      _id: user?._id || "",
+      name: user?.name || "",
       email: user?.email,
       employeId: emp.employeeId,
       branch: branch || "N/A",
@@ -115,6 +126,7 @@ const myEmployeesDB = async (query: Record<string, unknown>, company_id: string)
       address: emp?.address,
     };
   });
+  console.log(emplyee);
   return { pagination, employees: emplyee, totalEmployees };
 };
 
@@ -128,7 +140,10 @@ async function getEmployeesById({
   month: string;
   year: number;
 }) {
-  const monthName = moment().month(Number(month)).format("MMMM");
+  const monthName = moment()
+    .month(Number(month) - 1)
+    .format("MMMM");
+  // console.log(mont)
   const { startOfMonth, endOfMonth } = monthRange(monthName, year);
 
   const employeeInfo = await EmployeeModel.findOne({ user_id: employeeUserId })
@@ -138,7 +153,7 @@ async function getEmployeesById({
   if (!employeeInfo) {
     throw new Error("Employee not found.");
   }
-
+  console.log(startOfMonth, endOfMonth);
   const attendanceInfo = await Attendance.find({
     user_id: employeeUserId,
     createdAt: {

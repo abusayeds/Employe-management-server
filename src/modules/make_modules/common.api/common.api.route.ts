@@ -33,7 +33,7 @@ router.get(
 );
 router.get(
   "/branch-details/:branch_id",
-  authMiddleware(role.super_admin, role.collaborator),
+  authMiddleware(role.super_admin, role.collaborator, role.company_owner),
   commonController.branchDetails,
 );
 export const commonRoutes = router;

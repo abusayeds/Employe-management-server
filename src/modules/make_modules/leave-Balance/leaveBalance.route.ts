@@ -15,6 +15,9 @@ router.put("/update/:id", authMiddleware(role.company_owner), leavesController.u
 router.delete("/delete/:id", authMiddleware(role.company_owner), leavesController.deleteLeave);
 router
   .route("/")
-  .get(authMiddleware(role.company_owner, role.employee), leavesController.individualLeaveSummary);
+  .get(
+    authMiddleware(role.company_owner, role.employee, role.super_admin),
+    leavesController.individualLeaveSummary,
+  );
 
 export const LeavesRoutes = router;

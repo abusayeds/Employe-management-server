@@ -77,6 +77,9 @@ const createEmployee = catchAsync(async (req: any, res) => {
 });
 const myEmployees = catchAsync(async (req: Request, res: Response) => {
   let company_id = req.user._id;
+  const query = req.query;
+  // let branch_id =''
+
   let results;
   if (req.params.id) {
     company_id = req.params.id;

@@ -5,6 +5,7 @@ import type { NextFunction } from "express";
 import httpStatus from "http-status";
 
 import AppError from "../errors/AppError";
+import { logger } from "../logger/logger";
 import type { IUser } from "../modules/basic_modules/user/user.interface";
 import { UserModel } from "../modules/basic_modules/user/user.model";
 import type { TBranch } from "../modules/make_modules/branch/branch.interface";
@@ -22,6 +23,8 @@ export type TSubscriptionBenefit = keyof typeof subscriptionBenefit;
 
 const palnExistOrValidCheck = (companySubscription: TPurchasePlan | null, next: NextFunction) => {
   try {
+    console.log(companySubscription);
+    logger.info(`subscription for ${companySubscription}`);
     if (companySubscription && companySubscription.expiredDate) {
       const currentDate = new Date();
       const expirationDate = new Date(companySubscription.expiredDate);

@@ -12,7 +12,11 @@ router.post(
   branchController.createBranch,
 );
 router.get("/my-branch", authMiddleware(role.company_owner), branchController.myBranches);
-router.get("/:id", authMiddleware(role.super_admin), branchController.myBranches);
+router.get(
+  "/:id",
+  authMiddleware(role.super_admin, role.company_owner),
+  branchController.myBranches,
+);
 router.put(
   "/update-branch/:branch_id",
   authMiddleware(role.company_owner),
