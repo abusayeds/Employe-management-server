@@ -14,6 +14,7 @@ export type TConversation = {
   branch_id: Types.ObjectId;
   is_blocked: boolean;
   last_message_id: Types.ObjectId;
+  last_message_text: string;
   is_mute_by: string[];
   is_deleted_by: string[];
   updated_at: Date;

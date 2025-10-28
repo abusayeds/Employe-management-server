@@ -109,6 +109,7 @@ export const getEmployeeConversations = async (
           company_id: conv.company_id,
           branch_id: conv.branch_id,
           last_message_id: conv.last_message_id,
+          last_message_name: conv.last_message_text,
           is_blocked: conv.is_blocked,
           chatWith: otherUser || null,
           updated_at: conv.updated_at,
