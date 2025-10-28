@@ -19,6 +19,7 @@ const ConversationSchema = new Schema<TConversation>(
     branch_id: { type: Schema.Types.ObjectId, default: null },
     is_blocked: { type: Boolean, default: false },
     last_message_id: { type: Schema.Types.ObjectId, default: null },
+    last_message_text: { type: String, default: null },
     is_mute_by: { type: [String], default: [] },
     is_deleted_by: { type: [String], default: [] },
     updated_at: { type: Date, default: Date.now },

@@ -4,6 +4,6 @@ export interface IMessage extends Document {
   conversation_id: Types.ObjectId;
   sender_id: Types.ObjectId;
   message_text: string;
-  attachments: string[];
+  attachments: object;
   isDeleted: boolean;
 }

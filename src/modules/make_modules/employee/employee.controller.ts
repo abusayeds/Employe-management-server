@@ -166,7 +166,6 @@ const myEmployees = catchAsync(async (req: any, res) => {
   res.status(200).json({
     statusCode: httpStatus.OK,
     success: true,
-
     message: "Employees  list retrieved successfully",
     pagination: results.pagination,
     data: results.employees,

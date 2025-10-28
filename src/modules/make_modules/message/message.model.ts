@@ -13,7 +13,7 @@ const AttachmentSchema = new Schema(
     name: { type: String }, // original file name
     size: { type: Number }, // optional: file size in bytes
   },
-  { _id: false }, // no separate ID for each attachment
+  { _id: false }, // no separate ID for attachment
 );
 
 const MessageSchema = new Schema<IMessage>(
@@ -21,7 +21,7 @@ const MessageSchema = new Schema<IMessage>(
     conversation_id: { type: Schema.Types.ObjectId, required: true },
     sender_id: { type: Schema.Types.ObjectId, required: true },
     message_text: { type: String, required: true },
-    attachments: [AttachmentSchema],
+    attachments: { type: AttachmentSchema, default: null },
     isDeleted: { type: Boolean, default: false },
   },
   {
