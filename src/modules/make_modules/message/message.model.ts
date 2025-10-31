@@ -20,7 +20,7 @@ const MessageSchema = new Schema<IMessage>(
   {
     conversation_id: { type: Schema.Types.ObjectId, required: true },
     sender_id: { type: Schema.Types.ObjectId, required: true },
-    message_text: { type: String, required: true },
+    message_text: { type: String, required: false, default: "" },
     attachments: { type: AttachmentSchema, default: null },
     isDeleted: { type: Boolean, default: false },
   },

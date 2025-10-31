@@ -1,64 +1,86 @@
 import type { Request, Response } from "express";
+import io from "socket.io";
 
 import { MessageModel } from "./message.model";
+import AppError from "../../../errors/AppError";
+import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
+import { getSocketIO, getUserInfoFromSocket } from "../../../utils/socket";
 import { UserModel } from "../../basic_modules/user/user.model";
 import { ConversationModel } from "../conversation/conversation.model";
+export const sendMessage = catchAsync(async (req: Request, res: Response) => {
+  const { conversation_id } = req.params;
+  const sender_id = req.user.id;
+  const user = req.user;
+  const { message } = req.body;
+  const file = req.file;
 
-export const sendMessage = async (req: Request, res: Response) => {
-  try {
-    const { conversation_id } = req.params;
-    const sender_id = req.user.id;
-    const { message } = req.body;
-    const file = req.file;
-
-    // Build attachment object
-    const attachment = file
-      ? {
-          url: `/upload/${file.filename}`,
-          type: file.mimetype.startsWith("image")
-            ? "image"
-            : file.mimetype.startsWith("video")
-              ? "video"
-              : "file",
-          name: file.originalname,
-          size: file.size,
-        }
-      : null;
-
-    // Create message
-    const createMessage = await MessageModel.create({
-      conversation_id,
-      sender_id,
-      message_text: message,
-      attachments: attachment || null, // single object
-    });
-
-    // Update last message in conversation
-    await ConversationModel.findByIdAndUpdate(
-      conversation_id,
-      {
-        last_message_id: createMessage._id,
-        last_message_text: createMessage.message_text,
-        updated_at: new Date(),
-      },
-      { upsert: true },
-    );
-
-    return sendResponse(res, {
-      statusCode: 200,
-      success: true,
-      message: "Message sent successfully",
-      data: createMessage,
-    });
-  } catch (error) {
-    console.error("Error sending message:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+  // Build attachment object
+  const attachment = file
+    ? {
+        url: `images/${file.filename}`,
+        type: file.mimetype.startsWith("image")
+          ? "image"
+          : file.mimetype.startsWith("video")
+            ? "video"
+            : "file",
+        name: file.originalname,
+        size: file.size,
+      }
+    : null;
+  const conversation = await ConversationModel.findById(conversation_id);
+  if (!conversation) {
+    throw new AppError(400, "Conversation not found");
   }
-};
+  const exist = conversation?.participants.includes(user._id);
+  if (!exist) {
+    throw new AppError(400, "You are not authorized to send the meessage");
+  }
+  // Create message
+  const createMessage = await MessageModel.create({
+    conversation_id,
+    sender_id,
+    message_text: message,
+    attachments: attachment || null, // single object
+  });
+
+  // Update last message in conversation
+  // const conversation = await ConversationModel.findByIdAndUpdate(
+  //   conversation_id,
+  //   {
+  //     last_message_id: createMessage._id,
+  //     last_message_text: createMessage.message_text,
+  //     updated_at: new Date(),
+  //   },
+  //   { upsert: true },
+  // );
+  conversation.last_message_id = createMessage._id;
+  ((conversation.last_message_text = createMessage.message_text),
+    // console.log(user);
+    await conversation?.save());
+  // console.log(conversation);
+  const opponentUser = conversation?.participants.filter((item) => {
+    // console.log(String(item), String(user?.employee._id));
+    return String(item) !== String(user?._id);
+  });
+
+  // console.log(opponentUser[0]);
+  const userInfo = getUserInfoFromSocket(String(opponentUser[0]));
+  const userInfo2 = getUserInfoFromSocket(String(user._id));
+  const io = getSocketIO();
+  if (String(userInfo?.socketId)) {
+    io.to(String(userInfo?.socketId)).emit(`conversation:${conversation_id}`, createMessage);
+  }
+  if (String(userInfo2?.socketId)) {
+    io.to(String(userInfo2?.socketId)).emit(`conversation:${conversation_id}`, createMessage);
+  }
+  return sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Message sent successfully",
+    data: createMessage,
+  });
+});
 
 // export const getMyMessage = async (req: Request, res: Response) => {
 //   const sender_id = req.user.id;
@@ -84,7 +106,6 @@ export const getMyMessage = async (req: Request, res: Response) => {
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 10;
     const skip = (page - 1) * limit;
-
     const getMessages = await MessageModel.find({ conversation_id })
       .sort({ createdAt: -1 })
       .skip(skip)
