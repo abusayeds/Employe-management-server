@@ -16,7 +16,7 @@ router.delete("/delete/:id", authMiddleware(role.company_owner), leavesControlle
 router
   .route("/")
   .get(
-    authMiddleware(role.company_owner, role.employee, role.super_admin),
+    authMiddleware(role.company_owner, role.employee, role.super_admin, role.branch),
     leavesController.individualLeaveSummary,
   );
 
