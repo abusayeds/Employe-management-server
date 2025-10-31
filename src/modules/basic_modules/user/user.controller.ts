@@ -24,7 +24,7 @@ export interface CustomRequest extends Request {
   user?: any;
 }
 const registerUser = catchAsync(async (req: CustomRequest, res: Response) => {
-  const user = await UserModel.findById(req.user._id).populate("company");
+  const user = req.user;
   // console.log(req.body);
   const { email, name, address } = req.body;
 
@@ -34,6 +34,7 @@ const registerUser = catchAsync(async (req: CustomRequest, res: Response) => {
   if (!name) {
     throw new AppError(httpStatus.BAD_REQUEST, " name is requred ! ");
   }
+  // console.log(user);
   req.body.company_id = user?._id; // when crating then user company_id with ref usemodel  , not to connect
   req.body.inspectorName = name;
   req.body.inspectoraddress = address;

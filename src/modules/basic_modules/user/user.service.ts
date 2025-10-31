@@ -44,6 +44,7 @@ export const saveOTP = async (email: string, otp: string): Promise<void> => {
 };
 
 const createUserDB = async (payload: IUser) => {
+  console.log(payload);
   const createUser = await UserModel.create(payload);
   const userObj = createUser.toObject ? createUser.toObject() : createUser;
   delete userObj.password;
