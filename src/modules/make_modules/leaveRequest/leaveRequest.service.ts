@@ -61,6 +61,7 @@ const createLeaveRequestDB = async (
     type: leave.leaveType,
     branch_id: employee.branch_id,
     employee_id: user?.employee?._id,
+    leave_id: leave._id,
     user_id: user_id,
     company_id: leave.company_id,
     daysCount: daysCount,
@@ -201,6 +202,7 @@ const myLeaves = async ({
   const checkMyLeaves = await LeaveRequestModel.find(dbQuery);
   // company_id
   const companies_leave = await LeaveModel.find({ company_id: new Types.ObjectId(company_id) });
+  console.log(checkMyLeaves);
   const leaveSummary = companies_leave.map((leave) => {
     const leave_id = leave._id;
     if (!leave_id) {
@@ -209,7 +211,9 @@ const myLeaves = async ({
     const takenLeaves = checkMyLeaves.filter(
       (myLeave) => String(myLeave.leave_id) === String(leave_id),
     );
+    console.log(takenLeaves);
     const totalTaken = takenLeaves.reduce((sum, leave) => sum + leave.daysCount, 0);
+    console.log(totalTaken);
     return {
       leaveType: leave.leaveType,
       totalAllocated: leave.leaves_balance,

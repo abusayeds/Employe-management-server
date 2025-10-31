@@ -19,6 +19,11 @@ const leaveRequestSchema = new Schema<TLeaveRequest>(
       required: true,
       ref: "User",
     },
+    leave_id: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+      ref: "Leaves",
+    },
     accepted_by: {
       type: mongoose.Schema.Types.ObjectId,
       required: false,

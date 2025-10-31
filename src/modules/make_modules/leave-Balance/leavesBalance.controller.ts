@@ -2,6 +2,7 @@
 import type { Request, Response } from "express";
 import httpStatus from "http-status";
 
+import { role } from "./../../../utils/role";
 import { LeaveModel } from "./laveBalace.model";
 import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
@@ -69,6 +70,13 @@ const individualLeaveSummary = catchAsync(async (req: Request, res: Response) =>
     }
 
     company_id = req.user._id as unknown as string;
+  } else if (user.role === role.branch) {
+    user_id = req.query.user_id as unknown as string;
+    if (!user_id) {
+      throw new AppError(httpStatus.BAD_REQUEST, "User ID is required");
+    }
+
+    company_id = req.user.branch.company_id as unknown as string;
   }
   let year = Number(req.query.year);
   if (typeof year !== "number" || isNaN(year)) {

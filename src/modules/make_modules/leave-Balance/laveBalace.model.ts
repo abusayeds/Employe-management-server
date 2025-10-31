@@ -1,3 +1,4 @@
+import type { Types } from "mongoose";
 import { Schema, model } from "mongoose";
 
 export const Leaves_types = {
@@ -14,6 +15,7 @@ export type TLeavesTypes = keyof typeof Leaves_types;
 export const LEAVE_TYPES = [...Object.keys(Leaves_types)] as TLeavesTypes[];
 
 export interface TLeaveInfo {
+  _id?: Types.ObjectId;
   company_id: Schema.Types.ObjectId;
   leaveType: TLeavesTypes;
   leaves_balance: number;
