@@ -22,6 +22,7 @@ import { PurchasePlanModel } from "../purchasePlan/purchase-plan.model";
 import type { Request, Response } from "express";
 
 import { ensureConversationsForEmployee } from "../conversation/conversation.service";
+import { logger } from "../../../logger/logger";
 
 const createEmployee = catchAsync(async (req: any, res) => {
   const creator_id = req.user._id;
@@ -162,11 +163,10 @@ const createEmployeeWithConversation = catchAsync(async (req: any, res) => {
 const myEmployees = catchAsync(async (req: Request, res: Response) => {
   let company_id = req.user._id;
   const user = req.user;
-  const query = req.query;
   // let branch_id =''
-
+  logger.info(`Requested by ${JSON.stringify(user)}`);
   let results;
-  if (req.params.id) {
+  if (user.role === role.super_admin && req.params.id) {
     company_id = req.params.id;
     results = await employeeService.myEmployeesDB(req.query, company_id);
   } else {
@@ -174,6 +174,9 @@ const myEmployees = catchAsync(async (req: Request, res: Response) => {
   }
   if (user.role === "branch") {
     results = await employeeService.myEmployeesDB(req.query, company_id);
+  }
+  if (user.role === role.inspector) {
+    results = await employeeService.myEmployeesDB(req.query, user.company_id);
   }
   res.status(200).json({
     statusCode: httpStatus.OK,

@@ -26,7 +26,7 @@ router.post(
 );
 router.get(
   "/my-employees",
-  authMiddleware(role.company_owner, role.branch),
+  authMiddleware(role.company_owner, role.branch, role.inspector),
   employeeController.myEmployees,
 );
 router.get(
