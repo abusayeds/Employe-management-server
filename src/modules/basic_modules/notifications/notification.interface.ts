@@ -8,6 +8,7 @@ export type TNotification = {
   sender_id?: Types.ObjectId[];
   target_id?: Types.ObjectId[];
   company_id?: Types.ObjectId;
+  branch_id?: Types.ObjectId;
   content?: string;
   title: string;
   details?: string;
