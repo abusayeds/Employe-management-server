@@ -32,7 +32,7 @@ const routeMappings: { path: string; handler: Router }[] = [
   { path: "user", handler: UserRoutes },
   { path: "management", handler: managementRoutes },
   { path: "upload", handler: uploadRouter },
-  { path: "notification", handler: NotificationRoutes },
+  { path: "notifications", handler: NotificationRoutes },
   { path: "collaborator", handler: CollaboratorRoutes },
   { path: "company", handler: companyRoutes },
   { path: "employee", handler: employeeRoutes },
