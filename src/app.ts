@@ -23,13 +23,13 @@ app.use(
   }),
 );
 app.use(express.static("public"));
-app.use(logHttpRequests);
+
 // app.use((req: Request, res: Response, next: NextFunction) => {
 //   logger.info(`Incoming request: ${req.method} ${req.url}`);
 //   next();
 // });
 app.use(router);
-
+app.use(logHttpRequests);
 // Set the port number for the server
 
 // Define a route for the root path ('/')

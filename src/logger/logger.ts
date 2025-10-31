@@ -3,6 +3,7 @@ import path from "path";
 import { blue, green, magenta, red, yellow, yellowBright } from "colorette";
 import type { NextFunction, Request, Response } from "express";
 import { createLogger, format, transports } from "winston";
+import winston from "winston/lib/winston/config";
 import DailyRotateFile from "winston-daily-rotate-file";
 
 export const logger = createLogger({
@@ -59,11 +60,21 @@ export const logHttpRequests = (req: Request, res: Response, next: NextFunction)
       return red(method); // Default color
     };
     //  console.log(req)
+
+    // console.log(
+    //   ` Incoming Request ${colorizeByStatusUrl(req.method)} ${colorizeByStatusCode(res.statusCode)} ${magenta(req.originalUrl)} ${yellowBright(`${Date.now() - startTime} ms`)}`,
+    // );
     logger.info({
-      message: ` Incoming Request ${colorizeByStatusUrl(req.method)} ${colorizeByStatusCode(res.statusCode)} ${magenta(req.originalUrl)} ${yellowBright(`${Date.now() - startTime} ms`)}`,
+      message: ` Incoming Request ${req.method} ${res.statusCode} ${req.originalUrl} ${`${Date.now() - startTime} ms`} `,
+
       size: res.get("Content-Length") || 0,
     });
   });
+  logger.info(`Request body : ${JSON.stringify(req.body)}`);
+  logger.info(
+    `Request  Params : ${JSON.stringify(req.params)} Queries : ${JSON.stringify(req.query)}`,
+  );
+  logger.info(`Request User : ${req.user}`);
 
   next();
 };
