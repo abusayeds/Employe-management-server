@@ -17,6 +17,7 @@ const { ObjectId } = Types;
 const createAttendanceRequestDB = async (
   employee_id: Types.ObjectId,
   payload: TAttendanceRequest,
+  user?: IUser,
 ) => {
   const attendenceReq: TAttendance | null = await Attendance.findOne({
     _id: payload.attendance_id,
@@ -25,12 +26,11 @@ const createAttendanceRequestDB = async (
   if (!attendenceReq) {
     throw new AppError(httpStatus.NOT_FOUND, " Attendance request not found ! ");
   }
-
   const data: TAttendanceRequest = {
     ...payload,
     employee_id: employee_id,
     company_id: attendenceReq.company_id,
-    branch_id: attendenceReq.branch_id || null,
+    branch_id: attendenceReq.branch_id,
     attendance_id: payload.attendance_id,
     date: payload.date,
     remarks: payload.remarks,
