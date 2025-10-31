@@ -4,6 +4,7 @@ import type { Types } from "mongoose";
 import type { TChatUser, TConversation } from "./conversation.interface";
 import { ConversationModel } from "./conversation.model";
 import AppError from "../../../errors/AppError";
+import { role } from "../../../utils/role";
 import type { IUser } from "../../basic_modules/user/user.interface";
 
 export const ensureConversationsForEmployee = async (
@@ -68,13 +69,14 @@ export const getEmployeeConversations = async (
   search: string,
   page: number,
   limit: number,
+  user?: IUser,
 ) => {
   try {
     const skip = (page - 1) * limit;
 
     const query: {
-      company_id: Types.ObjectId;
-      participants: Types.ObjectId | IUser;
+      company_id?: Types.ObjectId | string;
+      participants?: Types.ObjectId | IUser;
       branch_id?: Types.ObjectId;
     } = {
       company_id,
@@ -84,7 +86,12 @@ export const getEmployeeConversations = async (
     if (branch_id) {
       query.branch_id = branch_id;
     }
-
+    console.log(user?.role);
+    if (user?.role === role.company_owner && user._id) {
+      console.log("HEre");
+      query.company_id = user._id;
+    }
+    console.log(query);
     const total = await ConversationModel.countDocuments(query);
 
     const conversations = await ConversationModel.find(query)

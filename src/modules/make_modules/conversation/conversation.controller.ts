@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 
+import { role } from "./../../../utils/role";
 import { getEmployeeConversations } from "./conversation.service";
 import sendResponse from "../../../utils/sendResponse";
 import { UserModel } from "../../basic_modules/user/user.model";
@@ -10,18 +11,32 @@ export const getEmployAllConversation = async (req: Request, res: Response) => {
     const search = (req.query.search as string) || "";
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 10;
-
+    const user = req.user;
+    const userRole = user.role;
+    // console.log)
+    let result;
     const getEmployee = await UserModel.findOne({ _id: employee_id });
-
-    const result = await getEmployeeConversations(
-      employee_id,
-      getEmployee.company_id,
-      null,
-      search,
-      page,
-      limit,
-    );
-
+    if (userRole === role.company_owner) {
+      result = await getEmployeeConversations(
+        employee_id,
+        getEmployee.company_id,
+        null,
+        search,
+        page,
+        limit,
+        user,
+      );
+    } else {
+      result = await getEmployeeConversations(
+        employee_id,
+        getEmployee.company_id,
+        null,
+        search,
+        page,
+        limit,
+        user,
+      );
+    }
     // return sendResponse(res, {
     //   statusCode: 200,
     //   success: true,
