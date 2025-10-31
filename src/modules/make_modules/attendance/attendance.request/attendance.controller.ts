@@ -12,7 +12,12 @@ import { UserModel } from "../../../basic_modules/user/user.model";
 
 const createAttendanceRequest = catchAsync(async (req: Request, res: Response) => {
   const employee_id = req.user._id;
-  const result = await attendanceRequestService.createAttendanceRequestDB(employee_id, req.body);
+  const user = req.user;
+  const result = await attendanceRequestService.createAttendanceRequestDB(
+    employee_id,
+    req.body,
+    user,
+  );
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,
@@ -44,7 +49,9 @@ const updateAttendance = catchAsync(async (req: Request, res: Response) => {
 
 const allAttendanceRequest = catchAsync(async (req: Request, res: Response) => {
   const id = req.user._id;
+  const user = req.user;
   const userRole = req?.user?.role;
+  const query = req.query;
   let result: any;
   if (userRole === role.inspector) {
     const ins: IUser | null = await UserModel.findById(id);
@@ -56,6 +63,9 @@ const allAttendanceRequest = catchAsync(async (req: Request, res: Response) => {
       userRole,
       req.query,
     );
+  } else if (userRole === role.branch) {
+    query.for = role.branch;
+    result = await attendanceRequestService.allAttendanceRequestDB(user._id, userRole, query);
   } else {
     result = await attendanceRequestService.allAttendanceRequestDB(id, userRole, req.query);
   }

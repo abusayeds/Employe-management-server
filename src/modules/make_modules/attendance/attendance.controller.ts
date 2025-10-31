@@ -5,6 +5,7 @@ import httpStatus from "http-status";
 import { Attendance, AttendenceStatus } from "./attendance.model";
 import { attendanceService, checkEmployeeLeave, timeInfo } from "./attendance.service";
 import AppError from "../../../errors/AppError";
+import { logger } from "../../../logger/logger";
 import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
 import type { TEmployee } from "../employee/employee.interface";
@@ -30,7 +31,8 @@ const createAttendance = catchAsync(async (req: Request, res: Response) => {
     location: body.location,
     remarks: body.remarks,
   });
-
+  // console.log(result);
+  logger.info(`Attendance for ${user.name} is ${JSON.stringify(result)}`);
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,
@@ -72,7 +74,6 @@ export const getTodaysAttendance = catchAsync(async (req: Request, res: Response
   // if (typeof user_id !== "string") {
   //   throw new AppError(400, "Employee id should be string");
   // }
-  console.log(req.user);
   const { startOfDay, endOfDay } = todayFromStartToEnd();
 
   const {

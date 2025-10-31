@@ -7,7 +7,7 @@ import type { AttendenceStatus } from "../attendance.model";
 export type TAttendanceRequest = {
   _id?: Types.ObjectId;
   company_id: Types.ObjectId;
-  branch_id: Types.ObjectId;
+  branch_id?: Types.ObjectId;
   employee_id: Types.ObjectId | IUser;
   attendance_id: Types.ObjectId | TAttendance;
   which_shift?: string;
