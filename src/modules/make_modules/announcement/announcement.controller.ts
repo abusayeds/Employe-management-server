@@ -1,10 +1,13 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { lchown } from "fs";
+
 import httpStatus from "http-status";
+
+import { role } from "./../../../utils/role";
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 import type { TAnnouncement } from "./announcement.interface";
 import { announcementService } from "./announcement.service";
 import catchAsync from "../../../utils/catchAsync";
-import { role } from "../../../utils/role";
 import sendResponse from "../../../utils/sendResponse";
 import type { TNotification } from "../../basic_modules/notifications/notification.interface";
 import { notifucationService } from "../../basic_modules/notifications/notification.service";
@@ -14,12 +17,23 @@ import type { TCompany } from "../company/company.inteface";
 
 const createAnnouncement = catchAsync(async (req: any, res) => {
   const creator_id = req.user._id;
-  const result: TAnnouncement = await announcementService.createAnnouncementDB(
-    req.body,
-    creator_id,
-  );
-  const findCompany: IUser = await UserModel.findById(result.company_id).populate("company");
-  const company = findCompany.company as TCompany;
+  const user = req.user;
+  // console.log(user);
+  let result;
+  // let parentsInfo;
+  let company;
+  if (user.role === role.branch) {
+    result = await announcementService.createAnnouncementDB(req.body, creator_id, user);
+    console.log("Loggine");
+    // parentsInfo = await UserModel.findOne({ branch: creator_id }).populate("branch");
+
+    company = user.branch;
+  } else {
+    result = await announcementService.createAnnouncementDB(req.body, creator_id, user);
+    // parentsInfo = await UserModel.findById(result.company_id).populate("company");
+    company = user.company;
+    console.log("Loggine 2");
+  }
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,
@@ -36,9 +50,8 @@ const createAnnouncement = catchAsync(async (req: any, res) => {
   await notifucationService.createNotificationDB(payload);
 });
 const allAnnouncement = catchAsync(async (req: any, res) => {
-  const company_id = req.user._id;
   const userRole = req.user.role;
-  const result = await announcementService.allAnnouncementDB(company_id, userRole, req.query);
+  const result = await announcementService.allAnnouncementDB(req.user, userRole, req.query);
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,
