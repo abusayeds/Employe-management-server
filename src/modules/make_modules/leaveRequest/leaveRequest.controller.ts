@@ -77,6 +77,8 @@ const allRequest = catchAsync(async (req: any, res) => {
       throw new AppError(httpStatus.NOT_FOUND, "inspector not found");
     }
     result = await leaveRequestService.allRequestDB(ins.company_id, userRole, req.query);
+  } else if (userRole === role.branch) {
+    result = await leaveRequestService.allRequestDB(id, userRole, req.query);
   } else {
     result = await leaveRequestService.allRequestDB(id, userRole, req.query);
   }
