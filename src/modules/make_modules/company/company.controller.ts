@@ -109,6 +109,14 @@ const dashboardCompany = async (userId: string, dateRange: number) => {
   };
 };
 
+const inspectorOverview = async (userId: string) => {
+  const totalEmployee = await EmployeeModel.countDocuments({ company_id: userId });
+  const company = await UserModel.findOne({ _id: userId }).populate("company_id");
+  return {
+    totalEmployee,
+    company,
+  };
+};
 const getSingleCompany = catchAsync(async (req: Request, res: Response) => {
   const company_id = req.params.company_user_id;
   if (!company_id) {
@@ -201,4 +209,5 @@ export const companyController = {
   dashboardCompany,
   updateCheckInAvailabilityController,
   updateQuoteEnableDisableController,
+  inspectorOverview,
 };

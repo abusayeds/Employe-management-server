@@ -3,6 +3,7 @@ import httpStatus from "http-status";
 import jwt from "jsonwebtoken";
 
 import AppError from "../errors/AppError";
+import type { IUser } from "../modules/basic_modules/user/user.interface";
 import { UserModel } from "../modules/basic_modules/user/user.model";
 import type { TRole } from "../utils/role";
 
@@ -21,7 +22,7 @@ export const authMiddleware = (...requiredRoles: TRole[]) => {
         user: { _id: string; role: TRole };
       };
 
-      const user = await UserModel.findById(decoded.user._id)
+      const user: IUser = await UserModel.findById(decoded.user._id)
         .select("-password -isVerify")
         .populate([
           {
@@ -32,6 +33,9 @@ export const authMiddleware = (...requiredRoles: TRole[]) => {
           },
           {
             path: "collaborator",
+          },
+          {
+            path: "branch",
           },
         ]);
       // console.log(user);

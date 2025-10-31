@@ -70,10 +70,6 @@ const myBranches = catchAsync(async (req: any, res) => {
 });
 
 const branchStats = async (userId: string, dateRange: number, user?: IUser) => {
-  // const userId = req.user.id;
-  // total inspector
-  // console.log(req.)
-  console.log(user);
   if (!user?.branch) {
     throw new AppError(400, "No branch found!");
   }
@@ -120,6 +116,8 @@ const branchStats = async (userId: string, dateRange: number, user?: IUser) => {
       totalPresent,
       totalAbsent,
       companyInfo: branch?.company_id,
+      companyAddress: branch?.address,
+
       charts: Object.fromEntries(dashboardOverview),
     },
   };
