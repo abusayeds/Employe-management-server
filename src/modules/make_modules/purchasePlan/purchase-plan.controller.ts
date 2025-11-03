@@ -40,16 +40,21 @@ const purchasePlan = catchAsync(async (req: Request, res: Response) => {
   }
 
   const extraBranchPrice = Number((findSubs.per_branch_price || 0) * (extraBranch || 0));
+  console.log("Extra Branch Price:", extraBranchPrice);
   const totalEmployee = Number(findSubs.employee_limit) + Number(extraEmployee || 0);
+  console.log("Total Employee Limit:", totalEmployee);
   const extraEmployeePrice = Number((findSubs.per_employee_price || 0) * (extraEmployee || 0));
-
+  console.log("Extra Employee Price:", extraEmployeePrice);
   // if(extr)
   const totalMonth = Number(extraMonth / 30 + findSubs.duration / 30);
+  console.log("Total Month:", totalMonth);
   const totalMonthPrice = Number(findSubs.price * totalMonth);
+  console.log("Total Month Price:", totalMonthPrice);
   const totalAmount = Number(extraBranchPrice + extraEmployeePrice + totalMonthPrice);
   const stripeCharge = Number((totalAmount * 2.9) / 100 + 0.3);
   // console.log("stripe charge", stripeCharge);
   const totalPayableAmount = Number(totalAmount + stripeCharge);
+
 
   // if (totalAmount !== req.body.totalPrice) {
   //     throw new AppError(httpStatus.BAD_REQUEST, "please provide valid total amount")
