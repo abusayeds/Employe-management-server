@@ -1,19 +1,16 @@
-import { lchown } from "fs";
+
 
 import httpStatus from "http-status";
 
 import { role } from "./../../../utils/role";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import type { TAnnouncement } from "./announcement.interface";
 import { announcementService } from "./announcement.service";
 import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
 import type { TNotification } from "../../basic_modules/notifications/notification.interface";
 import { notifucationService } from "../../basic_modules/notifications/notification.service";
-import type { IUser } from "../../basic_modules/user/user.interface";
-import { UserModel } from "../../basic_modules/user/user.model";
-import type { TCompany } from "../company/company.inteface";
+
 
 const createAnnouncement = catchAsync(async (req: any, res) => {
   const creator_id = req.user._id;

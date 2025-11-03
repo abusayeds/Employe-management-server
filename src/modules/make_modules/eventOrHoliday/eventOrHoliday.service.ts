@@ -8,7 +8,7 @@ import { EventOrHolidayModel } from "./eventOrHoliday.model";
 import { calculatePagination } from "../../../utils/utils";
 import type { IUser } from "../../basic_modules/user/user.interface";
 import { monthRange } from "../employee/utils";
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 function getDatesBetween(startDate: any, endDate: any, data: any): any[] {
   const dates = [];
   const currentDate = moment(startDate);
@@ -31,8 +31,8 @@ const allEventOrHolidayDB = async (
 ) => {
   const monthInfo = (query.month as string) || new Date().getMonth().toString();
   const year = Number(query.year as string) || new Date().getFullYear();
-
-  const monthName = moment().month(Number(monthInfo)).format("MMMM");
+  const monthIndex = Number(monthInfo) - 1;
+  const monthName = moment().month(monthIndex).format("MMMM");
   const { startOfMonth, endOfMonth } = monthRange(monthName, year);
   const dbQuery: Record<string, unknown> = {};
   if (query.type) {
@@ -44,7 +44,7 @@ const allEventOrHolidayDB = async (
   if (monthInfo || year) {
     dbQuery["createdAt"] = { $gte: startOfMonth, $lte: endOfMonth };
   }
-  console.log(dbQuery);
+
   // const holidayQuery = new queryBuilder(
   //   EventOrHolidayModel.find({ company_id: company_id }),
   //   query,

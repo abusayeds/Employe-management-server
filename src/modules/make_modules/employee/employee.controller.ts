@@ -1,4 +1,3 @@
-/* eslint-disable import/order */
 
 import httpStatus from "http-status";
 import type { Types } from "mongoose";

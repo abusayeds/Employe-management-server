@@ -4,7 +4,7 @@
   "description": "\"Backed Template\"",
   "main": "index.js",
   "scripts": {
-    "prod": "npm run build && cross-env NODE_ENV=production PORT=7000 node dist/server.js",
+    "prod": "npm run build && cross-env NODE_ENV=production PORT=2000 node dist/server.js",
     "dev": "cross-env PORT=7000 nodemon src/server.ts",
     "build": "tsc",
     "lint": "eslint src --ignore-path .eslintignore --ext .ts",

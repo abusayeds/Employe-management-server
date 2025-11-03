@@ -1,15 +1,12 @@
 import type { Server as HttpServer } from "http";
 
-import { config } from "dotenv";
 import httpStatus from "http-status";
 import type { JwtPayload } from "jsonwebtoken";
 import jwt from "jsonwebtoken";
 import type { Socket, Server as SocketIOServer } from "socket.io";
-import { string } from "zod";
 
 import { JWT_SECRET_KEY } from "../config";
 import AppError from "../errors/AppError";
-import type { IUser } from "../modules/basic_modules/user/user.interface";
 import { UserModel } from "../modules/basic_modules/user/user.model";
 let io: SocketIOServer;
 declare module "socket.io" {
@@ -43,7 +40,7 @@ export const initSocketIO = async (server: HttpServer): Promise<void> => {
       credentials: true,
     },
   });
-
+  /* eslint-disable @typescript-eslint/no-explicit-any */
   console.log("Socket.IO server initialized!");
   io.use(async (socket: Socket, next: (err?: any) => void) => {
     // console.log(socket.handshake)

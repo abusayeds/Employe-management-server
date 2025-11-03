@@ -1,9 +1,8 @@
 import path from "path";
 
-import { blue, green, magenta, red, yellow, yellowBright } from "colorette";
 import type { NextFunction, Request, Response } from "express";
 import { createLogger, format, transports } from "winston";
-import winston from "winston/lib/winston/config";
+
 import DailyRotateFile from "winston-daily-rotate-file";
 
 export const logger = createLogger({
@@ -37,28 +36,28 @@ export const logger = createLogger({
 export const logHttpRequests = (req: Request, res: Response, next: NextFunction) => {
   const startTime = Date.now();
   res.on("finish", () => {
-    const colorizeByStatusCode = (statusCode: number) => {
-      if (statusCode >= 200 && statusCode < 300) {
-        return green(statusCode.toString()); // Successful responses
-      } else if (statusCode >= 400 && statusCode < 500) {
-        return red(statusCode.toString()); // Client errors
-      } else if (statusCode >= 500) {
-        return yellow(statusCode.toString()); // Server errors
-      }
-      return blue(statusCode.toString()); // Default color
-    };
-    const colorizeByStatusUrl = (method: string) => {
-      if (method === "GET") {
-        return green(method); // Successful responses
-      } else if (method === "POST") {
-        return blue(method); // Client errors
-      } else if (method === "PATCH") {
-        return yellow(method); // Server errors
-      } else if (method === "PUT") {
-        return yellowBright(method); // Server errors
-      }
-      return red(method); // Default color
-    };
+    // const colorizeByStatusCode = (statusCode: number) => {
+    //   if (statusCode >= 200 && statusCode < 300) {
+    //     return green(statusCode.toString()); // Successful responses
+    //   } else if (statusCode >= 400 && statusCode < 500) {
+    //     return red(statusCode.toString()); // Client errors
+    //   } else if (statusCode >= 500) {
+    //     return yellow(statusCode.toString()); // Server errors
+    //   }
+    //   return blue(statusCode.toString()); // Default color
+    // };
+    // const colorizeByStatusUrl = (method: string) => {
+    //   if (method === "GET") {
+    //     return green(method); // Successful responses
+    //   } else if (method === "POST") {
+    //     return blue(method); // Client errors
+    //   } else if (method === "PATCH") {
+    //     return yellow(method); // Server errors
+    //   } else if (method === "PUT") {
+    //     return yellowBright(method); // Server errors
+    //   }
+    //   return red(method); // Default color
+    // };
     //  console.log(req)
 
     // console.log(
@@ -74,7 +73,7 @@ export const logHttpRequests = (req: Request, res: Response, next: NextFunction)
   logger.info(
     `Request  Params : ${JSON.stringify(req.params)} Queries : ${JSON.stringify(req.query)}`,
   );
-  logger.info(`Request User : ${req.user}`);
+  // logger.info(`Request User : ${req?.user}`);
 
   next();
 };

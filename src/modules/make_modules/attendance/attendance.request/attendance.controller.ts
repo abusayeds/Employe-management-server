@@ -12,11 +12,11 @@ import { UserModel } from "../../../basic_modules/user/user.model";
 
 const createAttendanceRequest = catchAsync(async (req: Request, res: Response) => {
   const employee_id = req.user._id;
-  const user = req.user;
+  // const user = req.user;
   const result = await attendanceRequestService.createAttendanceRequestDB(
     employee_id,
     req.body,
-    user,
+    // user,
   );
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
@@ -29,7 +29,6 @@ const createAttendanceRequest = catchAsync(async (req: Request, res: Response) =
 const updateAttendance = catchAsync(async (req: Request, res: Response) => {
   const attendance_id = req.params.attendance_id;
   const params = req.query.action;
-  const reason = req.query.reason || "";
   if (!attendance_id) {
     throw new AppError(httpStatus.BAD_REQUEST, "Attendance Information is required");
   }

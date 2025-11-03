@@ -46,7 +46,6 @@ export const authMiddleware = (...requiredRoles: TRole[]) => {
         return next(new AppError(httpStatus.FORBIDDEN, "You are not authorized."));
       }
       req.user = user; // Now it's typed correctly
-      console.log("issue");
       // console.log("user", user);
       next();
     } catch (err) {

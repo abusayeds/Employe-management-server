@@ -8,12 +8,11 @@ import { UserModel } from "../../basic_modules/user/user.model";
 export const getEmployAllConversation = async (req: Request, res: Response) => {
   try {
     const employee_id = req.user._id;
-    const search = (req.query.search as string) || "";
+    const search = (req.query.searchTerm as string) || "";
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 10;
     const user = req.user;
     const userRole = user.role;
-    // console.log)
     let result;
     const getEmployee = await UserModel.findOne({ _id: employee_id });
     if (userRole === role.company_owner) {
@@ -43,12 +42,13 @@ export const getEmployAllConversation = async (req: Request, res: Response) => {
     //   message: "Conversations retrieved successfully",
     //   data: result,
     // });
+
     return res.status(200).json({
       statusCode: 200,
       success: true,
       message: "Conversations retrieved successfully",
       data: result.conversations,
-      paginanation: result.pagination,
+      pagination: result.pagination,
     });
   } catch (error) {
     return sendResponse(res, {

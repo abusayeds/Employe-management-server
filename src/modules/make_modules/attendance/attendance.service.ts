@@ -587,7 +587,10 @@ async function attendanceCharts({
   dateRange: number;
   branchId?: Types.ObjectId | string;
 }) {
-  const dbQuery: any = {};
+  const dbQuery: {
+    company_id?: Types.ObjectId;
+    branch_id?: Types.ObjectId;
+  } = {};
   if (companyId) {
     dbQuery.company_id = new Types.ObjectId(companyId);
   } else {

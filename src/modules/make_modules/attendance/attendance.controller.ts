@@ -78,13 +78,9 @@ export const getTodaysAttendance = catchAsync(async (req: Request, res: Response
 
   const {
     currentDate,
-    currentDay,
-    shiftName,
     company_id,
     branch_id,
     user_id,
-    currentTime,
-    employeeWorkshift,
   } = timeInfo(req.user.employee as TEmployee);
   const result = (await Attendance.findOne({
     user_id: employee.user_id,

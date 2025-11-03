@@ -3,7 +3,6 @@ import { AnnouncementModel } from "./announcement.model";
 import queryBuilder from "../../../builder/queryBuilder";
 import { role } from "../../../utils/role";
 import type { IUser } from "../../basic_modules/user/user.interface";
-import { UserModel } from "../../basic_modules/user/user.model";
 import type { TBranch } from "../branch/branch.interface";
 import type { TEmployee } from "../employee/employee.interface";
 

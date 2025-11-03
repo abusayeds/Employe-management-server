@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+
 import httpStatus from "http-status";
 import type { Types } from "mongoose";
 import mongoose from "mongoose";
@@ -203,11 +203,11 @@ const getCollaboratorSummary = async ({
     "December",
   ];
 
-  const incomeRatio = monthNames.reduce((acc: any, month: any) => {
+  const incomeRatio = monthNames.reduce((acc: Record<string, number>, month: string) => {
     acc[month] = 0;
     return acc;
   }, {});
-
+  /* eslint-disable @typescript-eslint/no-explicit-any */
   monthlyEarnings.forEach((item: any) => {
     const monthName = monthNames[item.month - 1];
     incomeRatio[monthName] = item.totalEarning;

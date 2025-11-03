@@ -3,19 +3,18 @@ import bcrypt from "bcrypt";
 import httpStatus from "http-status";
 import jwt from "jsonwebtoken";
 
-import { sendEmail } from "./sendEmail";
-import { inspectorSearchField } from "./user.constant";
-import type { IUser } from "./user.interface";
-import { OTPModel, UserModel } from "./user.model";
 import queryBuilder from "../../../builder/queryBuilder";
 import { JWT_SECRET_KEY } from "../../../config";
 import AppError from "../../../errors/AppError";
-import { calculatePagination } from "../../../utils/utils";
 import BranchModel from "../../make_modules/branch/branch.model";
 import { CollaboratorModel } from "../../make_modules/collaborator/collaborator.model";
 import { CompanyModel } from "../../make_modules/company/company.model";
 import { EmployeeModel } from "../../make_modules/employee/employee.model";
 import { role } from "./../../../utils/role";
+import { sendEmail } from "./sendEmail";
+import { inspectorSearchField } from "./user.constant";
+import type { IUser } from "./user.interface";
+import { OTPModel, UserModel } from "./user.model";
 
 export const generateToken = (payload: any): string => {
   return jwt.sign(payload, JWT_SECRET_KEY as string, { expiresIn: "30d" });
@@ -272,43 +271,51 @@ const myProfileDB = async (userId: string) => {
   }
 };
 const myInspectorsDB = async (query: Record<string, unknown>, company_id: string) => {
-  console.log("company id in service:", company_id);
-  // const userQuery = new queryBuilder(
-  //   UserModel.find({ role: role.inspector, company_id: company_id })
-  //     .select("-password -is_email_verified")
-  //     .populate("company_id"),
-  //   query,
-  // )
-  //   .search(inspectorSearchField)
-  //   .sort();
-  // const { totalData } = await userQuery.paginate(
-  //   UserModel.find({ role: role.inspector, company_id: company_id, isDeleted: false }).select(
-  //     "-password -is_email_verified",
-  //   ),
-  // );
+  // console.log(query);
+  const userQuery = new queryBuilder(
+    UserModel.find({ role: role.inspector, company_id: company_id, isDeleted: false }).select(
+      "-password -is_email_verified",
+    ),
+    // .populate("company_id"),,
+    query,
+  )
+    .search(inspectorSearchField)
+    .sort();
+  // console.log("usr===========> ", userQuery);
 
-  const totalInspactorData = await UserModel.find({
-    role: role.inspector,
-    company_id: company_id,
-    isDeleted: false,
-  })
-    .skip(((Number(query.page) || 1) - 1) * (Number(query.limit) || 10))
-    .limit(Number(query.limit) || 10)
-    .sort({ createdAt: -1 });
-  const documents = await UserModel.countDocuments({
-    role: role.inspector,
-    company_id: company_id,
-    isDeleted: false,
-  });
+  const { totalData } = await userQuery.paginate(
+    UserModel.find({ role: role.inspector, company_id: company_id, isDeleted: false }).select(
+      "-password -is_email_verified",
+    ),
+  );
+  console.log("totalData", totalData);
   const currentPage = Number(query?.page) || 1;
   const limit = Number(query.limit) || 10;
-  const pagination = calculatePagination({
-    totalData: documents,
+  const totalInspactorData = await userQuery.modelQuery.exec();
+  console.log("total data ", totalInspactorData);
+
+  const pagination = userQuery.calculatePagination({
+    totalData,
     currentPage,
     limit,
   });
+  // const page = Number(query?.page) || 1;
+  // const limit = Number(query?.limit) || 10;
+  // const skip = (page - 1) * limit;
+  //  const totalInspactorData = await UserModel.find({ role: role.inspector, company_id: company_id, isDeleted: false, }).skip(((Number(query.page) || 1) - 1) * (Number(query.limit) || 10))
+  //   .limit(Number(query.limit) || 10)
+  //   .sort({ createdAt: -1 });
+  // const documents = await UserModel.countDocuments({ role: role.inspector, company_id: company_id, isDeleted: false, });
+  // const currentPage = Number(query?.page) || 1;
+  // const limit = Number(query.limit) || 10;
+  // const pagination = calculatePagination({
+  //   totalData: documents,
+  //   currentPage,
+  //   limit,
+  // });
+  // console.log(totalInspactorData);
 
-  return { pagination, totalInspactorData, totalData: documents };
+  return { pagination, totalInspactorData, totalData: totalData };
 };
 
 export const userService = {

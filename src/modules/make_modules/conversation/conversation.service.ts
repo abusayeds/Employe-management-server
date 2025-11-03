@@ -73,7 +73,6 @@ export const getEmployeeConversations = async (
 ) => {
   try {
     const skip = (page - 1) * limit;
-
     const query: {
       company_id?: Types.ObjectId | string;
       participants?: Types.ObjectId | IUser;
@@ -86,14 +85,16 @@ export const getEmployeeConversations = async (
     if (branch_id) {
       query.branch_id = branch_id;
     }
-    console.log(user?.role);
+
+    // If the user is a company owner, restrict the query by the user's company_id
     if (user?.role === role.company_owner && user._id) {
-      console.log("HEre");
       query.company_id = user._id;
     }
-    console.log(query);
+
+    // Count the total number of conversations
     const total = await ConversationModel.countDocuments(query);
 
+    // Fetch the conversations
     const conversations = await ConversationModel.find(query)
       .populate<{ participants: IUser[] }>({
         path: "participants",
@@ -105,6 +106,7 @@ export const getEmployeeConversations = async (
       .limit(limit)
       .lean<TConversation[]>();
 
+    // Filter the conversations and process them
     const filteredConversations = conversations
       .map((conv) => {
         const otherUser = conv.participants.find(
@@ -129,25 +131,28 @@ export const getEmployeeConversations = async (
         if (!conv.chatWith) {
           throw new AppError(400, "chat with not present");
         }
-        // if (!typeofconv.chatWith.name) {
-        //   throw new AppError(400, "chat with not present");
-        // }
+
         const chatWith = conv.chatWith;
         if (!chatWith) {
           throw new AppError(400, "chat with not present");
         }
-        return chatWith.name.includes(search.toLowerCase());
+
+        return chatWith.name.toUpperCase().includes(search.toUpperCase());
       });
+
+    // Pagination calculation
+    const totalPage = Math.ceil(total / limit);
+    const nextPage = page < totalPage ? page + 1 : null;
+    const prevPage = page > 1 ? page - 1 : null;
 
     return {
       conversations: filteredConversations,
       pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-        hasNextPage: page * limit < total,
-        hasPrevPage: page > 1,
+        totalData: filteredConversations.length,
+        currentPage: page,
+        totalPage,
+        nextPage,
+        prevPage,
       },
     };
   } catch (error) {

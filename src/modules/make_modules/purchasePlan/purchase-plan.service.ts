@@ -17,7 +17,6 @@ import { addWithdrawToDb } from "../withdraw/withdraw.service";
 
 const purchasePlanDB = async (payload: TPurchasePlan) => {
   const session = await mongoose.startSession();
-  console.log("sdsdgdfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
   try {
     await session.withTransaction(async () => {
       const findUser: IUser | null = await UserModel.findById(payload.company_id)
@@ -47,7 +46,6 @@ const purchasePlanDB = async (payload: TPurchasePlan) => {
       }
 
       const getCompany = await CompanyModel.findOne({ user_id: payload.company_id });
-      console.log("dfasdfgfdsgppppppppppppppppppppppppppppppppppppp", getCompany);
       const companyCommission = (payload.price * company.commission_range) / 100;
       const adminEarnings = payload.price - companyCommission;
       // Check if the admin exists and is a super_admin

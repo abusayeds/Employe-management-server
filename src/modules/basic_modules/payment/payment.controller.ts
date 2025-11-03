@@ -9,7 +9,6 @@ import type { TPurchasePlan } from "../../make_modules/purchasePlan/purchase-pla
 import { purchasePlanService } from "../../make_modules/purchasePlan/purchase-plan.service";
 export const stripe = new Stripe(STRIPE_SECRET_KEY as string);
 const paymentCheckoutSession = async (payload: TPurchasePlan) => {
-  console.log("fdsfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggg", payload);
   const session = await stripe.checkout.sessions.create({
     payment_method_types: ["card"],
     line_items: [

@@ -1,12 +1,11 @@
 import type { Request, Response } from "express";
-import io from "socket.io";
+
 
 import { MessageModel } from "./message.model";
 import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
 import { getSocketIO, getUserInfoFromSocket } from "../../../utils/socket";
-import { UserModel } from "../../basic_modules/user/user.model";
 import { ConversationModel } from "../conversation/conversation.model";
 export const sendMessage = catchAsync(async (req: Request, res: Response) => {
   const { conversation_id } = req.params;
@@ -18,15 +17,15 @@ export const sendMessage = catchAsync(async (req: Request, res: Response) => {
   // Build attachment object
   const attachment = file
     ? {
-        url: `images/${file.filename}`,
-        type: file.mimetype.startsWith("image")
-          ? "image"
-          : file.mimetype.startsWith("video")
-            ? "video"
-            : "file",
-        name: file.originalname,
-        size: file.size,
-      }
+      url: `images/${file.filename}`,
+      type: file.mimetype.startsWith("image")
+        ? "image"
+        : file.mimetype.startsWith("video")
+          ? "video"
+          : "file",
+      name: file.originalname,
+      size: file.size,
+    }
     : null;
   const conversation = await ConversationModel.findById(conversation_id);
   if (!conversation) {
@@ -99,13 +98,13 @@ export const sendMessage = catchAsync(async (req: Request, res: Response) => {
 // };
 export const getMyMessage = async (req: Request, res: Response) => {
   try {
-    const sender_id = req.user.id;
-    const { conversation_id } = req.params;
 
-    // Pagination setup
+    const { conversation_id } = req.params;
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 10;
     const skip = (page - 1) * limit;
+
+    // Fetch the messages for the given conversation
     const getMessages = await MessageModel.find({ conversation_id })
       .sort({ createdAt: -1 })
       .skip(skip)
@@ -115,41 +114,13 @@ export const getMyMessage = async (req: Request, res: Response) => {
       }>("sender_id", "name email image")
       .lean();
 
+    // Get the total number of messages in the conversation
     const totalMessages = await MessageModel.countDocuments({ conversation_id });
 
-    // const conversation = await ConversationModel.findById(conversation_id).populate(
-    //   "participants",
-    //   "_id",
-    // );
-
-    // const otherParticipantId = conversation?.participants.find(
-    //   (p) => p._id.toString() !== sender_id,
-    // );
-
-    // let otherParticipant = null;
-    // if (otherParticipantId) {
-    //   otherParticipant = await UserModel.findById(otherParticipantId._id).select(
-    //     "name email image",
-    //   );
-    // }
-
-    // return sendResponse(res, {
-    //   statusCode: 200,
-    //   success: true,
-    //   message: "Messages retrieved successfully",
-    //   data: {
-    //     otherParticipant, // fully populated user info
-    //     messages: getMessages,
-    //     pagination: {
-    //       total: totalMessages,
-    //       page,
-    //       limit,
-    //       totalPages: Math.ceil(totalMessages / limit),
-    //       hasNextPage: page * limit < totalMessages,
-    //       hasPrevPage: page > 1,
-    //     },
-    //   },
-    // });
+    // Calculate pagination data
+    const totalPages = Math.ceil(totalMessages / limit);
+    const hasNextPage = page * limit < totalMessages;
+    const hasPrevPage = page > 1;
 
     return res.status(200).json({
       statusCode: 200,
@@ -158,19 +129,18 @@ export const getMyMessage = async (req: Request, res: Response) => {
       data: getMessages,
 
       pagination: {
-        total: totalMessages,
-        page,
-        limit,
-        totalPages: Math.ceil(totalMessages / limit),
-        hasNextPage: page * limit < totalMessages,
-        hasPrevPage: page > 1,
+        totalData: totalMessages,
+        currentPage: page,
+        totalPage: totalPages,
+        nextPage: hasNextPage ? page + 1 : null,
+        prevPage: hasPrevPage ? page - 1 : null,
       },
     });
   } catch (error) {
     return sendResponse(res, {
       statusCode: 500,
       success: false,
-      message: "something went wrong",
+      message: "Something went wrong",
       data: null,
     });
   }

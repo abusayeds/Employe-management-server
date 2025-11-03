@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Types } from "mongoose";
+
 
 import type { TNotification } from "./notification.interface";
 import { NotificationModel } from "./notification.model";
@@ -42,8 +42,6 @@ const createNotificationDB = async (payload: TNotification) => {
   }
 };
 const getNotificationsFromDB = async ({
-  company_id,
-  branch_id,
   user_id,
   userRole,
   page = 1,

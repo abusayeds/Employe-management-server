@@ -2,7 +2,6 @@
 /* eslint-disable no-console */
 import moment from "moment";
 import mongoose, { Types } from "mongoose";
-import { string } from "zod";
 
 import { employeeSearchField } from "./employee.constant";
 import { type TEmployee } from "./employee.interface";

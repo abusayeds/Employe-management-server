@@ -230,7 +230,6 @@ const myProfile = catchAsync(async (req: Request, res: Response) => {
 });
 
 const myInspectors = catchAsync(async (req: any, res: Response) => {
-  console.log("Inspector");
   let company_id = req.user._id;
   let results;
   if (req.params.companyId) {
@@ -249,11 +248,10 @@ const myInspectors = catchAsync(async (req: any, res: Response) => {
     company: item.company_id,
     createdAt: item.createdAt,
   }));
-  console.log("ins");
+
   res.status(200).json({
     statusCode: httpStatus.OK,
     success: true,
-
     message: "Inspectors list retrieved successfully",
     pagination: results.pagination,
     data: result,

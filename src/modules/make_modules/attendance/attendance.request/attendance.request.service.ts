@@ -17,7 +17,7 @@ const { ObjectId } = Types;
 const createAttendanceRequestDB = async (
   employee_id: Types.ObjectId,
   payload: TAttendanceRequest,
-  user?: IUser,
+
 ) => {
   const attendenceReq: TAttendance | null = await Attendance.findOne({
     _id: payload.attendance_id,
@@ -174,7 +174,6 @@ const acceptAttendanceRequest = async (requestId: string) => {
   }
 
   // Step 4️⃣: Determine shift behavior
-  const employeeType = employee.employee_type; // "split" | "intensive" | "free"
   const attendanceType = request.type; // e.g., "present", "absent", etc.
   const remarks = request.remarks || "";
   const employeeInformation = employee.employee as TEmployee;
@@ -252,37 +251,7 @@ const rejectAttendanceRequest = async (requestId: string, reason?: string) => {
   };
 };
 
-const getAttendanceRequestById = async (requestId: string) => {
-  if (!Types.ObjectId.isValid(requestId)) {
-    throw new Error("Invalid attendance request ID");
-  }
 
-  // ✅ Step 1: Fetch the attendance request
-  const request = await AttendanceRequestModel.findById(requestId)
-    .populate("company_id", "name email") // populate company info
-    .populate("branch_id", "name") // optional: branch name
-    .populate("employee_id", "name email employee_type") // employee info
-    .lean();
-
-  if (!request) {
-    throw new Error("Attendance request not found");
-  }
-
-  // ✅ Step 2: Fetch the related attendance record
-  const attendance = await Attendance.findById(request.attendance_id)
-    .populate("user_id", "name email")
-    .lean();
-
-  if (!attendance) {
-    throw new Error("Associated attendance record not found");
-  }
-
-  // ✅ Step 3: Combine and return both
-  return {
-    request,
-    attendance,
-  };
-};
 
 const getAttendanceRequestByAttendanceId = async (attendanceId: string, employee: any) => {
   if (!Types.ObjectId.isValid(attendanceId)) {
