@@ -12,8 +12,8 @@ export const sendMessage = catchAsync(async (req: Request, res: Response) => {
   const sender_id = req.user.id;
   const user = req.user;
   const { message } = req.body;
-  const file = req.file;
 
+  const file = req.file;
   // Build attachment object
   const attachment = file
     ? {

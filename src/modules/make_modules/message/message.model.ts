@@ -4,14 +4,14 @@ import type { IMessage } from "./message.interface";
 
 const AttachmentSchema = new Schema(
   {
-    url: { type: String, required: true }, // file URL (e.g., S3, Cloudinary)
+    url: { type: String, required: true },
     type: {
       type: String,
       enum: ["image", "video", "audio", "file"],
       required: true,
     },
-    name: { type: String }, // original file name
-    size: { type: Number }, // optional: file size in bytes
+    name: { type: String },
+    size: { type: Number },
   },
   { _id: false }, // no separate ID for attachment
 );

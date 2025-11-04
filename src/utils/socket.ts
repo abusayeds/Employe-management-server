@@ -90,14 +90,13 @@ export const initSocketIO = async (server: HttpServer): Promise<void> => {
     const token = socket.handshake.query.token as string;
     const decoded = jwt.verify(token, JWT_SECRET_KEY as string) as JwtPayload;
     console.log("Socket just connected:", decoded?.user);
-
     // Listen for messages from the client
     socket.on("clientMessage", (message: string) => {
       console.log("Message received from client:", message);
       // Optionally, send a response back to the client
       socket.emit("serverMessage", `Server received: ${message}`);
     });
-    console.log(connectedUsers);
+    // console.log(connectedUsers);
 
     socket.on("disconnect", () => {
       console.log(socket.id, "just disconnected");
