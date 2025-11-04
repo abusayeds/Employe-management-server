@@ -16,6 +16,8 @@ import type { TWithdraw } from "../withdraw/withdraw.interface";
 import { addWithdrawToDb } from "../withdraw/withdraw.service";
 
 const purchasePlanDB = async (payload: TPurchasePlan) => {
+  console.log("check purchase plan payload", payload);
+
   const session = await mongoose.startSession();
   try {
     await session.withTransaction(async () => {
@@ -74,7 +76,6 @@ const purchasePlanDB = async (payload: TPurchasePlan) => {
               amount: adminEarnings,
               company_id: getCompany?._id, //payload.company_id,
               user_id: getCompany?.user_id,
-
               companyName: company.name,
               payment_status: "pending",
               transactionId: payload.transactionId,
@@ -113,7 +114,6 @@ const purchasePlanDB = async (payload: TPurchasePlan) => {
         };
 
         await addToWallet(walletPayload);
-
         await addWithdrawToDb(withdrawPayload);
       }
     });

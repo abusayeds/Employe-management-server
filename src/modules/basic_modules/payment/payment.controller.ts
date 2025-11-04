@@ -7,8 +7,10 @@ import { STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET } from "../../../config";
 import AppError from "../../../errors/AppError";
 import type { TPurchasePlan } from "../../make_modules/purchasePlan/purchase-plan.interface";
 import { purchasePlanService } from "../../make_modules/purchasePlan/purchase-plan.service";
+import httpStatus from "http-status";
 export const stripe = new Stripe(STRIPE_SECRET_KEY as string);
 const paymentCheckoutSession = async (payload: TPurchasePlan) => {
+
   const session = await stripe.checkout.sessions.create({
     payment_method_types: ["card"],
     line_items: [
@@ -21,7 +23,7 @@ const paymentCheckoutSession = async (payload: TPurchasePlan) => {
         quantity: 1,
       },
     ],
-    mode: "payment", // ✅ Required
+    mode: "payment", // 
     success_url: payload.successUrl,
     cancel_url: payload.cancelUrl,
     metadata: {
@@ -33,36 +35,29 @@ const paymentCheckoutSession = async (payload: TPurchasePlan) => {
 
 const webhook = async (req: Request, res: Response) => {
   const sig = req.headers["stripe-signature"] as string;
-  const webhookSecret = STRIPE_WEBHOOK_SECRET as string;
-  const event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
-  const session: any = event.data.object;
-
   try {
-    // const event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
-    // const session: any = event.data.object;
-
+    const webhookSecret = STRIPE_WEBHOOK_SECRET as string;
+    if (!webhookSecret) {
+      throw new AppError(httpStatus.BAD_REQUEST, " Webhook Secret Key Missing!");
+    }
+    const event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
+    const session: any = event.data.object;
+    console.log("web hook event type  =>>>>>  ", event.type);
+    console.log("metadata =>>>>  ", session.metadata.planData);
     if (event.type === "checkout.session.completed") {
       const planData = JSON.parse(session.metadata.planData);
-
-      // console.log(".............................", transactionId);
       planData.transactionId = session.payment_intent;
-
-      // console.log("notun data", session);
       if (planData) {
-        try {
-          await purchasePlanService.purchasePlanDB(planData);
-        } catch (err: any) {
-          throw new AppError(500, `Error processing purchase plan: ${err.message}`);
-        }
+        await purchasePlanService.purchasePlanDB(planData);
       } else {
         throw new AppError(400, "Missing plan data in session metadata");
       }
     } else {
       throw new AppError(400, "Unsupported event type");
     }
-
     res.json({ received: true });
   } catch (err: any) {
+    console.log(`⚠️  Webhook error: ${err.message}`);
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 };

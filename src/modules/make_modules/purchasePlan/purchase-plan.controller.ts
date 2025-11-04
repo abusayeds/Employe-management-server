@@ -2,17 +2,17 @@ import type { Request, Response } from "express";
 import httpStatus from "http-status";
 import { Types } from "mongoose";
 
-import type { TPurchasePlan } from "./purchase-plan.interface";
 import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
 import { paymentController } from "../../basic_modules/payment/payment.controller";
-import { SubscriptionNames } from "../../basic_modules/subscription/subscription.interface";
 import type { TSubscription } from "../../basic_modules/subscription/subscription.interface";
+import { SubscriptionNames } from "../../basic_modules/subscription/subscription.interface";
 import SubscriptionModel from "../../basic_modules/subscription/subscription.model";
 import { CompanyModel } from "../company/company.model";
 import type { TTransaction } from "../transaction/transaction.interface";
 import { TransactionModel } from "../transaction/transaction.model";
+import type { TPurchasePlan } from "./purchase-plan.interface";
 
 export const validMonths = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -51,18 +51,18 @@ const purchasePlan = catchAsync(async (req: Request, res: Response) => {
   const totalMonthPrice = Number(findSubs.price * totalMonth);
   console.log("Total Month Price:", totalMonthPrice);
   const totalAmount = Number(extraBranchPrice + extraEmployeePrice + totalMonthPrice);
-  const stripeCharge = Number((totalAmount * 2.9) / 100 + 0.3);
-  // console.log("stripe charge", stripeCharge);
-  const totalPayableAmount = Number(totalAmount + stripeCharge);
+  // const stripeCharge = Number((totalAmount * 2.9) / 100 + 0.3);
+  // // console.log("stripe charge", stripeCharge);
+  // const totalPayableAmount = Number(totalAmount + stripeCharge);
+  console.log(totalAmount);
 
-
-  // if (totalAmount !== req.body.totalPrice) {
-  //     throw new AppError(httpStatus.BAD_REQUEST, "please provide valid total amount")
-  // }
+  if (totalAmount !== req.body.totalPrice) {
+    throw new AppError(httpStatus.BAD_REQUEST, "please provide valid total amount")
+  }
   const purchasePlanData: TPurchasePlan = {
     company_id: company_id,
     name: findSubs.name,
-    price: Math.ceil(totalPayableAmount),
+    price: Math.ceil(totalAmount),
     duration: totalMonth * 30,
     employee_limit: totalEmployee,
     isCheckInAvailable: findSubs.isCheckInAvailable,

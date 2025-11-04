@@ -3,12 +3,13 @@ import express from "express";
 import { branchController } from "./branch.controller";
 import { authMiddleware } from "../../../middlewares/auth";
 import { role } from "../../../utils/role";
+import { subscriptionBenefit, subscriptionBenefitCheck } from "../../../middlewares/subscrption.validation";
 
 const router = express.Router();
 router.post(
   "/create-branch",
   authMiddleware(role.company_owner),
-  // (req, res, next) => subscriptionBenefitCheck(req, subscriptionBenefit.creating_branch, next),
+  (req, res, next) => subscriptionBenefitCheck(req, subscriptionBenefit.creating_branch, next),
   branchController.createBranch,
 );
 router.get("/my-branch", authMiddleware(role.company_owner), branchController.myBranches);
