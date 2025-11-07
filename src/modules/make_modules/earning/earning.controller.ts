@@ -37,7 +37,6 @@ const getCollaboratorEarningHistory = catchAsync(async (req: any, res) => {
 const getCollaboratorTransaction = async (req: Request, res: Response) => {
   const user = req.user;
   const user_id = user.id;
-
   const getCollaborator = await CollaboratorModel.findOne({ user_id });
   console.log(getCollaborator);
   const getHistory = await EarningModel.aggregate([

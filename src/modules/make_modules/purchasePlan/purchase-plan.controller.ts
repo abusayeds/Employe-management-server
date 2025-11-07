@@ -29,12 +29,7 @@ const purchasePlan = catchAsync(async (req: Request, res: Response) => {
       throw new AppError(httpStatus.BAD_REQUEST, "Extra branch not applicable for this plan");
     }
   }
-  if (extraMonth && !validMonths.includes(extraMonth)) {
-    throw new AppError(
-      httpStatus.BAD_REQUEST,
-      "Invalid month value. Please select a valid month (30, 60, 90, 120, 150, 180, ..., 360).",
-    );
-  }
+
   if (!findSubs) {
     throw new AppError(httpStatus.NOT_FOUND, "Subscription plan not found");
   }
@@ -46,7 +41,10 @@ const purchasePlan = catchAsync(async (req: Request, res: Response) => {
   const extraEmployeePrice = Number((findSubs.per_employee_price || 0) * (extraEmployee || 0));
   console.log("Extra Employee Price:", extraEmployeePrice);
   // if(extr)
-  const totalMonth = Number(extraMonth / 30 + findSubs.duration / 30);
+  console.log("min subscription duration =>>>", findSubs.duration);
+  console.log("extraMonth duration =>>>", extraMonth);
+
+  const totalMonth = Number(extraMonth / 30);
   console.log("Total Month:", totalMonth);
   const totalMonthPrice = Number(findSubs.price * totalMonth);
   console.log("Total Month Price:", totalMonthPrice);
