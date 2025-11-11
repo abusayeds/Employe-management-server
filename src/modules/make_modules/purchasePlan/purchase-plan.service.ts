@@ -12,11 +12,10 @@ import type { TCompany } from "../company/company.inteface";
 import { CompanyModel } from "../company/company.model";
 import { EarningModel } from "../earning/earning.model";
 import { addToWallet } from "../wallet/wallet.service";
-import type { TWithdraw } from "../withdraw/withdraw.interface";
-import { addWithdrawToDb } from "../withdraw/withdraw.service";
+
 
 const purchasePlanDB = async (payload: TPurchasePlan) => {
-  console.log("check purchase plan payload", payload);
+
 
   const session = await mongoose.startSession();
   try {
@@ -58,7 +57,7 @@ const purchasePlanDB = async (payload: TPurchasePlan) => {
               role: role.super_admin,
               purchasePlan_id: createPlan?._id,
               amount: payload.price,
-              company_id: getCompany?._id, //payload.company_id,
+              company_id: getCompany?._id,
               user_id: getCompany?.user_id,
               companyName: company.name,
               payment_status: "pending",
@@ -68,7 +67,7 @@ const purchasePlanDB = async (payload: TPurchasePlan) => {
           { session, ordered: true },
         );
       } else {
-        const earning = await EarningModel.create(
+        await EarningModel.create(
           [
             {
               role: role.super_admin,
@@ -101,20 +100,10 @@ const purchasePlanDB = async (payload: TPurchasePlan) => {
           userId: company.collaborator_id as Types.ObjectId,
           balance: companyCommission,
         };
-        console.log("swttetcandy", earning);
-        const withdrawPayload: TWithdraw = {
-          collaborator_id: company.collaborator_id as Types.ObjectId,
-          earning_id: earning[1]._id as unknown as Types.ObjectId,
-          company_id: payload.company_id,
-          amount: companyCommission,
-          method: "paypal",
-          accountInfo: "123456",
-          status: "pending",
-          transactionId: "123456",
-        };
+
 
         await addToWallet(walletPayload);
-        await addWithdrawToDb(withdrawPayload);
+        // await addWithdrawToDb(withdrawPayload);
       }
     });
   } catch (error) {

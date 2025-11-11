@@ -10,6 +10,7 @@ import BranchModel from "../../make_modules/branch/branch.model";
 import { CollaboratorModel } from "../../make_modules/collaborator/collaborator.model";
 import { CompanyModel } from "../../make_modules/company/company.model";
 import { EmployeeModel } from "../../make_modules/employee/employee.model";
+import { QuoteModel } from "../../make_modules/quotes/quotes.model";
 import { role } from "./../../../utils/role";
 import { sendEmail } from "./sendEmail";
 import { inspectorSearchField } from "./user.constant";
@@ -248,12 +249,21 @@ const myProfileDB = async (userId: string) => {
   }
   // console.log(user)
   const { employee, collaborator, company, branch, ...userWithoutCandidateInfo } = user.toObject();
+  const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const currentDay = daysOfWeek[new Date().getDay()];
+
+  const quote = await QuoteModel.findOne({ day: currentDay, diseble: false });
+
+  if (!quote) {
+    throw new Error("No active quote found for today.");
+  }
   const flattenedUser = {
     ...userWithoutCandidateInfo,
     ...employee,
     ...collaborator,
     ...company,
     ...branch,
+    quote
   };
 
   console.log(flattenedUser);
@@ -283,16 +293,15 @@ const myInspectorsDB = async (query: Record<string, unknown>, company_id: string
     .sort();
   // console.log("usr===========> ", userQuery);
 
-  const { totalData } = await userQuery.paginate(
-    UserModel.find({ role: role.inspector, company_id: company_id, isDeleted: false }).select(
-      "-password -is_email_verified",
-    ),
+  const { totalData } = await userQuery.paginate(UserModel.find({ role: role.inspector, company_id: company_id, isDeleted: false }).select(
+    "-password -is_email_verified",
+  ),
   );
-  console.log("totalData", totalData);
+
   const currentPage = Number(query?.page) || 1;
   const limit = Number(query.limit) || 10;
   const totalInspactorData = await userQuery.modelQuery.exec();
-  console.log("total data ", totalInspactorData);
+
 
   const pagination = userQuery.calculatePagination({
     totalData,

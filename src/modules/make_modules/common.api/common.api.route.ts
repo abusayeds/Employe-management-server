@@ -28,12 +28,12 @@ router.get(
 );
 router.get(
   "/company-details/:company_id",
-  authMiddleware(role.super_admin, role.collaborator),
+  authMiddleware(role.super_admin, role.collaborator, role.inspector),
   commonController.companyDetails,
 );
 router.get(
   "/branch-details/:branch_id",
-  authMiddleware(role.super_admin, role.collaborator, role.company_owner),
+  authMiddleware(role.super_admin, role.collaborator, role.company_owner, role.inspector),
   commonController.branchDetails,
 );
 export const commonRoutes = router;

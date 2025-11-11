@@ -122,6 +122,7 @@ const branchStats = async (userId: string, dateRange: number, user?: IUser) => {
     },
   };
 };
+
 const updateBranch = catchAsync(async (req: any, res) => {
   const { branch_id } = req.params;
   const user = await checkUserExists(branch_id);

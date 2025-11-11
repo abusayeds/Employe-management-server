@@ -123,9 +123,10 @@ const myEmployeesDB = async (query: Record<string, unknown>, company_id: string)
       designation: emp?.designation,
       work_shift: emp?.work_shift,
       address: emp?.address,
+      createdAt: emp?.createdAt,
     };
   });
-  console.log(emplyee);
+
   return { pagination, employees: emplyee, totalEmployees };
 };
 

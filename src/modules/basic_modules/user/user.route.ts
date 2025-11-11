@@ -8,7 +8,7 @@ import { role } from "../../../utils/role";
 const router = express.Router();
 
 router.get("/my-inspectors", authMiddleware(role.company_owner), userController.myInspectors);
-router.get("/inspectors/:companyId", authMiddleware(role.super_admin), userController.myInspectors);
+router.get("/inspectors/:companyId", authMiddleware(role.super_admin, role.collaborator, role.inspector), userController.myInspectors);
 router.put(
   "/change-password",
   authMiddleware(

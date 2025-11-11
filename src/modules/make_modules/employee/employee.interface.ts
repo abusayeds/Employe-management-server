@@ -46,6 +46,7 @@ export type TEmployee = {
   is_active: boolean;
   joined_at: Date;
   isDeleted?: boolean;
+  createdAt?: string
 };
 
 export enum Month {

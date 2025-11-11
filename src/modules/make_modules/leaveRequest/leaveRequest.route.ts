@@ -22,7 +22,7 @@ router.post(
 );
 router.get(
   "/whos-on-leave",
-  authMiddleware(role.company_owner, role.branch),
+  authMiddleware(role.company_owner, role.branch, role.inspector),
   leavesRequestController.whosOnLeave,
 );
 

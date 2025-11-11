@@ -19,8 +19,16 @@ const getAllQuotes = async () => {
   return quotes;
 };
 
-const getSingleQuote = async (id: string) => {
-  const quote = await QuoteModel.findById(id);
+const getSingleQuote = async () => {
+  const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const currentDay = daysOfWeek[new Date().getDay()];
+
+  const quote = await QuoteModel.findOne({ day: currentDay, diseble: false });
+
+  if (!quote) {
+    throw new Error("No active quote found for today.");
+  }
+
   return quote;
 };
 

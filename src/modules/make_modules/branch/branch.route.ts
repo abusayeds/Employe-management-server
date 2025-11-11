@@ -15,7 +15,7 @@ router.post(
 router.get("/my-branch", authMiddleware(role.company_owner), branchController.myBranches);
 router.get(
   "/:id",
-  authMiddleware(role.super_admin, role.company_owner),
+  authMiddleware(role.super_admin, role.company_owner, role.collaborator, role.inspector),
   branchController.myBranches,
 );
 router.put(

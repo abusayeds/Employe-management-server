@@ -45,7 +45,7 @@ const UserSchema = new Schema<IUser>(
 
     company_id: {
       type: Schema.Types.ObjectId,
-      ref: "CompanyModel",
+      ref: "User",
       required: false,
     },
     collaborator: { type: Schema.Types.ObjectId, ref: "Collaborator" },

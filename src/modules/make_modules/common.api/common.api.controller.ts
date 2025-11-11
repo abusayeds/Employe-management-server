@@ -1,3 +1,4 @@
+import { role } from './../../../utils/role';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import type { Request, Response } from "express";
@@ -18,14 +19,14 @@ const dashboard = catchAsync(async (req: Request, res: Response) => {
   const year = Number(req.query.year) || Number(new Date().getFullYear()) + 1;
   const dateRange = Number(req.query.range) || 30;
   if (req.user.role === "collaborator" && req.user._id) {
-    result = await CollaboratorService.getCollaboratorSummary({
-      collaborator_id: req.user._id?.toString(),
-      year,
-    });
+    result = await CollaboratorService.getCollaboratorSummary({ collaborator_id: req.user._id?.toString(), year, });
   } else if (req.user.role === "company_owner" && req.user._id) {
     // result = await CollaboratorService.getCollaboratorSummary({
     result = await companyController.dashboardCompany(req.user._id.toString(), dateRange);
-  } else if (req.user.role === "branch" && req.user._id) {
+  } else if (req.user.role === role.inspector && req.user._id) {
+    result = await companyController.inspectorDashboard(req.user._id.toString(),);
+  }
+  else if (req.user.role === "branch" && req.user._id) {
     result = await branchController.branchStats(req.user._id.toString(), dateRange, req.user);
   } else {
     result = await superAdminService.superAdminDashboardDB(year);
@@ -74,7 +75,6 @@ const branchDetails = catchAsync(async (req, res) => {
 
 export const commonController = {
   dashboard,
-
   companyList,
   companyDetails,
   branchDetails,

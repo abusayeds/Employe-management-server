@@ -67,7 +67,7 @@ const getNotificationsFromDB = async ({
 
   query.target_id = user_id;
   query.notify_to = userRole;
-  console.log(query);
+
   // ✅ Pagination calculation
   const skip = (page - 1) * limit;
   // ✅ Fetch notifications

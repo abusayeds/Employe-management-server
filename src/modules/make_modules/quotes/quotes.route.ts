@@ -16,8 +16,7 @@ router.get(
   quotesController.getAllQuotes,
 );
 router.get(
-  "/single/:id",
-  authMiddleware(role.super_admin, role.company_owner, role.employee),
+  "/single", authMiddleware(role.super_admin, role.company_owner, role.employee),
   quotesController.getSingleQuote,
 );
 router.put(

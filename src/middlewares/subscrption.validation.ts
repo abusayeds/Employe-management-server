@@ -23,7 +23,7 @@ export type TSubscriptionBenefit = keyof typeof subscriptionBenefit;
 
 const palnExistOrValidCheck = (companySubscription: TPurchasePlan | null, next: NextFunction) => {
   try {
-    console.log(companySubscription);
+
     logger.info(`subscription for ${companySubscription}`);
     if (companySubscription && companySubscription.expiredDate) {
       const currentDate = new Date();
@@ -31,7 +31,7 @@ const palnExistOrValidCheck = (companySubscription: TPurchasePlan | null, next: 
       if (currentDate > expirationDate) {
         throw new AppError(httpStatus.FORBIDDEN, "Your subscription has expired. Please renew it.");
       } else {
-        console.log("Subscription is still valid.");
+        logger.info("Subscription is still valid.");
       }
     } else {
       throw new AppError(

@@ -27,8 +27,7 @@ const getAllQuotes = catchAsync(async (req, res) => {
 });
 
 const getSingleQuote = catchAsync(async (req, res) => {
-  const { id } = req.params;
-  const result = await quotesService.getSingleQuote(id);
+  const result = await quotesService.getSingleQuote();
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,

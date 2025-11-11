@@ -23,7 +23,7 @@ const paymentCheckoutSession = async (payload: TPurchasePlan) => {
         quantity: 1,
       },
     ],
-    mode: "payment", // 
+    mode: "payment",
     success_url: payload.successUrl,
     cancel_url: payload.cancelUrl,
     metadata: {

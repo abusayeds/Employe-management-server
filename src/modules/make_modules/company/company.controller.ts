@@ -1,9 +1,8 @@
+import { TCompany } from './company.inteface';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Request, Response } from "express";
 import httpStatus from "http-status";
 import moment from "moment";
-
-import type { TCompany } from "./company.inteface";
 import { companyService } from "./company.service";
 import AppError from "../../../errors/AppError";
 import catchAsync from "../../../utils/catchAsync";
@@ -105,6 +104,27 @@ const dashboardCompany = async (userId: string, dateRange: number) => {
       totalPresent,
       totalAbsent,
       charts: Object.fromEntries(dashboardOverview),
+    },
+  };
+};
+const inspectorDashboard = async (userId: string,) => {
+  const myData = await UserModel.findById(userId)
+    .populate({
+      path: "company_id",
+      populate: {
+        path: "company",
+        select: "address"
+      }
+    }) as IUser;
+  const company = myData.company_id as TCompany as any
+  const address = company?.company.address || ""
+  const totalEmployee = await EmployeeModel.find({ role: "employee", company_id: myData.company_id, }).countDocuments();
+  return {
+    message: "Inspector statistic retrieved successfully",
+    data: {
+      totalEmployee,
+      companyAddress: address,
+      companyInfo: myData.company_id
     },
   };
 };
@@ -210,4 +230,5 @@ export const companyController = {
   updateCheckInAvailabilityController,
   updateQuoteEnableDisableController,
   inspectorOverview,
+  inspectorDashboard
 };

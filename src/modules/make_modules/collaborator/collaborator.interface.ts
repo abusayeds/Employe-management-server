@@ -9,4 +9,5 @@ export type TCollaborator = {
   total_withdraw_amount: number;
   isDeleted?: boolean;
   created_by: string;
+  accountInfo: string;
 };

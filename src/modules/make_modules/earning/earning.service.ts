@@ -16,13 +16,15 @@ const getEarningHistoryDB = async (
   const limit = Number(query.limit) || 10;
 
   if (creator_role === role.super_admin) {
-    const earningQuery = new queryBuilder(EarningModel.find({ role: creator_role }), query)
+    const earningQuery = new queryBuilder(EarningModel.find({ role: creator_role }).populate([
+      { path: "company_id", populate: { path: "user_id", select: "email" } },
+      "collaborator_id",
+      "purchasePlan_id"
+    ]), query)
       .search(earningSearchField)
-      .populate(["company_id", "collaborator_id", "purchasePlan_id"])
       .sort() as any;
 
     const { totalData } = await earningQuery.paginate(EarningModel.find({ role: creator_role }));
-
     const allEarning = await earningQuery.modelQuery.exec();
     const pagination = earningQuery.calculatePagination({
       totalData,
@@ -99,6 +101,7 @@ export const getCollaboratorEarningHistoryDB = async (
       totalData = result.totalData;
 
       allEarning = await earningQuery.modelQuery.exec();
+
 
       pagination = earningQuery.calculatePagination({
         totalData,

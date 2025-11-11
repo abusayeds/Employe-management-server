@@ -58,9 +58,7 @@ export const logHttpRequests = (req: Request, res: Response, next: NextFunction)
     //   }
     //   return red(method); // Default color
     // };
-    //  console.log(req)
 
-    // console.log(
     //   ` Incoming Request ${colorizeByStatusUrl(req.method)} ${colorizeByStatusCode(res.statusCode)} ${magenta(req.originalUrl)} ${yellowBright(`${Date.now() - startTime} ms`)}`,
     // );
     logger.info({

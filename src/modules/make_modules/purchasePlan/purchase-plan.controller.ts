@@ -52,7 +52,7 @@ const purchasePlan = catchAsync(async (req: Request, res: Response) => {
   // const stripeCharge = Number((totalAmount * 2.9) / 100 + 0.3);
   // // console.log("stripe charge", stripeCharge);
   // const totalPayableAmount = Number(totalAmount + stripeCharge);
-  console.log(totalAmount);
+  // console.log(totalAmount);
 
   if (totalAmount !== req.body.totalPrice) {
     throw new AppError(httpStatus.BAD_REQUEST, "please provide valid total amount")

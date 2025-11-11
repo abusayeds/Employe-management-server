@@ -49,7 +49,7 @@ export const authMiddleware = (...requiredRoles: TRole[]) => {
       // console.log("user", user);
       next();
     } catch (err) {
-      console.log(err);
+
       return next(new AppError(httpStatus.UNAUTHORIZED, "Invalid token!"));
     }
   };

@@ -136,6 +136,8 @@ const companyListDB = async (user_id: string, userRole: string, query: Record<st
 };
 
 const companyDetailsDB = async (company_id: string, query: Record<string, unknown>) => {
+  console.log("log to check by api hit ===================================>>>>>>>>>>>>>>>>>>>>");
+
   function replaceIdWithUserId(data: any) {
     return data.map((res: any) => {
       res._id = res.user_id;

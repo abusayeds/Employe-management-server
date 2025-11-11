@@ -91,7 +91,6 @@ class queryBuilder<T> {
       totalData,
     };
   }
-  // ✅ New populate method added
   populate(
     populateFields: string | string[] | Record<string, unknown> | Record<string, unknown>[],
   ) {

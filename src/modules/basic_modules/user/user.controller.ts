@@ -89,6 +89,7 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
     },
     remember,
   );
+
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,

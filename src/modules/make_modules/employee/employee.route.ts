@@ -28,19 +28,19 @@ router.get(
 );
 router.get(
   "/list/:id",
-  authMiddleware(role.super_admin, role.branch, role.company_owner),
+  authMiddleware(role.super_admin, role.branch, role.company_owner, role.collaborator, role.inspector),
   employeeController.myEmployees,
 );
 router
   .route("/:id")
   .put(
-    authMiddleware(role.company_owner, role.branch),
+    authMiddleware(role.company_owner, role.branch, role.collaborator, role.inspector),
     // (req, res, next) => subscriptionBenefitCheck(req, subscriptionBenefit.creating_employee, next),
     (req, res, next) => EmployeeCreationValidation(req.body, next),
     employeeController.updateEmployee,
   )
   .get(
-    authMiddleware(role.company_owner, role.branch, role.employee, role.super_admin),
+    authMiddleware(role.company_owner, role.branch, role.employee, role.super_admin, role.collaborator, role.inspector),
     employeeController.getEmployeeRecordsById,
   );
 
