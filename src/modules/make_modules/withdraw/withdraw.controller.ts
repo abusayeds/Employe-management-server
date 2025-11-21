@@ -25,20 +25,18 @@ export const requestWithdraw = async (req: Request, res: Response) => {
     const collaborator_id = req.user._id;
     const user = await UserModel.findById(collaborator_id)
     let collaborator = await CollaboratorModel.findById(user.collaborator) as TCollaborator as any;
-
     if (!collaborator) {
       throw new AppError(httpStatus.NOT_FOUND, "Collaborator not found");
     }
-
     if (!collaborator?.accountInfo) {
       const account = await stripe.accounts.create({ type: 'express', email: user?.email, });
+
       collaborator = await CollaboratorModel.findOneAndUpdate(
         { _id: user.collaborator },
         { accountInfo: account.id },
         { new: true }
       );
       const accountInfo = await stripe.accounts.retrieve(collaborator.accountInfo);
-
       if (!accountInfo.capabilities || accountInfo.capabilities.transfers !== 'active') {
         const accountLink = await stripe.accountLinks.create({
           account: collaborator.accountInfo,
