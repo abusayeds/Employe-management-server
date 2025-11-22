@@ -18,7 +18,7 @@ export const EmployeeCreationValidation = (payload: TEmployee, next: NextFunctio
 
   if (shiftName === work_Shift.free) {
     if (start_time || end_time || first_time || second_time) {
-      throw new AppError(400, " ❌ For 'free' shift, no time fields are allowed.");
+      throw new AppError(400, "For 'free' shift, no time fields are allowed.");
     }
   }
 
