@@ -16,6 +16,7 @@ import { notifucationService } from "../../basic_modules/notifications/notificat
 import type { IUser } from "../../basic_modules/user/user.interface";
 import { UserModel } from "../../basic_modules/user/user.model";
 import type { TEmployee } from "../employee/employee.interface";
+import { LeaveModel } from "../leave-Balance/laveBalace.model";
 const isValidDate = (date: Date): boolean => {
   return date instanceof Date && !isNaN(date.getTime());
 };
@@ -25,8 +26,13 @@ const calculateDaysBetween = (startDate: Date, endDate: Date): number => {
 };
 
 const createLeavesRequest = catchAsync(async (req: any, res) => {
+  const { id } = req.params;
   const creator_id = req.user._id;
   const companyId = req.user.employee.company_id;
+  const findLeave = await LeaveModel.findOne({ company_id: companyId, _id: id });
+  if (!findLeave) {
+    throw new AppError(httpStatus.NOT_FOUND, "Leave type not found");
+  }
   const payload: TLeaveRequest = req.body;
   if (!payload.start_date || !payload.end_date) {
     throw new AppError(httpStatus.BAD_REQUEST, "Please provide both start_date and end_date.");
@@ -47,6 +53,7 @@ const createLeavesRequest = catchAsync(async (req: any, res) => {
     companyId,
     creator_id,
     daysCount,
+    id
   );
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
@@ -62,7 +69,7 @@ const createLeavesRequest = catchAsync(async (req: any, res) => {
     sender_id: creator_id,
     target_id: [result.company_id, result.branch_id],
   };
-  console.log(notificationPayload);
+
 
   await notifucationService.createNotificationDB(notificationPayload);
 });
@@ -144,7 +151,6 @@ const hendleRequest = catchAsync(async (req: any, res) => {
 const getLeaveRequestsByEmployeeController = async (req: Request, res: Response) => {
   try {
     const employee_id = req.user._id;
-    // console.log(first)
     if (!employee_id) {
       throw new AppError(400, "employee id requred");
     }

@@ -9,6 +9,8 @@ import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
 // import { LeaveRequestModel } from "../leaveRequest/leaveRequest.model";
 import { leaveRequestService } from "../leaveRequest/leaveRequest.service";
+import { UserModel } from "../../basic_modules/user/user.model";
+import { IUser } from "../../basic_modules/user/user.interface";
 
 const createLeaves = catchAsync(async (req: any, res) => {
   const creator_id = req.user._id;
@@ -22,6 +24,8 @@ const createLeaves = catchAsync(async (req: any, res) => {
 });
 const companyLeaves = catchAsync(async (req: any, res) => {
   const creator_id = req.user._id;
+  console.log(creator_id);
+
   const result = await LeaveModel.find({ company_id: creator_id });
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
@@ -61,22 +65,30 @@ const deleteLeave = catchAsync(async (req: any, res) => {
 });
 const individualLeaveSummary = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
-  let user_id = req.user._id;
-  let company_id = req.user.company_id;
-  if (user.role === "company_owner") {
+  let user_id = req.user._id
+  console.log(user);
+
+  let company_id = req.user.company_id
+  console.log(company_id);
+
+  if (user.role === role.company_owner) {
     user_id = req.query.user_id as unknown as string;
     if (!user_id) {
       throw new AppError(httpStatus.BAD_REQUEST, "User ID is required");
     }
-
     company_id = req.user._id as unknown as string;
   } else if (user.role === role.branch) {
     user_id = req.query.user_id as unknown as string;
     if (!user_id) {
       throw new AppError(httpStatus.BAD_REQUEST, "User ID is required");
     }
-
     company_id = req.user.branch.company_id as unknown as string;
+  } else if (user.role === role.employee) {
+    company_id = req.user.company_id
+  } else {
+    const userInfo = await UserModel.findById(req.query.user_id) as IUser;
+    user_id = req.query.user_id as unknown as string;
+    company_id = userInfo.company_id
   }
   let year = Number(req.query.year);
   if (typeof year !== "number" || isNaN(year)) {

@@ -21,11 +21,14 @@ const createLeaveRequestDB = async (
   companyId: string,
   user_id: string,
   daysCount: number,
+  _id: string
 ) => {
   const leave: TLeaveInfo | null = await LeaveModel.findOne({
-    // company_id: companyId,
-    leaveType: payload.title,
+    company_id: companyId,
+    _id: _id,
   });
+
+
   if (!leave) {
     throw new AppError(httpStatus.BAD_REQUEST, "Leave not found ");
   }
@@ -39,7 +42,7 @@ const createLeaveRequestDB = async (
   const endOfYear = new Date(year + 1, 0, 1);
   const findExistingLeave = await LeaveRequestModel.find({
     employee_id: user?.employee?._id,
-    title: payload.type,
+    // title: payload.type,
     createdAt: { $gte: startOfYear, $lt: endOfYear },
     is_accepted: true,
   });
@@ -173,15 +176,15 @@ export async function checkTodaysLeave(employee: TEmployee) {
     end_date: { $gte: startOfDay },
   });
 }
-const myLeaves = async ({
-  user_id,
-  year,
-  company_id,
-}: {
+const myLeaves = async ({ user_id, year, company_id, }: {
   user_id: string;
   company_id?: string;
   year: number;
 }) => {
+
+  console.log(" user_id", user_id);
+  console.log("company_id", company_id)
+
   const startOfYear = new Date(year, 0, 1);
   const endOfYear = new Date(year + 1, 0, 1);
   let dbQuery: any = {
@@ -200,6 +203,8 @@ const myLeaves = async ({
     };
   }
   const checkMyLeaves = await LeaveRequestModel.find(dbQuery);
+  console.log("check my leaves  =====================>>>>>>>>>>>>", checkMyLeaves);
+
   // company_id
   const companies_leave = await LeaveModel.find({ company_id: new Types.ObjectId(company_id) });
   console.log(checkMyLeaves);
@@ -211,10 +216,11 @@ const myLeaves = async ({
     const takenLeaves = checkMyLeaves.filter(
       (myLeave) => String(myLeave.leave_id) === String(leave_id),
     );
-    console.log(takenLeaves);
+
     const totalTaken = takenLeaves.reduce((sum, leave) => sum + leave.daysCount, 0);
-    console.log(totalTaken);
+
     return {
+      _id: leave._id,
       leaveType: leave.leaveType,
       totalAllocated: leave.leaves_balance,
       totalTaken: totalTaken,

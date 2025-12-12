@@ -80,7 +80,7 @@ export const getCollaboratorEarningHistoryDB = async (
 
     // If the creator is a collaborator
     if (creator_role === role.collaborator) {
-      earningQuery = new queryBuilder(EarningModel.find({ role: creator_role }), query)
+      earningQuery = new queryBuilder(EarningModel.find({ role: creator_role, collaborator_id: id }), query)
         .search(earningSearchField)
         .populate([
           {
@@ -97,7 +97,7 @@ export const getCollaboratorEarningHistoryDB = async (
         ])
         .sort() as any;
       console.log(earningQuery);
-      const result = await earningQuery.paginate(EarningModel.find({ role: creator_role }));
+      const result = await earningQuery.paginate(EarningModel.find({ role: creator_role, collaborator_id: id }));
       totalData = result.totalData;
 
       allEarning = await earningQuery.modelQuery.exec();

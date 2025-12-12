@@ -83,7 +83,7 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
         _id: user._id,
         email: user.email,
         role: user.role,
-
+        isApproved: user.isApproved,
         is_email_verified: user.is_email_verified,
       },
     },

@@ -6,7 +6,7 @@ import { role } from "../../../utils/role";
 
 const router = express.Router();
 router.post(
-  "/create-leaves-request",
+  "/create-leaves-request/:id",
   authMiddleware(role.employee),
   leavesRequestController.createLeavesRequest,
 );

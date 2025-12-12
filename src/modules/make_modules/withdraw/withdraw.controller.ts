@@ -30,7 +30,6 @@ export const requestWithdraw = async (req: Request, res: Response) => {
     }
     if (!collaborator?.accountInfo) {
       const account = await stripe.accounts.create({ type: 'express', email: user?.email, });
-
       collaborator = await CollaboratorModel.findOneAndUpdate(
         { _id: user.collaborator },
         { accountInfo: account.id },

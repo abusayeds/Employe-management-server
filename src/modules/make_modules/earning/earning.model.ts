@@ -12,7 +12,7 @@ const earningSchema = new Schema<TEarning>(
     },
     purchasePlan_id: { type: Schema.Types.ObjectId, ref: "PurchasePlan", required: true },
     amount: { type: Number, required: true },
-    collaborator_id: { type: Schema.Types.ObjectId, ref: "user" },
+    collaborator_id: { type: Schema.Types.ObjectId, ref: "User" },
     company_id: { type: Schema.Types.ObjectId, required: true, ref: "Company" },
     user_id: { type: Schema.Types.ObjectId, required: true, ref: "User" },
     companyName: { type: String, required: true },

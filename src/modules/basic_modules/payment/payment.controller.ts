@@ -10,7 +10,6 @@ import { purchasePlanService } from "../../make_modules/purchasePlan/purchase-pl
 import httpStatus from "http-status";
 export const stripe = new Stripe(STRIPE_SECRET_KEY as string);
 const paymentCheckoutSession = async (payload: TPurchasePlan) => {
-
   const session = await stripe.checkout.sessions.create({
     payment_method_types: ["card"],
     line_items: [
