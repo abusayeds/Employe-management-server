@@ -30,9 +30,7 @@ app.use(express.static("public"));
 // });
 app.use(router);
 app.use(logHttpRequests);
-// Set the port number for the server
 
-// Define a route for the root path ('/')
 app.get("/", (req: Request, res: Response) => {
   logger.info("Root endpoint hit");
   const template = `<h1 style="text-align:center">Hello</h1>
